@@ -45,8 +45,8 @@ html,body{direction:rtl;text-align:right}
       <div><label for="brPhone">هاتف الفرع</label><input id="brPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
     </div>
     <div class="row">
-      <div style="flex:2"><label for="brAddress">عنوان الفرع</label><input id="brAddress" placeholder="الشارع، علامة مميزة"></div>
-      <div style="flex:2"><label for="brMapsUrl">رابط موقع الفرع على خريطة جوجل (اختياري)</label><input id="brMapsUrl" type="url" dir="ltr" style="text-align:left" placeholder="https://maps.google.com/..."></div>
+      <div style="flex:2"><label for="brAddress">عنوان الفرع</label><input id="brAddress" placeholder="الشارع، علامة مميزة — أو كود عنوان جوجل: 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214"></div>
+      <div style="flex:2"><label for="brMapsUrl">موقع الفرع على خريطة جوجل — رابط أو كود عنوان (اختياري)</label><input id="brMapsUrl" type="text" dir="ltr" style="text-align:left" placeholder="https://maps.google.com/... أو 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214"></div>
     </div>
     <div class="row">
       <div><label for="brOpen">مواعيد فتح الفرع — من</label><input id="brOpen" type="time" value="09:00"></div>
@@ -304,8 +304,19 @@ function onBranchRestaurantChange(){
   const r=branchRestaurant(), storeSel=document.getElementById("fStoreSelect");
   if(r && [...storeSel.options].some(o=>o.value===r.id)){ storeSel.value=r.id; onStoreChange(); }
 }
+function googleMapsHref(value){
+  const v=String(value||"").trim();
+  if(!v) return "";
+  if(/^https?:\/\//i.test(v)) return v;
+  return "https://maps.google.com/maps?q="+encodeURIComponent(v);
+}
+function hasPlusCode(value){
+  return /[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b/i.test(String(value||""));
+}
 function branchMapsHref(r,b){
-  if(b.mapsUrl && /^https?:\/\//i.test(b.mapsUrl)) return b.mapsUrl;
+  const direct=googleMapsHref(b.mapsUrl);
+  if(direct) return direct;
+  if(hasPlusCode(b.address)) return googleMapsHref(b.address);
   const q=[r.name,b.name,b.address,b.district,b.governorate||r.governorate,"مصر"].filter(Boolean).join("، ");
   return "https://maps.google.com/maps?q="+encodeURIComponent(q);
 }
@@ -371,7 +382,6 @@ function saveBranch(){
   if((r.branches||[]).some(b=>b.id!==editingBranchId && b.name.toLowerCase()===name.toLowerCase())){
     branchesMsg("في فرع بنفس الاسم «"+name+"» في المطعم ده — غيّر الاسم.",false); return; }
   if(phone && !/^[0-9+\s-]{7,20}$/.test(phone)){ branchesMsg("اكتب رقم هاتف صحيح للفرع.",false); return; }
-  if(mapsUrl && !/^https?:\/\//i.test(mapsUrl)){ branchesMsg("رابط خريطة الفرع لازم يبدأ بـ https://",false); return; }
   const fields={name,district,phone,address,mapsUrl,
     openTime:document.getElementById("brOpen").value||"",
     closeTime:document.getElementById("brClose").value||"",

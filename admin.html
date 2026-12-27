@@ -193,11 +193,11 @@ body.locked #loginScreen{display:flex}
       <div><label for="restPhone">رقم الهاتف</label><input id="restPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
     </div>
     <div class="row">
-      <div style="flex:2"><label for="restAddress">عنوان المطعم</label><input id="restAddress" placeholder="مثال: 12 شارع التحرير، بجوار..." oninput="updateRestaurantMapPreview()"></div>
+      <div style="flex:2"><label for="restAddress">عنوان المطعم</label><input id="restAddress" placeholder="مثال: 12 شارع التحرير — أو كود عنوان جوجل: 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214" oninput="updateRestaurantMapPreview()"></div>
       <div><label style="visibility:hidden">.</label><a id="restMapPreview" href="https://maps.google.com/maps?q=Egypt" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;padding:12px;border-radius:10px;background:#0f4c4c;color:#fff;text-decoration:none;font-weight:800">فتح موقع المطعم</a></div>
     </div>
     <div class="row">
-      <div style="flex:2"><label for="restMapsUrl">رابط موقع المطعم على خريطة جوجل (اختياري)</label><input id="restMapsUrl" type="url" dir="ltr" style="text-align:left" placeholder="https://maps.google.com/..." oninput="updateRestaurantMapPreview()"></div>
+      <div style="flex:2"><label for="restMapsUrl">موقع المطعم على خريطة جوجل — رابط أو كود عنوان (اختياري)</label><input id="restMapsUrl" type="text" dir="ltr" style="text-align:left" placeholder="https://maps.google.com/... أو 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214" oninput="updateRestaurantMapPreview()"></div>
       <div><label for="restLat">خط العرض Lat (اختياري)</label><input id="restLat" type="number" step="any" dir="ltr" style="text-align:left" placeholder="30.0444" oninput="updateRestaurantMapPreview()"></div>
       <div><label for="restLng">خط الطول Lng (اختياري)</label><input id="restLng" type="number" step="any" dir="ltr" style="text-align:left" placeholder="31.2357" oninput="updateRestaurantMapPreview()"></div>
     </div>
@@ -1439,8 +1439,19 @@ function restaurantLocationNames(r, loc){
   const d = loc.districts.find(d=>d.id===r.districtId);
   return { governorate: g ? g.name : (r.governorate || ""), district: d ? d.name : (r.district || "") };
 }
+function googleMapsHref(value){
+  const v = String(value||"").trim();
+  if (!v) return "";
+  if (/^https?:\/\//i.test(v)) return v;
+  return "https://maps.google.com/maps?q=" + encodeURIComponent(v);
+}
+function hasPlusCode(value){
+  return /[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b/i.test(String(value||""));
+}
 function restaurantMapsUrl(r){
-  if (r.mapsUrl && /^https?:\/\//i.test(r.mapsUrl)) return r.mapsUrl;
+  const direct = googleMapsHref(r.mapsUrl);
+  if (direct) return direct;
+  if (hasPlusCode(r.address)) return googleMapsHref(r.address);
   if (r.lat!=="" && r.lng!=="" && r.lat!=null && r.lng!=null) return "https://maps.google.com/maps?q=" + encodeURIComponent(r.lat + "," + r.lng);
   const q = [r.name, r.address, r.district, r.governorate, "مصر"].filter(Boolean).join("، ");
   return "https://maps.google.com/maps?q=" + encodeURIComponent(q || "Egypt");
@@ -1484,8 +1495,8 @@ function addBranchRow(branch){
       <div><label>هاتف الفرع</label><input class="brPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx" value="${esc(b.phone||"")}"></div>
     </div>
     <div class="row">
-      <div style="flex:2"><label>عنوان الفرع</label><input class="brAddress" placeholder="الشارع، علامة مميزة" value="${esc(b.address||"")}"></div>
-      <div style="flex:2"><label>رابط موقع الفرع على خريطة جوجل (اختياري)</label><input class="brMapsUrl" type="url" dir="ltr" style="text-align:left" placeholder="https://maps.google.com/..." value="${esc(b.mapsUrl||"")}"></div>
+      <div style="flex:2"><label>عنوان الفرع</label><input class="brAddress" placeholder="الشارع، علامة مميزة — أو كود عنوان جوجل: 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214" value="${esc(b.address||"")}"></div>
+      <div style="flex:2"><label>موقع الفرع على خريطة جوجل — رابط أو كود عنوان (اختياري)</label><input class="brMapsUrl" type="text" dir="ltr" style="text-align:left" placeholder="https://maps.google.com/... أو 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214" value="${esc(b.mapsUrl||"")}"></div>
     </div>
     <div class="row">
       <div><label>مواعيد فتح الفرع — من</label><input class="brOpen" type="time" value="${esc(b.openTime||"09:00")}"></div>
@@ -1516,7 +1527,6 @@ function collectBranches(){
     if(seen.has(name.toLowerCase())){ restaurantsMsg("في فرعين بنفس الاسم «"+name+"» — غيّر اسم واحد منهم.", false); return null; }
     seen.add(name.toLowerCase());
     if(phone && !/^[0-9+\s-]{7,20}$/.test(phone)){ restaurantsMsg("اكتب رقم هاتف صحيح لفرع «"+name+"».", false); return null; }
-    if(mapsUrl && !/^https?:\/\//i.test(mapsUrl)){ restaurantsMsg("رابط خريطة فرع «"+name+"» لازم يبدأ بـ https://", false); return null; }
     branches.push({ id: row.dataset.branchId, name, address, district, governorate:"", phone, mapsUrl,
       openTime: row.querySelector(".brOpen").value||"", closeTime: row.querySelector(".brClose").value||"",
       days: [], active: row.querySelector(".brActive").checked });
@@ -1524,7 +1534,9 @@ function collectBranches(){
   return branches;
 }
 function branchMapsUrl(r,b){
-  if(b.mapsUrl && /^https?:\/\//i.test(b.mapsUrl)) return b.mapsUrl;
+  const direct = googleMapsHref(b.mapsUrl);
+  if (direct) return direct;
+  if (hasPlusCode(b.address)) return googleMapsHref(b.address);
   const q=[r.name,b.name,b.address,b.district,b.governorate||r.governorate,"مصر"].filter(Boolean).join("، ");
   return "https://maps.google.com/maps?q="+encodeURIComponent(q);
 }
@@ -1607,7 +1619,6 @@ function saveRestaurant(){
   const active = document.getElementById("restActive").checked;
   if (!name) { restaurantsMsg("اكتب اسم المطعم.", false); document.getElementById("restName").focus(); return; }
   if (phone && !/^[0-9+\s-]{7,20}$/.test(phone)) { restaurantsMsg("اكتب رقم هاتف صحيح (أرقام بس).", false); document.getElementById("restPhone").focus(); return; }
-  if (mapsUrl && !/^https?:\/\//i.test(mapsUrl)) { restaurantsMsg("رابط الخريطة لازم يبدأ بـ https://", false); document.getElementById("restMapsUrl").focus(); return; }
   if ((latRaw && !lngRaw) || (!latRaw && lngRaw)) { restaurantsMsg("اكتب خط العرض وخط الطول مع بعض، أو سيبهم فاضيين.", false); return; }
   const lat = latRaw==="" ? "" : Number(latRaw), lng = lngRaw==="" ? "" : Number(lngRaw);
   if (lat!=="" && (isNaN(lat) || lat<-90 || lat>90 || isNaN(lng) || lng<-180 || lng>180)) { restaurantsMsg("إحداثيات الموقع غير صحيحة.", false); return; }
