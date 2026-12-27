@@ -23,6 +23,10 @@ label{font-weight:700;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;a
 ul.items{margin:8px 0;padding-inline-start:18px}footer{text-align:center;color:#868e96;padding:24px;font-size:14px}
 .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
 .hub a{text-decoration:none;color:inherit}.hub .card{transition:transform .15s}.hub .card:hover{transform:translateY(-3px)}
+.itemimg{width:100%;height:150px;object-fit:cover;border-radius:14px;margin-bottom:10px;display:block}
+.extras{margin:8px 0;padding:10px;background:#fff8f0;border:1px solid #ffe8cc;border-radius:12px}
+.extras label{display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0}
+.extras input[type=checkbox]{width:auto;margin:0}
 html,body{direction:rtl;text-align:right}
 </style></head>
 <body>
@@ -48,7 +52,20 @@ html,body{direction:rtl;text-align:right}
       <div><label>السعر (ج.م)</label><input id="fPrice" type="number" min="1" placeholder="100"></div>
     </div>
     <label>الوصف</label><input id="fDesc" placeholder="وصف قصير للصنف">
-    <button onclick="addItem()">إضافة الصنف</button>
+    <div class="row">
+      <div><label for="fImage">صورة الأكلة (اختياري — ادخلها باليد)</label>
+        <input id="fImage" type="file" accept="image/*" onchange="handleItemImage(this)">
+        <p class="muted" id="fImageMsg" style="margin:-6px 0 12px"></p></div>
+      <div style="flex:0 0 auto">
+        <img id="fImagePreview" alt="معاينة صورة الأكلة" style="display:none;width:96px;height:96px;object-fit:cover;border-radius:14px;border:1px solid #e9ecef">
+        <div><button type="button" class="ghost" id="fImageRemoveBtn" onclick="removeItemImage()" style="display:none;margin-top:6px">حذف الصورة</button></div>
+      </div>
+    </div>
+    <h3>الإضافات (ادخلها باليد)</h3>
+    <p class="muted">مثال: جبنة زيادة، صوص حار، بطاطس — كل إضافة باسمها وسعرها.</p>
+    <div id="extrasRows"></div>
+    <button type="button" class="ghost" onclick="addExtraRow()">+ إضافة إضافة</button>
+    <div style="margin-top:14px"><button onclick="addItem()">إضافة الصنف</button></div>
   </div>
 
   <h2>أصنافي</h2>
@@ -213,22 +230,101 @@ renderCategoryOptions();
 renderCuisineOptions();
 renderStoreOptions();
 
+const CAT_EMOJI = { restaurants:"🍽️", markets:"🥬", meat:"🥩", fish:"🐟", sweets:"🍰", pharmacies:"💊", homemade:"🏠" };
+function itemVisual(i){
+  if (typeof i.image==="string" && i.image.startsWith("data:image/"))
+    return `<img class="itemimg" src="${esc(i.image)}" alt="${esc(i.name)}">`;
+  const c=CATEGORIES.find(c=>c.id===i.category);
+  return `<div class="tile" style="background:${c?esc(c.color):"#e8590c"}">${CAT_EMOJI[i.category]||"🍽️"}</div>`;
+}
+function itemExtras(i){
+  return (Array.isArray(i.extras)?i.extras:[]).filter(x=>x&&x.name)
+    .map(x=>({name:String(x.name),price:Math.max(0,Number(x.price)||0)}));
+}
+function extrasHtml(i){
+  const ex=itemExtras(i); if(!ex.length) return "";
+  return `<div class="extras"><strong>الإضافات:</strong>`+
+    ex.map(x=>`<div class="row"><span>${esc(x.name)}</span><span class="price">+ ${money(x.price)}</span></div>`).join("")+`</div>`;
+}
+let pendingItemImage = "";
+function updateItemImagePreview(){
+  const img=document.getElementById("fImagePreview"), btn=document.getElementById("fImageRemoveBtn");
+  if(pendingItemImage){ img.src=pendingItemImage; img.style.display="block"; btn.style.display=""; }
+  else { img.removeAttribute("src"); img.style.display="none"; btn.style.display="none"; }
+}
+function removeItemImage(){
+  pendingItemImage="";
+  const input=document.getElementById("fImage"); if(input) input.value="";
+  document.getElementById("fImageMsg").textContent="";
+  updateItemImagePreview();
+}
+function handleItemImage(input){
+  const file=input&&input.files&&input.files[0]; if(!file) return;
+  const msg=document.getElementById("fImageMsg");
+  if(!file.type||!file.type.startsWith("image/")){ msg.textContent="اختار ملف صورة."; input.value=""; return; }
+  const reader=new FileReader();
+  reader.onerror=function(){ msg.textContent="ما قدرناش نقرا الصورة، جرّب صورة تانية."; };
+  reader.onload=function(){
+    const img=new Image();
+    img.onerror=function(){ msg.textContent="ما قدرناش نقرا الصورة، جرّب صورة تانية."; };
+    img.onload=function(){
+      const max=400, scale=Math.min(1,max/Math.max(img.width,img.height));
+      const w=Math.max(1,Math.round(img.width*scale)), h=Math.max(1,Math.round(img.height*scale));
+      const canvas=document.createElement("canvas"); canvas.width=w; canvas.height=h;
+      const ctx=canvas.getContext("2d");
+      ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img,0,0,w,h);
+      pendingItemImage=canvas.toDataURL("image/jpeg",0.82);
+      updateItemImagePreview();
+      msg.textContent="الصورة جاهزة ✓ هتتحفظ مع الصنف.";
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function addExtraRow(name,price){
+  const row=document.createElement("div");
+  row.className="row extra-row";
+  row.innerHTML=`<div><label>اسم الإضافة</label><input class="extra-name" placeholder="مثال: جبنة زيادة" value="${esc(name||"")}"></div>
+    <div><label>سعر الإضافة (ج.م)</label><input class="extra-price" type="number" min="0" placeholder="20" value="${price!=null?esc(price):""}"></div>
+    <div style="flex:0 0 auto"><button type="button" class="red" onclick="this.closest('.extra-row').remove()">حذف</button></div>`;
+  document.getElementById("extrasRows").appendChild(row);
+  return row;
+}
+function collectExtras(){
+  const extras=[];
+  for(const row of document.querySelectorAll("#extrasRows .extra-row")){
+    const name=row.querySelector(".extra-name").value.trim();
+    const raw=row.querySelector(".extra-price").value.trim();
+    if(!name && !raw) continue;
+    const price=Number(raw);
+    if(!name || !(price>=0) || raw==="") return null;
+    extras.push({name,price});
+  }
+  return extras;
+}
 function addItem(){
   const rest=selectedRestaurant();
   const store=rest?rest.name:document.getElementById("fStore").value.trim(),
         name=document.getElementById("fName").value.trim(),
         price=Number(document.getElementById("fPrice").value);
   if(!store||!name||!(price>0)){ alert("اختر المطعم (أو اكتب اسمه) وأكمل اسم الصنف وسعرًا صحيحًا."); return; }
+  const extras=collectExtras();
+  if(extras===null){ alert("أكمل كل إضافة باسم وسعر صحيح، أو احذف الخانة الفاضية."); return; }
   state = loadState();
   state.items.unshift({
     id: "i" + Date.now(), store, restaurantId: rest?rest.id:"", name, price,
     category: document.getElementById("fCat").value,
     cuisine: document.getElementById("fCuisine").value,
     desc: document.getElementById("fDesc").value.trim(), available: true,
+    image: pendingItemImage || "", extras,
   });
-  saveState(state);
+  try { saveState(state); }
+  catch(e){ state.items.shift(); alert("مساحة التخزين مليانة — جرّب صورة أصغر."); return; }
   document.getElementById("fName").value=""; document.getElementById("fPrice").value="";
   document.getElementById("fDesc").value="";
+  removeItemImage();
+  document.getElementById("extrasRows").innerHTML=""; addExtraRow();
   render();
   alert("تمت إضافة الصنف — سيظهر فورًا في تطبيق العميل.");
 }
@@ -252,9 +348,11 @@ function render(){
   state = loadState();
   document.getElementById("items").innerHTML = state.items.length
     ? state.items.map(i=>`<div class="card">
+        ${itemVisual(i)}
         <span class="badge">${esc(i.store)}</span> <span class="badge">${catName(i.category)}</span>
         ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}
         <h3>${esc(i.name)}</h3><p class="muted">${esc(i.desc)}</p>
+        ${extrasHtml(i)}
         <p class="price">${money(i.price)}</p>
         <div class="row">
           <button class="${i.available?'ghost':'green'}" onclick="toggleItem('${i.id}')">${i.available?"إيقاف مؤقت":"تفعيل"}</button>
@@ -279,6 +377,7 @@ function render(){
       </div>`).join("")
     : `<div class="empty">لا توجد طلبات واردة بعد.</div>`;
 }
+addExtraRow();
 render();
 window.addEventListener("storage", function(e){
   if(e.key===RESTAURANTS_KEY) renderStoreOptions();

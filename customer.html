@@ -23,6 +23,10 @@ label{font-weight:700;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;a
 ul.items{margin:8px 0;padding-inline-start:18px}footer{text-align:center;color:#868e96;padding:24px;font-size:14px}
 .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
 .hub a{text-decoration:none;color:inherit}.hub .card{transition:transform .15s}.hub .card:hover{transform:translateY(-3px)}
+.itemimg{width:100%;height:150px;object-fit:cover;border-radius:14px;margin-bottom:10px;display:block}
+.extras{margin:8px 0;padding:10px;background:#fff8f0;border:1px solid #ffe8cc;border-radius:12px}
+.extras label{display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0}
+.extras input[type=checkbox]{width:auto;margin:0}
 html,body{direction:rtl;text-align:right}
 .catcard{cursor:pointer;padding:0;overflow:hidden;text-align:center}
 .catcard.active{outline:3px solid #e8590c;outline-offset:-3px}
@@ -155,7 +159,8 @@ function resetDemo() {
 <script>
 let state = loadState();
 let activeCat = "restaurants", activeCuisine = "الكل";
-let cart = {}; // itemId -> qty
+let cart = {}; // key (itemId|extraIndexes) -> qty
+let cartMeta = {}; // key -> {itemId, extras:[{name,price}]}
 const DELIVERY_FEE = 25;
 
 const CAT_EMOJI = { restaurants:"🍽️", markets:"🥬", meat:"🥩", fish:"🐟", sweets:"🍰", pharmacies:"💊", homemade:"🏠" };
@@ -177,36 +182,83 @@ function renderCuisines(){
 function setCat(id){ activeCat=id; render(); }
 function setCuisine(c){ activeCuisine=c; render(); }
 
+function itemExtras(i){
+  return (Array.isArray(i.extras)?i.extras:[]).filter(x=>x&&x.name)
+    .map(x=>({name:String(x.name),price:Math.max(0,Number(x.price)||0)}));
+}
+function itemVisual(i){
+  if (typeof i.image==="string" && i.image.startsWith("data:image/"))
+    return `<img class="itemimg" src="${esc(i.image)}" alt="${esc(i.name)}">`;
+  const c=CATEGORIES.find(c=>c.id===i.category);
+  return `<div class="tile" style="background:${c?esc(c.color):"#e8590c"}">${c?esc(catIcon(c)):"🍽️"}</div>`;
+}
+function selectedExtras(id){
+  const item=state.items.find(i=>i.id===id); if(!item) return [];
+  const ex=itemExtras(item), picked=[];
+  document.querySelectorAll(`.extra-check[data-item="${id}"]:checked`)
+    .forEach(cb=>{ const x=ex[Number(cb.dataset.idx)]; if(x) picked.push(x); });
+  return picked;
+}
+function onExtraChange(id){
+  const item=state.items.find(i=>i.id===id); if(!item) return;
+  const total=item.price+selectedExtras(id).reduce((s,x)=>s+x.price,0);
+  const el=document.getElementById("price-"+id); if(el) el.textContent=money(total);
+}
+function cartCountFor(id){
+  return Object.entries(cart).reduce((s,[k,q])=>s+((cartMeta[k]&&cartMeta[k].itemId===id)?q:0),0);
+}
 function renderItems(){
   state = loadState();
   const list = state.items.filter(i => i.available && i.category===activeCat &&
     (activeCuisine==="الكل" || !i.cuisine || i.cuisine===activeCuisine));
   document.getElementById("menuTitle").textContent = "الأصناف — " + catName(activeCat);
-  document.getElementById("items").innerHTML = list.length ? list.map(i =>
-    `<div class="card"><span class="badge">${esc(i.store)}</span>
+  document.getElementById("items").innerHTML = list.length ? list.map(i => {
+    const ex=itemExtras(i), cnt=cartCountFor(i.id);
+    return `<div class="card">${itemVisual(i)}<span class="badge">${esc(i.store)}</span>
      ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}
      <h3>${esc(i.name)}</h3><p class="muted">${esc(i.desc)}</p>
-     <div class="row"><span class="price">${money(i.price)}</span>
-     <button onclick="addToCart('${i.id}')">أضف للسلة ${cart[i.id]?"("+cart[i.id]+")":""}</button></div></div>`).join("")
+     ${ex.length?`<div class="extras"><strong>الإضافات:</strong>${ex.map((x,idx)=>
+       `<label><input type="checkbox" class="extra-check" data-item="${esc(i.id)}" data-idx="${idx}" onchange="onExtraChange('${esc(i.id)}')"> ${esc(x.name)} <span class="price">+ ${money(x.price)}</span></label>`).join("")}</div>`:""}
+     <div class="row"><span class="price" id="price-${esc(i.id)}">${money(i.price)}</span>
+     <button onclick="addToCart('${i.id}')">أضف للسلة ${cnt?"("+cnt+")":""}</button></div></div>`;
+  }).join("")
     : `<div class="empty">لا توجد أصناف متاحة في هذا التصنيف حاليًا.</div>`;
 }
-function addToCart(id){ cart[id]=(cart[id]||0)+1; renderItems(); renderCart(); }
-function setQty(id,q){ if(q<=0) delete cart[id]; else cart[id]=q; renderItems(); renderCart(); }
+function addToCart(id){
+  const item=state.items.find(i=>i.id===id); if(!item) return;
+  const ex=itemExtras(item), idx=[];
+  document.querySelectorAll(`.extra-check[data-item="${id}"]:checked`)
+    .forEach(cb=>idx.push(Number(cb.dataset.idx)));
+  idx.sort((a,b)=>a-b);
+  const key=id+"|"+idx.join(",");
+  cart[key]=(cart[key]||0)+1;
+  cartMeta[key]={itemId:id, extras:idx.map(n=>ex[n]).filter(Boolean)};
+  renderItems(); renderCart();
+}
+function setQty(key,q){
+  if(q<=0){ delete cart[key]; delete cartMeta[key]; } else cart[key]=q;
+  renderItems(); renderCart();
+}
 function cartLines(){
-  return Object.entries(cart).map(([id,qty])=>{
-    const item = state.items.find(i=>i.id===id); return item?{item,qty}:null;
+  return Object.entries(cart).map(([key,qty])=>{
+    const meta=cartMeta[key]; if(!meta) return null;
+    const item = state.items.find(i=>i.id===meta.itemId); if(!item) return null;
+    const extras=meta.extras||[];
+    const unitPrice=item.price+extras.reduce((s,x)=>s+x.price,0);
+    return {key,item,qty,extras,unitPrice};
   }).filter(Boolean);
 }
 function renderCart(){
   const lines = cartLines();
-  const subtotal = lines.reduce((s,l)=>s+l.item.price*l.qty,0);
+  const subtotal = lines.reduce((s,l)=>s+l.unitPrice*l.qty,0);
   document.getElementById("cartBox").innerHTML = lines.length
     ? lines.map(l=>`<div class="row" style="align-items:center">
-        <span>${esc(l.item.name)} <span class="muted">(${esc(l.item.store)})</span></span>
-        <span><button class="ghost" onclick="setQty('${l.item.id}',${l.qty-1})">−</button>
+        <span>${esc(l.item.name)} <span class="muted">(${esc(l.item.store)})</span>
+        ${l.extras.length?`<br><span class="muted">+ ${l.extras.map(x=>esc(x.name)).join("، ")}</span>`:""}</span>
+        <span><button class="ghost" onclick="setQty('${l.key}',${l.qty-1})">−</button>
         <strong> ${l.qty} </strong>
-        <button class="ghost" onclick="setQty('${l.item.id}',${l.qty+1})">+</button></span>
-        <span class="price">${money(l.item.price*l.qty)}</span></div>`).join("<hr>")
+        <button class="ghost" onclick="setQty('${l.key}',${l.qty+1})">+</button></span>
+        <span class="price">${money(l.unitPrice*l.qty)}</span></div>`).join("<hr>")
       + `<hr><p>المجموع: <strong>${money(subtotal)}</strong> + رسوم توصيل ${money(DELIVERY_FEE)} = <strong>${money(subtotal+DELIVERY_FEE)}</strong></p>`
     : `<p class="muted">السلة فارغة — أضف أصنافًا من القائمة أعلاه.</p>`;
   document.getElementById("cartTotal").textContent = lines.length
@@ -220,15 +272,15 @@ function placeOrder(){
   if(!name||!phone||!addr){ alert("من فضلك أكمل الاسم ورقم الهاتف والعنوان."); return; }
   state = loadState();
   const lines = cartLines(); if(!lines.length) return;
-  const subtotal = lines.reduce((s,l)=>s+l.item.price*l.qty,0);
+  const subtotal = lines.reduce((s,l)=>s+l.unitPrice*l.qty,0);
   const order = {
     id: "TQ-" + (++state.seq), createdAt: new Date().toISOString(), status: "new",
     customer: { name, phone, address: addr, notes: document.getElementById("custNotes").value.trim() },
-    lines: lines.map(l=>({ itemId:l.item.id, name:l.item.name, store:l.item.store, price:l.item.price, qty:l.qty })),
+    lines: lines.map(l=>({ itemId:l.item.id, name:l.item.name, store:l.item.store, price:l.unitPrice, basePrice:l.item.price, extras:l.extras, qty:l.qty })),
     subtotal, deliveryFee: DELIVERY_FEE, total: subtotal + DELIVERY_FEE, courier: "",
   };
   state.orders.unshift(order); saveState(state);
-  cart = {}; render();
+  cart = {}; cartMeta = {}; render();
   alert("تم استلام طلبك رقم " + order.id + " — بانتظار قبول المطعم.");
   document.getElementById("myOrders").scrollIntoView({behavior:"smooth"});
 }
@@ -239,7 +291,7 @@ function renderOrders(){
         <div class="row"><strong>طلب ${o.id}</strong>
         <span class="badge ${o.status==="delivered"?"done":o.status==="rejected"?"bad":""}">${STATUS[o.status]}</span>
         <span class="price">${money(o.total)}</span></div>
-        <ul class="items">${o.lines.map(l=>`<li>${esc(l.name)} × ${l.qty} — ${esc(l.store)}</li>`).join("")}</ul>
+        <ul class="items">${o.lines.map(l=>`<li>${esc(l.name)} × ${l.qty} — ${esc(l.store)}${(l.extras&&l.extras.length)?` <span class="muted">(+ ${l.extras.map(x=>esc(x.name)).join("، ")})</span>`:""}</li>`).join("")}</ul>
         <p class="muted">${esc(o.customer.name)} — ${esc(o.customer.address)}${o.courier?" — المندوب: "+esc(o.courier):""}</p></div>`).join("")
     : `<div class="empty">لا توجد طلبات بعد.</div>`;
 }
