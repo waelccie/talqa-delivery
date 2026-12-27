@@ -61,8 +61,38 @@ main{scroll-margin-top:110px}
 main h2,main h3{scroll-margin-top:120px}
 #placeholderSection{display:none}
 @media(max-width:900px){body{padding-inline-start:0}.sidebar{position:static;width:auto;box-shadow:none}.sidebar ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.sidebar a{padding:10px 14px}}
+
+/* Talqa login + 1-minute inactivity auto-logout */
+body.locked{padding-inline-start:0}
+body.locked .sidebar,body.locked header,body.locked main,body.locked footer{display:none !important}
+#loginScreen{display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px;background:linear-gradient(145deg,#0b2239,#0f4c4c)}
+body.locked #loginScreen{display:flex}
+.login-card{background:#fff;border-radius:20px;padding:32px 28px;width:min(420px,100%);box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:right}
+.login-card .logo{font-size:34px;font-weight:900;color:#e8590c;text-align:center}
+.login-card h1{font-size:22px;text-align:center;margin:6px 0 4px}
+.login-card .sub{text-align:center;color:#868e96;margin:0 0 20px}
+.login-card button{width:100%;padding:13px;font-size:17px;margin-top:6px}
+#loginMsg{font-weight:700;text-align:center;min-height:22px}
+#currentUser{color:#fff;font-weight:700;align-self:center}
+#logoutBtn{background:#fff;color:#c92a2a}
+#sessionCountdown{color:#fff;opacity:.92;align-self:center;font-size:13px;font-weight:700}
+.section-hidden{display:none !important}
 </style></head>
-<body>
+<body class="locked">
+<div id="loginScreen">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="logo">طلقة</div>
+    <h1>تسجيل الدخول</h1>
+    <p class="sub">لوحة تحكم الأدمن — خروج تلقائي بعد دقيقة بدون نشاط</p>
+    <label for="loginUsername">اسم المستخدم</label>
+    <input id="loginUsername" autocomplete="username" placeholder="مثال: admin أو وائل">
+    <label for="loginPassword">كلمة السر</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة السر">
+    <button type="submit" id="loginBtn">دخول</button>
+    <p id="loginMsg" role="status"></p>
+    <p class="muted" style="text-align:center">الدخول الافتراضي: admin / admin123</p>
+  </form>
+</div>
 <aside class="sidebar" aria-label="القائمة الجانبية"><div class="brand"><strong>طلقة</strong><span>لوحة تحكم الأدمن</span></div><ul>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-locations')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="lbl">المنطقة</span></a></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-users')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="lbl">التحكم في الوصول</span><span class="chev">›</span></a></li>
@@ -81,7 +111,7 @@ main h2,main h3{scroll-margin-top:120px}
 <li><a href="#" onclick="return sidebarPlaceholder(event,this,'الإشعارات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><span class="lbl">الإشعارات</span><span class="chev">›</span></a></li>
 </ul></aside>
 <header><h1 id="appTitle">طلقة — لوحة تحكم الأدمن</h1><p>إحصائيات، إدارة الطلبات والأصناف والتصنيفات</p>
-<nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a href="restaurant.html">المطاعم</a><a href="delivery.html">الدليفري</a><a class="active" href="admin.html">الأدمن</a></nav></header>
+<nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a href="restaurant.html">المطاعم</a><a href="delivery.html">الدليفري</a><a class="active" href="admin.html">الأدمن</a><span id="currentUser"></span><span id="sessionCountdown"></span><button type="button" id="logoutBtn" onclick="logout(false)">تسجيل خروج</button></nav></header>
 <main>
   <h2 id="sec-stats">الإحصائيات</h2>
   <div class="grid" id="stats"></div>
@@ -238,7 +268,7 @@ main h2,main h3{scroll-margin-top:120px}
     <h2 id="placeholderTitle" style="margin-top:0"></h2>
     <p class="muted">القسم ده لسه قيد التجهيز في النموذج الأولي.</p>
   </div>
-  <p style="margin-top:24px"><button class="ghost" onclick="resetDemo()">تصفير بيانات التجربة</button></p>
+  <p id="resetDemoWrap" style="margin-top:24px"><button class="ghost" onclick="resetDemo()">تصفير بيانات التجربة</button></p>
 </main>
 <footer id="appFooter">طلقة Talqa — لوحة تحكم الأدمن</footer>
 <script>/* طلقة Talqa — shared state (localStorage)
@@ -971,6 +1001,172 @@ window.addEventListener("storage", function(e){ if(e.key===SETTINGS_KEY){ settin
 <script>
 function sidebarActivate(link){document.querySelectorAll(".sidebar a").forEach(function(a){a.classList.remove("active")});if(link)link.classList.add("active");}
 function sidebarGo(event,link,targetId){event.preventDefault();sidebarActivate(link);var el=document.getElementById(targetId);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
-function sidebarPlaceholder(event,link,title){event.preventDefault();sidebarActivate(link);var sec=document.getElementById("placeholderSection");document.getElementById("placeholderTitle").textContent=title;sec.style.display="block";sec.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+function sidebarPlaceholder(event,link,title){event.preventDefault();if(window.talqaCanSeePlaceholder&&!window.talqaCanSeePlaceholder(title))return false;sidebarActivate(link);var sec=document.getElementById("placeholderSection");document.getElementById("placeholderTitle").textContent=title;sec.style.display="block";sec.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+</script>
+
+<script>
+/* ---- Login, session, 1-minute inactivity auto-logout, visibleSections ---- */
+const SESSION_KEY = "talqa_session";
+const INACTIVITY_MS = 60 * 1000; // 1 minute
+let currentUser = null;
+let inactivityTimer = null;
+let countdownTimer = null;
+let lastActivityAt = 0;
+let lastSessionWrite = 0;
+
+const SECTION_HEADINGS = { stats:"sec-stats", categories:"sec-categories", orders:"sec-orders",
+  items:"sec-items", settings:"sec-settings", users:"sec-users", locations:"sec-locations", zone:"sec-locations" };
+const SIDEBAR_SECTION_BY_LABEL = { "المنطقة":"zone", "التحكم في الوصول":"users", "المستخدمون / العملاء":"users",
+  "الملاك / البائعون":"items", "المطاعم":"restaurants", "السائقون":"drivers", "التقارير":"reports",
+  "التصنيفات":"categories", "الأطعمة":"items", "السمات":"items", "الطلبات":"orders",
+  "بطاقات الهدايا":"coupons", "الكوبونات":"coupons", "المستندات":"reports", "الإشعارات":"notifications" };
+const PLACEHOLDER_SECTION_BY_TITLE = { "السائقون":"drivers", "السمات":"items", "بطاقات الهدايا":"coupons",
+  "الكوبونات":"coupons", "المستندات":"reports", "الإشعارات":"notifications" };
+
+function djb2Hash(pw){ let h=5381; for(let i=0;i<pw.length;i++) h=((h<<5)+h+pw.charCodeAt(i))>>>0; return "djb2:"+h.toString(16); }
+async function verifyPassword(pw, stored){
+  if(!stored) return false;
+  if(stored === await hashPassword(pw)) return true;
+  if(stored === djb2Hash(pw)) return true; // created where SubtleCrypto was unavailable
+  if(stored === DEFAULT_ADMIN_HASH && pw === "admin123") return true; // default admin, no SubtleCrypto
+  return false;
+}
+function userVisibleSections(u){
+  if(!u) return [];
+  if((u.permissions||[]).includes("admin")) return ALL_SECTIONS.slice();
+  return Array.isArray(u.visibleSections) ? u.visibleSections.filter(s=>SECTION_LABELS[s]) : ALL_SECTIONS.slice();
+}
+window.talqaCanSee = function(key){
+  return !!currentUser && userVisibleSections(currentUser).includes(key);
+};
+window.talqaCanSeePlaceholder = function(title){
+  const key = PLACEHOLDER_SECTION_BY_TITLE[title];
+  return !key || window.talqaCanSee(key);
+};
+function sectionElements(headingId){
+  const head = document.getElementById(headingId);
+  if(!head) return [];
+  const els=[head]; let el=head.nextElementSibling;
+  while(el && !/^sec-/.test(el.id||"") && el.id!=="placeholderSection" && el.id!=="resetDemoWrap"){
+    els.push(el); el=el.nextElementSibling;
+  }
+  return els;
+}
+function applyVisibility(){
+  const visible = userVisibleSections(currentUser);
+  const handled = {};
+  Object.keys(SECTION_HEADINGS).forEach(function(key){
+    const hid = SECTION_HEADINGS[key];
+    // locations + zone share one block: show if either is allowed
+    const show = hid==="sec-locations" ? (visible.includes("locations")||visible.includes("zone")) : visible.includes(key);
+    if(handled[hid] && show) return;
+    handled[hid]=true;
+    sectionElements(hid).forEach(function(el){ el.classList.toggle("section-hidden", !show); });
+  });
+  document.querySelectorAll(".sidebar li").forEach(function(li){
+    const lbl=(li.querySelector(".lbl")||{}).textContent;
+    const key=SIDEBAR_SECTION_BY_LABEL[(lbl||"").trim()];
+    li.classList.toggle("section-hidden", !!key && !visible.includes(key));
+  });
+  const reset=document.getElementById("resetDemoWrap");
+  if(reset) reset.classList.toggle("section-hidden", !visible.includes("settings"));
+  const ph=document.getElementById("placeholderSection");
+  if(ph && ph.style.display==="block" && !window.talqaCanSeePlaceholder(document.getElementById("placeholderTitle").textContent))
+    ph.style.display="none";
+  const cu=document.getElementById("currentUser");
+  if(cu && currentUser){
+    const roles=(currentUser.permissions||[]).map(p=>PERM_LABELS[p]||p).join("، ");
+    cu.textContent="المستخدم: "+(currentUser.displayName||currentUser.username)+" ("+currentUser.username+")"+(roles?" — "+roles:"");
+  }
+}
+function saveSession(){
+  if(!currentUser) return;
+  try{ sessionStorage.setItem(SESSION_KEY, JSON.stringify({username:currentUser.username,lastActivity:lastActivityAt})); }catch(e){}
+}
+function clearTimers(){
+  if(inactivityTimer) clearTimeout(inactivityTimer);
+  if(countdownTimer) clearInterval(countdownTimer);
+  inactivityTimer=countdownTimer=null;
+}
+function updateCountdown(){
+  const el=document.getElementById("sessionCountdown");
+  if(!el || !currentUser) return;
+  const remain=Math.max(0, Math.ceil((INACTIVITY_MS-(Date.now()-lastActivityAt))/1000));
+  el.textContent="خروج تلقائي بعد "+remain+" ثانية بدون نشاط";
+  if(remain<=0) logout(true);
+}
+function armInactivityTimer(){
+  clearTimers();
+  inactivityTimer=setTimeout(function(){ logout(true); }, INACTIVITY_MS);
+  countdownTimer=setInterval(updateCountdown, 1000);
+  updateCountdown();
+}
+function noteActivity(){
+  if(!currentUser) return;
+  lastActivityAt=Date.now();
+  if(lastActivityAt-lastSessionWrite>5000){ lastSessionWrite=lastActivityAt; saveSession(); }
+  armInactivityTimer();
+}
+["click","keydown","touchstart","scroll","mousemove"].forEach(function(ev){
+  document.addEventListener(ev, noteActivity, {passive:true});
+});
+function enterDashboard(user){
+  currentUser=user;
+  lastActivityAt=Date.now(); lastSessionWrite=lastActivityAt;
+  saveSession();
+  document.body.classList.remove("locked");
+  applyVisibility();
+  armInactivityTimer();
+  window.scrollTo(0,0);
+}
+function logout(auto){
+  const wasLoggedIn=!!currentUser;
+  currentUser=null;
+  clearTimers();
+  try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
+  document.body.classList.add("locked");
+  const pw=document.getElementById("loginPassword"); if(pw) pw.value="";
+  const msg=document.getElementById("loginMsg");
+  if(msg && wasLoggedIn){
+    msg.style.color=auto?"#c92a2a":"#2b8a3e";
+    msg.textContent=auto?"تم تسجيل الخروج تلقائيًا بعد دقيقة بدون نشاط. ادخل باسم المستخدم وكلمة السر.":"تم تسجيل الخروج ✓";
+  }
+  const un=document.getElementById("loginUsername"); if(un) un.focus();
+}
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  const username=document.getElementById("loginUsername").value.trim();
+  const password=document.getElementById("loginPassword").value;
+  const msg=document.getElementById("loginMsg");
+  if(!username || !password){ msg.style.color="#c92a2a"; msg.textContent="اكتب اسم المستخدم وكلمة السر."; return; }
+  const user=loadUsers().find(u=>u.username.toLowerCase()===username.toLowerCase());
+  if(!user || !(await verifyPassword(password, user.passwordHash))){
+    msg.style.color="#c92a2a"; msg.textContent="اسم المستخدم أو كلمة السر غلط.";
+    document.getElementById("loginPassword").value="";
+    document.getElementById("loginPassword").focus();
+    return;
+  }
+  msg.textContent="";
+  document.getElementById("loginPassword").value="";
+  enterDashboard(user);
+});
+/* Restore session only if still within the 1-minute inactivity window */
+(function restoreSession(){
+  let s=null;
+  try{ s=JSON.parse(sessionStorage.getItem(SESSION_KEY)||"null"); }catch(e){}
+  if(s && s.username && Date.now()-(s.lastActivity||0) < INACTIVITY_MS){
+    const user=loadUsers().find(u=>u.username.toLowerCase()===String(s.username).toLowerCase());
+    if(user){ enterDashboard(user); lastActivityAt=s.lastActivity; saveSession(); armInactivityTimer(); return; }
+  }
+  try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
+  const un=document.getElementById("loginUsername"); if(un) un.focus();
+})();
+/* If the logged-in user is edited/deleted (e.g. in another tab), re-apply or log out */
+window.addEventListener("storage", function(e){
+  if(e.key!==USERS_KEY || !currentUser) return;
+  const fresh=loadUsers().find(u=>u.username.toLowerCase()===currentUser.username.toLowerCase());
+  if(!fresh){ logout(false); return; }
+  currentUser=fresh; applyVisibility();
+});
 </script>
 </body></html>
