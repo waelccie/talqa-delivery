@@ -397,7 +397,7 @@ body.locked #loginScreen{display:flex}
 
 
   <h2 id="sec-contracts">العقود</h2>
-  <p class="muted">عقود المطاعم وعقود السائقين: ضيف كل عقد باسمه وهاتفه وتاريخ البداية والنهاية ونسبة العمولة والحالة والملاحظات، وتقدر تحذفه من القائمة.</p>
+  <p class="muted">عقود المطاعم وعقود السائقين: ضيف كل عقد باسمه وهاتفه وتاريخ البداية والنهاية ونسبة العمولة والحالة والملاحظات، وارفع نسخة العقد (PDF أو صورة)، وتقدر تعرضها أو تنزّلها أو تحذف العقد من القائمة.</p>
 
   <h3 id="contracts-restaurants" style="margin:18px 0 10px;scroll-margin-top:120px">عقود المطاعم</h3>
   <div class="card" style="margin-bottom:14px">
@@ -412,6 +412,7 @@ body.locked #loginScreen{display:flex}
       <div><label for="crStatus">حالة العقد</label><select id="crStatus"><option value="ساري" selected>ساري</option><option value="موقوف">موقوف</option><option value="منتهي">منتهي</option></select></div>
     </div>
     <div><label for="crNotes">ملاحظات</label><textarea id="crNotes" rows="2" placeholder="أي ملاحظات على العقد (اختياري)"></textarea></div>
+    <div><label for="crFile">رفع نسخة العقد (PDF أو صورة)</label><input id="crFile" type="file" accept="application/pdf,image/*,.pdf" onchange="checkContractFile('restaurant',this)"><p class="muted" style="margin:4px 0 0">اختياري — الحد الأقصى 2MB عشان تتخزن في المتصفح.</p></div>
     <div class="row"><button type="button" onclick="addContract('restaurant')">+ إضافة عقد مطعم</button></div>
     <p id="crMsg" role="status" style="font-weight:700"></p>
     <div id="contractsRestaurantList"></div>
@@ -430,6 +431,7 @@ body.locked #loginScreen{display:flex}
       <div><label for="cdStatus">حالة العقد</label><select id="cdStatus"><option value="ساري" selected>ساري</option><option value="موقوف">موقوف</option><option value="منتهي">منتهي</option></select></div>
     </div>
     <div><label for="cdNotes">ملاحظات</label><textarea id="cdNotes" rows="2" placeholder="أي ملاحظات على العقد (اختياري)"></textarea></div>
+    <div><label for="cdFile">رفع نسخة العقد (PDF أو صورة)</label><input id="cdFile" type="file" accept="application/pdf,image/*,.pdf" onchange="checkContractFile('driver',this)"><p class="muted" style="margin:4px 0 0">اختياري — الحد الأقصى 2MB عشان تتخزن في المتصفح.</p></div>
     <div class="row"><button type="button" onclick="addContract('driver')">+ إضافة عقد سائق</button></div>
     <p id="cdMsg" role="status" style="font-weight:700"></p>
     <div id="contractsDriverList"></div>
@@ -1924,8 +1926,36 @@ function loadContracts(){
     return Array.isArray(list) ? list.filter(c=>c && (c.type==="restaurant" || c.type==="driver")) : [];
   }catch(e){ return []; }
 }
+const CONTRACT_FILE_MAX_BYTES = 2 * 1024 * 1024; // 2MB
 function saveContracts(list){
-  try{ localStorage.setItem(CONTRACTS_KEY, JSON.stringify(list)); }catch(e){}
+  try{ localStorage.setItem(CONTRACTS_KEY, JSON.stringify(list)); return true; }catch(e){ return false; }
+}
+function contractFileError(file){
+  if(!file) return "";
+  const isPdf = file.type==="application/pdf" || /\.pdf$/i.test(file.name||"");
+  const isImage = (file.type||"").indexOf("image/")===0;
+  if(!isPdf && !isImage) return "نسخة العقد لازم تكون PDF أو صورة.";
+  if(file.size > CONTRACT_FILE_MAX_BYTES) return "⚠️ نسخة العقد أكبر من 2MB ("+(file.size/1024/1024).toFixed(1)+"MB)، صغّرها أو اضغطها وارفعها تاني.";
+  return "";
+}
+function checkContractFile(type,input){
+  const cfg = CONTRACT_FORMS[type];
+  if(!cfg || !input || !input.files || !input.files[0]) return;
+  const err = contractFileError(input.files[0]);
+  const msg = document.getElementById(cfg.prefix+"Msg");
+  if(err){
+    if(msg){ msg.style.color="#c92a2a"; msg.textContent=err; }
+    input.value="";
+  }else if(msg){
+    msg.style.color="#2b8a3e"; msg.textContent="نسخة العقد جاهزة: "+input.files[0].name;
+  }
+}
+function contractFileCell(c){
+  if(!c.fileData || String(c.fileData).indexOf("data:")!==0) return "—";
+  const name = c.fileName || "نسخة العقد";
+  return '<a href="'+esc(c.fileData)+'" target="_blank" rel="noopener">عرض</a> · '+
+    '<a href="'+esc(c.fileData)+'" download="'+esc(name)+'">تنزيل</a>'+
+    '<div class="muted" style="font-size:12px;word-break:break-all">'+esc(name)+"</div>";
 }
 function contractStatusBadge(status){
   const cls = status==="ساري" ? "badge done" : (status==="منتهي" ? "badge bad" : "badge");
@@ -1939,7 +1969,7 @@ function renderContracts(){
     if(!el) return;
     const list = all.filter(c=>c.type===type);
     if(!list.length){ el.innerHTML = '<p class="muted">'+cfg.emptyText+"</p>"; return; }
-    el.innerHTML = '<div class="tablewrap"><table><thead><tr><th>'+cfg.partyLabel+'</th><th>الهاتف</th><th>من</th><th>إلى</th><th>العمولة</th><th>الحالة</th><th>ملاحظات</th><th>إجراءات</th></tr></thead><tbody>'+
+    el.innerHTML = '<div class="tablewrap"><table><thead><tr><th>'+cfg.partyLabel+'</th><th>الهاتف</th><th>من</th><th>إلى</th><th>العمولة</th><th>الحالة</th><th>ملاحظات</th><th>نسخة العقد</th><th>إجراءات</th></tr></thead><tbody>'+
       list.map(function(c){
         return "<tr><td><strong>"+esc(c.name)+"</strong></td>"+
           '<td dir="ltr" style="text-align:right">'+(c.phone ? '<a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+"</a>" : "—")+"</td>"+
@@ -1948,6 +1978,7 @@ function renderContracts(){
           "<td>"+(c.commission===""||c.commission==null ? "—" : esc(c.commission)+"%")+"</td>"+
           "<td>"+contractStatusBadge(c.status)+"</td>"+
           "<td>"+esc(c.notes||"—")+"</td>"+
+          "<td>"+contractFileCell(c)+"</td>"+
           '<td><button type="button" class="red" onclick="deleteContract(\''+esc(c.id)+'\')">حذف</button></td></tr>';
       }).join("")+"</tbody></table></div>";
   });
@@ -1964,14 +1995,27 @@ function addContract(type){
   if(!name){ fail("اكتب "+cfg.partyLabel+" الأول."); const el=document.getElementById(p+"Name"); if(el) el.focus(); return; }
   if(commission!=="" && (isNaN(Number(commission)) || Number(commission)<0 || Number(commission)>100)){ fail("نسبة العمولة لازم تكون من 0 إلى 100."); return; }
   if(startDate && endDate && endDate < startDate){ fail("تاريخ نهاية العقد قبل تاريخ البداية، راجع التواريخ."); return; }
-  const list = loadContracts();
-  list.push({ id:"contract-"+Date.now()+"-"+Math.random().toString(36).slice(2,8), type:type, name:name, phone:phone,
-    startDate:startDate, endDate:endDate, commission:commission, status:status, notes:notes, createdAt:new Date().toISOString() });
-  saveContracts(list);
-  ["Name","Phone","Start","End","Commission","Notes"].forEach(function(id){ const el=document.getElementById(p+id); if(el) el.value=""; });
-  const statusEl = document.getElementById(p+"Status"); if(statusEl) statusEl.value="ساري";
-  renderContracts();
-  if(msg){ msg.style.color="#2b8a3e"; msg.textContent="اتضاف العقد ✓"; }
+  const fileEl = document.getElementById(p+"File");
+  const file = fileEl && fileEl.files ? fileEl.files[0] : null;
+  const fileErr = contractFileError(file);
+  if(fileErr){ fail(fileErr); if(fileEl) fileEl.value=""; return; }
+  function finish(fileData){
+    const list = loadContracts();
+    list.push({ id:"contract-"+Date.now()+"-"+Math.random().toString(36).slice(2,8), type:type, name:name, phone:phone,
+      startDate:startDate, endDate:endDate, commission:commission, status:status, notes:notes,
+      fileName:file ? file.name : "", fileType:file ? file.type : "", fileSize:file ? file.size : 0,
+      fileData:fileData || "", createdAt:new Date().toISOString() });
+    if(!saveContracts(list)){ fail("⚠️ مساحة تخزين المتصفح مش كفاية لنسخة العقد، صغّر الملف أو احذف عقود قديمة."); return; }
+    ["Name","Phone","Start","End","Commission","Notes","File"].forEach(function(id){ const el=document.getElementById(p+id); if(el) el.value=""; });
+    const statusEl = document.getElementById(p+"Status"); if(statusEl) statusEl.value="ساري";
+    renderContracts();
+    if(msg){ msg.style.color="#2b8a3e"; msg.textContent="اتضاف العقد ✓"; }
+  }
+  if(!file){ finish(""); return; }
+  const reader = new FileReader();
+  reader.onload = function(){ finish(String(reader.result||"")); };
+  reader.onerror = function(){ fail("معرفناش نقرا ملف نسخة العقد، جرّب تاني."); };
+  reader.readAsDataURL(file);
 }
 function deleteContract(id){
   const list = loadContracts();
