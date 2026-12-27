@@ -63,11 +63,16 @@ body{padding-inline-start:var(--sidebar-w)}
 .sidebar .ic{flex:0 0 22px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center}
 .sidebar .ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .sidebar .lbl{flex:1}
-.sidebar .chev{flex:0 0 auto;opacity:.9;font-size:18px;line-height:1;transform:scaleX(-1)}
+.sidebar .chev{flex:0 0 auto;opacity:.9;font-size:18px;line-height:1;transform:scaleX(-1);transition:transform .2s}
+.sidebar li.open .chev{transform:scaleX(-1) rotate(90deg)}
+.sidebar .sublinks{display:none;list-style:none;margin:0;padding:0 0 6px;background:rgba(0,0,0,.18)}
+.sidebar li.open .sublinks{display:block}
+.sidebar .sublinks a{padding:9px 20px 9px 14px;padding-inline-start:54px;font-size:14.5px;font-weight:600;opacity:.95}
+.sidebar .sublinks a::before{content:"•";color:#f08c00;font-weight:900}
 main{scroll-margin-top:110px}
 main h2,main h3{scroll-margin-top:120px}
 #placeholderSection{display:none}
-@media(max-width:900px){body{padding-inline-start:0}.sidebar{position:static;width:auto;box-shadow:none}.sidebar ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.sidebar a{padding:10px 14px}}
+@media(max-width:900px){body{padding-inline-start:0}.sidebar{position:static;width:auto;box-shadow:none}.sidebar ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.sidebar a{padding:10px 14px}.sidebar .sublinks{display:none}.sidebar li.open .sublinks{display:block;grid-column:1/-1}}
 
 /* Talqa login + 1-minute inactivity auto-logout */
 body.locked{padding-inline-start:0}
@@ -101,7 +106,7 @@ body.locked #loginScreen{display:flex}
   </form>
 </div>
 <aside class="sidebar" aria-label="القائمة الجانبية"><div class="brand"><strong>طلقة</strong><span>لوحة تحكم الأدمن</span></div><ul>
-<li><a href="#" onclick="return sidebarGo(event,this,'sec-locations')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="lbl">المنطقة</span></a></li>
+<li class="has-sublinks" id="sidebarZone"><a href="#" aria-expanded="false" onclick="return sidebarToggleZone(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="lbl">المنطقة</span><span class="chev">›</span></a><ul class="sublinks"><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-country')"><span class="lbl">الدولة</span></a></li><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-governorates')"><span class="lbl">المحافظات</span></a></li><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-districts')"><span class="lbl">الأحياء</span></a></li></ul></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-users')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="lbl">التحكم في الوصول</span><span class="chev">›</span></a></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-users')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.2.2 3.6 1.6 4 4.4"/></svg></span><span class="lbl">المستخدمون / العملاء</span></a></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-items')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l1.2-5h13.6L20 10"/><path d="M4 10a2.6 2.6 0 0 0 5.3 0 2.6 2.6 0 0 0 5.4 0 2.6 2.6 0 0 0 5.3 0"/><path d="M5.5 13.5V20h13v-6.5"/><path d="M9.5 20v-4h5v4"/></svg></span><span class="lbl">الملاك / البائعون</span><span class="chev">›</span></a></li>
@@ -321,13 +326,14 @@ body.locked #loginScreen{display:flex}
 
   <h3 id="sec-locations" style="margin:22px 0 10px">المواقع: الدولة والمحافظات والأحياء</h3>
   <div class="card">
+    <h4 id="sec-loc-country" style="margin:0 0 8px;scroll-margin-top:120px">الدولة</h4>
     <div class="row">
       <div><label for="locCountry">الدولة</label><input id="locCountry" placeholder="مصر" oninput="countryDirty=true" onchange="saveCountry()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCountry();}"></div>
       <div style="flex:0 0 auto;align-self:end"><button type="button" onclick="saveCountry()">حفظ الدولة</button></div>
     </div>
     <p class="muted" id="locCountrySaved" style="margin:8px 0 0"></p>
 
-    <h4 style="margin:18px 0 8px">المحافظات</h4>
+    <h4 id="sec-loc-governorates" style="margin:18px 0 8px;scroll-margin-top:120px">المحافظات</h4>
     <div class="row">
       <div><label for="govName">اسم المحافظة</label><input id="govName" placeholder="مثال: القاهرة"></div>
       <div style="flex:0 0 auto;align-self:end;display:flex;gap:8px">
@@ -340,7 +346,7 @@ body.locked #loginScreen{display:flex}
       <tbody id="govBody"></tbody>
     </table></div>
 
-    <h4 style="margin:18px 0 8px">الأحياء</h4>
+    <h4 id="sec-loc-districts" style="margin:18px 0 8px;scroll-margin-top:120px">الأحياء</h4>
     <div class="row">
       <div><label for="districtGov">المحافظة</label><select id="districtGov" onchange="if(this.value)showGovernorateOnMap(this.value)"></select></div>
       <div><label for="districtName">اسم الحي</label><input id="districtName" placeholder="مثال: مدينة نصر"></div>
@@ -1824,6 +1830,7 @@ window.addEventListener("storage", function(e){ if(e.key===SETTINGS_KEY){ settin
 <script>
 function sidebarActivate(link){document.querySelectorAll(".sidebar a").forEach(function(a){a.classList.remove("active")});if(link)link.classList.add("active");}
 function sidebarGo(event,link,targetId){event.preventDefault();sidebarActivate(link);var el=document.getElementById(targetId);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+function sidebarToggleZone(event,link){event.preventDefault();var li=link.closest("li");var open=li.classList.toggle("open");link.setAttribute("aria-expanded",open?"true":"false");sidebarActivate(link);var el=document.getElementById("sec-locations");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
 function openAddCategoryForm(){var form=document.getElementById("addCategoryForm");if(form){form.style.display="block";form.scrollIntoView({behavior:"smooth",block:"start"});}setTimeout(function(){var input=document.getElementById("newCatName");if(input)input.focus({preventScroll:true});},400);}
 function sidebarGoCategories(event,link){event.preventDefault();sidebarActivate(link);var btn=document.getElementById("addCategoryBtn");var form=document.getElementById("addCategoryForm");if(btn)btn.parentElement.style.display="block";if(form)form.style.display="block";var el=document.getElementById("sec-categories");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});if(btn){btn.classList.add("flash");setTimeout(function(){btn.classList.remove("flash");},1600);}return false;}
 function openAddRestaurantForm(){var form=document.getElementById("addRestaurantForm");if(form){form.style.display="block";form.scrollIntoView({behavior:"smooth",block:"start"});}setTimeout(function(){var input=document.getElementById("restName");if(input)input.focus({preventScroll:true});},400);}
