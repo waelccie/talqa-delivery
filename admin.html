@@ -112,6 +112,7 @@ body.locked #loginScreen{display:flex}
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-items')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l1.2-5h13.6L20 10"/><path d="M4 10a2.6 2.6 0 0 0 5.3 0 2.6 2.6 0 0 0 5.4 0 2.6 2.6 0 0 0 5.3 0"/><path d="M5.5 13.5V20h13v-6.5"/><path d="M9.5 20v-4h5v4"/></svg></span><span class="lbl">الملاك / البائعون</span><span class="chev">›</span></a></li>
 <li><a href="#" onclick="return sidebarGoRestaurants(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 12v9"/><path d="M17 3c-1.8 1.5-2.5 4-2.5 6.5 0 2 .8 3 2.5 3V21M17 3v18"/></svg></span><span class="lbl">المطاعم</span></a></li>
 <li><a href="#" onclick="return sidebarPlaceholder(event,this,'السائقون')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3.4"/><circle cx="18" cy="17" r="3.4"/><path d="M6 17l3.5-7h4L18 17M9.5 10H7M13.5 10L12 6H9.5"/></svg></span><span class="lbl">السائقون</span><span class="chev">›</span></a></li>
+<li class="has-sublinks" id="sidebarContracts"><a href="#" aria-expanded="false" onclick="return sidebarToggleContracts(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><span class="lbl">العقود</span><span class="chev">›</span></a><ul class="sublinks"><li><a href="#" onclick="return sidebarGo(event,this,'contracts-restaurants')"><span class="lbl">عقود المطاعم</span></a></li><li><a href="#" onclick="return sidebarGo(event,this,'contracts-drivers')"><span class="lbl">عقود السائقين</span></a></li></ul></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-reports')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg></span><span class="lbl">التقارير والحسابات</span></a></li>
 <li><a href="#" onclick="return sidebarGoCategories(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span class="lbl">التصنيفات</span></a></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-items')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 10V8M10 8h4"/><path d="M3 20h18"/></svg></span><span class="lbl">الأطعمة</span></a></li>
@@ -313,6 +314,7 @@ body.locked #loginScreen{display:flex}
       <label><input type="checkbox" value="zone" checked> المنطقة</label>
       <label><input type="checkbox" value="restaurants" checked> المطاعم</label>
       <label><input type="checkbox" value="drivers" checked> السائقون</label>
+      <label><input type="checkbox" value="contracts" checked> العقود</label>
       <label><input type="checkbox" value="reports" checked> التقارير</label>
       <label><input type="checkbox" value="coupons" checked> الكوبونات</label>
       <label><input type="checkbox" value="notifications" checked> الإشعارات</label>
@@ -392,6 +394,46 @@ body.locked #loginScreen{display:flex}
     <p id="locationsMsg" role="status"></p>
   </div>
 
+
+
+  <h2 id="sec-contracts">العقود</h2>
+  <p class="muted">عقود المطاعم وعقود السائقين: ضيف كل عقد باسمه وهاتفه وتاريخ البداية والنهاية ونسبة العمولة والحالة والملاحظات، وتقدر تحذفه من القائمة.</p>
+
+  <h3 id="contracts-restaurants" style="margin:18px 0 10px;scroll-margin-top:120px">عقود المطاعم</h3>
+  <div class="card" style="margin-bottom:14px">
+    <div class="row">
+      <div><label for="crName">اسم المطعم</label><input id="crName" placeholder="مثال: مندي حضرموت"></div>
+      <div><label for="crPhone">رقم الهاتف</label><input id="crPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
+      <div><label for="crCommission">نسبة العمولة %</label><input id="crCommission" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="مثال: 15"></div>
+    </div>
+    <div class="row">
+      <div><label for="crStart">تاريخ بداية العقد</label><input id="crStart" type="date"></div>
+      <div><label for="crEnd">تاريخ نهاية العقد</label><input id="crEnd" type="date"></div>
+      <div><label for="crStatus">حالة العقد</label><select id="crStatus"><option value="ساري" selected>ساري</option><option value="موقوف">موقوف</option><option value="منتهي">منتهي</option></select></div>
+    </div>
+    <div><label for="crNotes">ملاحظات</label><textarea id="crNotes" rows="2" placeholder="أي ملاحظات على العقد (اختياري)"></textarea></div>
+    <div class="row"><button type="button" onclick="addContract('restaurant')">+ إضافة عقد مطعم</button></div>
+    <p id="crMsg" role="status" style="font-weight:700"></p>
+    <div id="contractsRestaurantList"></div>
+  </div>
+
+  <h3 id="contracts-drivers" style="margin:18px 0 10px;scroll-margin-top:120px">عقود السائقين</h3>
+  <div class="card" style="margin-bottom:14px">
+    <div class="row">
+      <div><label for="cdName">اسم السائق</label><input id="cdName" placeholder="مثال: أحمد محمد"></div>
+      <div><label for="cdPhone">رقم الهاتف</label><input id="cdPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
+      <div><label for="cdCommission">نسبة العمولة %</label><input id="cdCommission" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="مثال: 10"></div>
+    </div>
+    <div class="row">
+      <div><label for="cdStart">تاريخ بداية العقد</label><input id="cdStart" type="date"></div>
+      <div><label for="cdEnd">تاريخ نهاية العقد</label><input id="cdEnd" type="date"></div>
+      <div><label for="cdStatus">حالة العقد</label><select id="cdStatus"><option value="ساري" selected>ساري</option><option value="موقوف">موقوف</option><option value="منتهي">منتهي</option></select></div>
+    </div>
+    <div><label for="cdNotes">ملاحظات</label><textarea id="cdNotes" rows="2" placeholder="أي ملاحظات على العقد (اختياري)"></textarea></div>
+    <div class="row"><button type="button" onclick="addContract('driver')">+ إضافة عقد سائق</button></div>
+    <p id="cdMsg" role="status" style="font-weight:700"></p>
+    <div id="contractsDriverList"></div>
+  </div>
 
   <div class="card" id="placeholderSection" style="margin-top:24px">
     <h2 id="placeholderTitle" style="margin-top:0"></h2>
@@ -807,7 +849,7 @@ renderSettings();
 /* ---- Users & permissions (localStorage: talqa_users) ---- */
 const USERS_KEY = "talqa_users";
 const PERM_LABELS = { admin: "أدمن", data_entry: "مدخل بيانات", accountant: "محاسب", developer: "مطور" };
-const SECTION_LABELS = { stats: "الإحصائيات", orders: "الطلبات", items: "الأصناف", categories: "التصنيفات", settings: "الإعدادات", users: "المستخدمون والصلاحيات", locations: "المواقع", zone: "المنطقة", restaurants: "المطاعم", drivers: "السائقون", reports: "التقارير", coupons: "الكوبونات", notifications: "الإشعارات" };
+const SECTION_LABELS = { stats: "الإحصائيات", orders: "الطلبات", items: "الأصناف", categories: "التصنيفات", settings: "الإعدادات", users: "المستخدمون والصلاحيات", locations: "المواقع", zone: "المنطقة", restaurants: "المطاعم", drivers: "السائقون", contracts: "العقود", reports: "التقارير", coupons: "الكوبونات", notifications: "الإشعارات" };
 const ALL_SECTIONS = Object.keys(SECTION_LABELS);
 const DEFAULT_ADMIN_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9"; // SHA-256 hash of default admin password
 async function hashPassword(pw){
@@ -1868,6 +1910,82 @@ function sidebarGoRestaurants(event,link){event.preventDefault();sidebarActivate
 function sidebarPlaceholder(event,link,title){event.preventDefault();if(window.talqaCanSeePlaceholder&&!window.talqaCanSeePlaceholder(title))return false;sidebarActivate(link);var sec=document.getElementById("placeholderSection");document.getElementById("placeholderTitle").textContent=title;sec.style.display="block";sec.scrollIntoView({behavior:"smooth",block:"start"});return false;}
 </script>
 
+
+<script>
+/* ---- Contracts: restaurant & driver contracts (localStorage: talqa_contracts) ---- */
+const CONTRACTS_KEY = "talqa_contracts";
+const CONTRACT_FORMS = {
+  restaurant: { prefix:"cr", listId:"contractsRestaurantList", partyLabel:"اسم المطعم", emptyText:"لا توجد عقود مطاعم بعد." },
+  driver: { prefix:"cd", listId:"contractsDriverList", partyLabel:"اسم السائق", emptyText:"لا توجد عقود سائقين بعد." }
+};
+function loadContracts(){
+  try{
+    const list = JSON.parse(localStorage.getItem(CONTRACTS_KEY) || "[]");
+    return Array.isArray(list) ? list.filter(c=>c && (c.type==="restaurant" || c.type==="driver")) : [];
+  }catch(e){ return []; }
+}
+function saveContracts(list){
+  try{ localStorage.setItem(CONTRACTS_KEY, JSON.stringify(list)); }catch(e){}
+}
+function contractStatusBadge(status){
+  const cls = status==="ساري" ? "badge done" : (status==="منتهي" ? "badge bad" : "badge");
+  return '<span class="'+cls+'">'+esc(status||"ساري")+"</span>";
+}
+function renderContracts(){
+  const all = loadContracts();
+  Object.keys(CONTRACT_FORMS).forEach(function(type){
+    const cfg = CONTRACT_FORMS[type];
+    const el = document.getElementById(cfg.listId);
+    if(!el) return;
+    const list = all.filter(c=>c.type===type);
+    if(!list.length){ el.innerHTML = '<p class="muted">'+cfg.emptyText+"</p>"; return; }
+    el.innerHTML = '<div class="tablewrap"><table><thead><tr><th>'+cfg.partyLabel+'</th><th>الهاتف</th><th>من</th><th>إلى</th><th>العمولة</th><th>الحالة</th><th>ملاحظات</th><th>إجراءات</th></tr></thead><tbody>'+
+      list.map(function(c){
+        return "<tr><td><strong>"+esc(c.name)+"</strong></td>"+
+          '<td dir="ltr" style="text-align:right">'+(c.phone ? '<a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+"</a>" : "—")+"</td>"+
+          '<td dir="ltr" style="text-align:right">'+esc(c.startDate||"—")+"</td>"+
+          '<td dir="ltr" style="text-align:right">'+esc(c.endDate||"—")+"</td>"+
+          "<td>"+(c.commission===""||c.commission==null ? "—" : esc(c.commission)+"%")+"</td>"+
+          "<td>"+contractStatusBadge(c.status)+"</td>"+
+          "<td>"+esc(c.notes||"—")+"</td>"+
+          '<td><button type="button" class="red" onclick="deleteContract(\''+esc(c.id)+'\')">حذف</button></td></tr>';
+      }).join("")+"</tbody></table></div>";
+  });
+}
+function addContract(type){
+  const cfg = CONTRACT_FORMS[type];
+  if(!cfg) return;
+  const p = cfg.prefix;
+  const val = function(id){ const el=document.getElementById(p+id); return el ? el.value.trim() : ""; };
+  const msg = document.getElementById(p+"Msg");
+  const name = val("Name"), phone = val("Phone"), startDate = val("Start"), endDate = val("End");
+  const commission = val("Commission"), status = val("Status") || "ساري", notes = val("Notes");
+  function fail(text){ if(msg){ msg.style.color="#c92a2a"; msg.textContent=text; } }
+  if(!name){ fail("اكتب "+cfg.partyLabel+" الأول."); const el=document.getElementById(p+"Name"); if(el) el.focus(); return; }
+  if(commission!=="" && (isNaN(Number(commission)) || Number(commission)<0 || Number(commission)>100)){ fail("نسبة العمولة لازم تكون من 0 إلى 100."); return; }
+  if(startDate && endDate && endDate < startDate){ fail("تاريخ نهاية العقد قبل تاريخ البداية، راجع التواريخ."); return; }
+  const list = loadContracts();
+  list.push({ id:"contract-"+Date.now()+"-"+Math.random().toString(36).slice(2,8), type:type, name:name, phone:phone,
+    startDate:startDate, endDate:endDate, commission:commission, status:status, notes:notes, createdAt:new Date().toISOString() });
+  saveContracts(list);
+  ["Name","Phone","Start","End","Commission","Notes"].forEach(function(id){ const el=document.getElementById(p+id); if(el) el.value=""; });
+  const statusEl = document.getElementById(p+"Status"); if(statusEl) statusEl.value="ساري";
+  renderContracts();
+  if(msg){ msg.style.color="#2b8a3e"; msg.textContent="اتضاف العقد ✓"; }
+}
+function deleteContract(id){
+  const list = loadContracts();
+  const contract = list.find(c=>c.id===id);
+  if(!contract) return;
+  if(!confirm("حذف عقد «"+contract.name+"»؟")) return;
+  saveContracts(list.filter(c=>c.id!==id));
+  renderContracts();
+}
+function sidebarToggleContracts(event,link){event.preventDefault();var li=link.closest("li");var open=li.classList.toggle("open");link.setAttribute("aria-expanded",open?"true":"false");sidebarActivate(link);var el=document.getElementById("sec-contracts");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+renderContracts();
+window.addEventListener("storage", function(e){ if(e.key===CONTRACTS_KEY) renderContracts(); });
+</script>
+
 <script>
 /* ---- Login, session, 1-minute inactivity auto-logout, visibleSections ---- */
 const SESSION_KEY = "talqa_session";
@@ -1879,9 +1997,9 @@ let lastActivityAt = 0;
 let lastSessionWrite = 0;
 
 const SECTION_HEADINGS = { stats:"sec-stats", reports:"sec-reports", categories:"sec-categories", orders:"sec-orders",
-  items:"sec-items", restaurants:"sec-restaurants", settings:"sec-settings", users:"sec-users", locations:"sec-locations", zone:"sec-locations" };
+  items:"sec-items", restaurants:"sec-restaurants", contracts:"sec-contracts", settings:"sec-settings", users:"sec-users", locations:"sec-locations", zone:"sec-locations" };
 const SIDEBAR_SECTION_BY_LABEL = { "المنطقة":"zone", "التحكم في الوصول":"users", "المستخدمون / العملاء":"users",
-  "الملاك / البائعون":"items", "المطاعم":"restaurants", "السائقون":"drivers", "التقارير":"reports", "التقارير والحسابات":"reports",
+  "الملاك / البائعون":"items", "المطاعم":"restaurants", "السائقون":"drivers", "العقود":"contracts", "عقود المطاعم":"contracts", "عقود السائقين":"contracts", "التقارير":"reports", "التقارير والحسابات":"reports",
   "التصنيفات":"categories", "الأطعمة":"items", "السمات":"items", "الطلبات":"orders",
   "بطاقات الهدايا":"coupons", "الكوبونات":"coupons", "المستندات":"reports", "الإشعارات":"notifications" };
 const PLACEHOLDER_SECTION_BY_TITLE = { "السائقون":"drivers", "السمات":"items", "بطاقات الهدايا":"coupons",

@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلقة — لوحة تحكم الأدمن</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff8f0;color:#212529;direction:rtl}
+header{background:linear-gradient(135deg,#e8590c,#f08c00);color:#fff;padding:18px 20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+header h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.92}
+nav{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.2);padding:6px 14px;border-radius:999px;font-weight:600}nav a.active{background:#fff;color:#e8590c}
+main{max-width:1100px;margin:0 auto;padding:20px}
+h2{margin:24px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #ffe8cc;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.tile{width:54px;height:54px;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;margin-bottom:10px}
+.price{color:#e8590c;font-weight:800;font-size:18px}.muted{color:#868e96;font-size:14px}
+button{background:#e8590c;color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:inherit}
+button:hover{background:#d9480f}button.ghost{background:#fff;color:#e8590c;border:1px solid #e8590c}button.green{background:#2b8a3e}button.red{background:#c92a2a}button:disabled{opacity:.5;cursor:default}
+.add-category-btn{display:inline-block;font-size:18px;padding:14px 30px;border-radius:14px;box-shadow:0 6px 16px rgba(232,89,12,.35)}
+.add-category-btn.flash{outline:4px solid #ffd8a8;outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{background:#fff;border:1px solid #ffd8a8;border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:600}.chip.active{background:#e8590c;color:#fff}
+input,select,textarea{width:100%;padding:10px;border:1px solid #dee2e6;border-radius:10px;font-family:inherit;margin:4px 0 12px;background:#fff}
+label{font-weight:700;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.badge{display:inline-block;background:#fff4e6;color:#e8590c;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.badge.done{background:#ebfbee;color:#2b8a3e}.badge.bad{background:#fff5f5;color:#c92a2a}
+.cartbar{position:sticky;bottom:14px;background:#212529;color:#fff;border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+.empty{text-align:center;color:#868e96;padding:36px;background:#fff;border-radius:16px;border:1px dashed #ffd8a8}
+.order{border-inline-start:5px solid #f08c00}.order.delivered{border-inline-start-color:#2b8a3e}.order.rejected{border-inline-start-color:#c92a2a;opacity:.7}
+ul.items{margin:8px 0;padding-inline-start:18px}footer{text-align:center;color:#868e96;padding:24px;font-size:14px}
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.hub a{text-decoration:none;color:inherit}.hub .card{transition:transform .15s}.hub .card:hover{transform:translateY(-3px)}
+.itemimg{width:100%;height:150px;object-fit:cover;border-radius:14px;margin-bottom:10px;display:block}
+.extras{margin:8px 0;padding:10px;background:#fff8f0;border:1px solid #ffe8cc;border-radius:12px}
+.extras label{display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0}
+.extras input[type=checkbox]{width:auto;margin:0}
+html,body{direction:rtl;text-align:right}
+.switch{position:relative;display:inline-block;width:56px;height:30px;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0;margin:0}
+.slider{position:absolute;inset:0;background:#ced4da;border-radius:999px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;width:24px;height:24px;inset-inline-start:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked + .slider{background:#2b8a3e}
+.switch input:checked + .slider:before{transform:translateX(-26px)}
+#settingsMsg{color:#2b8a3e;font-weight:700}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border-bottom:1px solid #ffe8cc;padding:10px;text-align:right;vertical-align:top}
+th{background:#fff4e6}
+.perms{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 14px}
+.perms label{display:flex;gap:6px;align-items:center;font-weight:600}
+.perms input{width:auto;margin:0}
+#usersMsg{font-weight:700}
+#locationsMsg{font-weight:700}
+#restaurantsMsg{font-weight:700}
+.tablewrap{overflow-x:auto}
+
+/* Talqa admin sidebar — deep navy/teal (not screenshot sky blue) */
+:root{--sidebar-w:264px}
+body{padding-inline-start:var(--sidebar-w)}
+.sidebar{position:fixed;inset-inline-start:0;top:0;bottom:0;width:var(--sidebar-w);z-index:30;overflow-y:auto;background:linear-gradient(180deg,#0b2239 0%,#0e3446 55%,#0f4c4c 100%);color:#fff;box-shadow:-2px 0 14px rgba(11,34,57,.28);padding:18px 0 24px}
+.sidebar .brand{padding:2px 20px 16px;border-bottom:1px solid rgba(255,255,255,.16);margin-bottom:10px}
+.sidebar .brand strong{display:block;font-size:24px;line-height:1.2}
+.sidebar .brand span{opacity:.82;font-size:13px}
+.sidebar ul{list-style:none;margin:0;padding:0}
+.sidebar li{margin:0}
+.sidebar a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;padding:12px 20px;font-weight:600;font-size:15.5px;border-inline-start:4px solid transparent;transition:background .15s}
+.sidebar a:hover{background:rgba(255,255,255,.12)}
+.sidebar a.active{background:rgba(240,140,0,.22);border-inline-start-color:#f08c00}
+.sidebar .ic{flex:0 0 22px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center}
+.sidebar .ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sidebar .lbl{flex:1}
+.sidebar .chev{flex:0 0 auto;opacity:.9;font-size:18px;line-height:1;transform:scaleX(-1);transition:transform .2s}
+.sidebar li.open .chev{transform:scaleX(-1) rotate(90deg)}
+.sidebar .sublinks{display:none;list-style:none;margin:0;padding:0 0 6px;background:rgba(0,0,0,.18)}
+.sidebar li.open .sublinks{display:block}
+.sidebar .sublinks a{padding:9px 20px 9px 14px;padding-inline-start:54px;font-size:14.5px;font-weight:600;opacity:.95}
+.sidebar .sublinks a::before{content:"•";color:#f08c00;font-weight:900}
+main{scroll-margin-top:110px}
+main h2,main h3{scroll-margin-top:120px}
+#placeholderSection{display:none}
+@media(max-width:900px){body{padding-inline-start:0}.sidebar{position:static;width:auto;box-shadow:none}.sidebar ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.sidebar a{padding:10px 14px}.sidebar .sublinks{display:none}.sidebar li.open .sublinks{display:block;grid-column:1/-1}}
+
+/* Talqa login + 1-minute inactivity auto-logout */
+body.locked{padding-inline-start:0}
+body.locked .sidebar,body.locked header,body.locked main,body.locked footer{display:none !important}
+#loginScreen{display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px;background:linear-gradient(145deg,#0b2239,#0f4c4c)}
+body.locked #loginScreen{display:flex}
+.login-card{background:#fff;border-radius:20px;padding:32px 28px;width:min(420px,100%);box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:right}
+.login-card .logo{font-size:34px;font-weight:900;color:#e8590c;text-align:center}
+.login-card h1{font-size:22px;text-align:center;margin:6px 0 4px}
+.login-card .sub{text-align:center;color:#868e96;margin:0 0 20px}
+.login-card button{width:100%;padding:13px;font-size:17px;margin-top:6px}
+#loginMsg{font-weight:700;text-align:center;min-height:22px}
+#currentUser{color:#fff;font-weight:700;align-self:center}
+#logoutBtn{background:#fff;color:#c92a2a}
+#sessionCountdown{color:#fff;opacity:.92;align-self:center;font-size:13px;font-weight:700}
+.section-hidden{display:none !important}
+</style></head>
+<body class="locked">
+<div id="loginScreen">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="logo">طلقة</div>
+    <h1>تسجيل الدخول</h1>
+    <p class="sub">لوحة تحكم الأدمن — خروج تلقائي بعد دقيقة بدون نشاط</p>
+    <label for="loginUsername">اسم المستخدم</label>
+    <input id="loginUsername" autocomplete="username" placeholder="مثال: admin أو وائل">
+    <label for="loginPassword">كلمة السر</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة السر">
+    <button type="submit" id="loginBtn">دخول</button>
+    <p id="loginMsg" role="status"></p>
+    <p class="muted" style="text-align:center">الدخول الافتراضي: admin / admin123</p>
+  </form>
+</div>
+<aside class="sidebar" aria-label="القائمة الجانبية"><div class="brand"><strong>طلقة</strong><span>لوحة تحكم الأدمن</span></div><ul>
+<li class="has-sublinks" id="sidebarZone"><a href="#" aria-expanded="false" onclick="return sidebarToggleZone(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="lbl">المنطقة</span><span class="chev">›</span></a><ul class="sublinks"><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-country')"><span class="lbl">الدولة</span></a></li><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-governorates')"><span class="lbl">المحافظات</span></a></li><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-districts')"><span class="lbl">الأحياء</span></a></li></ul></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-users')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="lbl">التحكم في الوصول</span><span class="chev">›</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-users')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.2.2 3.6 1.6 4 4.4"/></svg></span><span class="lbl">المستخدمون / العملاء</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-items')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l1.2-5h13.6L20 10"/><path d="M4 10a2.6 2.6 0 0 0 5.3 0 2.6 2.6 0 0 0 5.4 0 2.6 2.6 0 0 0 5.3 0"/><path d="M5.5 13.5V20h13v-6.5"/><path d="M9.5 20v-4h5v4"/></svg></span><span class="lbl">الملاك / البائعون</span><span class="chev">›</span></a></li>
+<li><a href="#" onclick="return sidebarGoRestaurants(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 12v9"/><path d="M17 3c-1.8 1.5-2.5 4-2.5 6.5 0 2 .8 3 2.5 3V21M17 3v18"/></svg></span><span class="lbl">المطاعم</span></a></li>
+<li><a href="#" onclick="return sidebarPlaceholder(event,this,'السائقون')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3.4"/><circle cx="18" cy="17" r="3.4"/><path d="M6 17l3.5-7h4L18 17M9.5 10H7M13.5 10L12 6H9.5"/></svg></span><span class="lbl">السائقون</span><span class="chev">›</span></a></li>
+<li class="has-sublinks" id="sidebarContracts"><a href="#" aria-expanded="false" onclick="return sidebarToggleContracts(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><span class="lbl">العقود</span><span class="chev">›</span></a><ul class="sublinks"><li><a href="#" onclick="return sidebarGo(event,this,'contracts-restaurants')"><span class="lbl">عقود المطاعم</span></a></li><li><a href="#" onclick="return sidebarGo(event,this,'contracts-drivers')"><span class="lbl">عقود السائقين</span></a></li></ul></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-reports')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg></span><span class="lbl">التقارير والحسابات</span></a></li>
+<li><a href="#" onclick="return sidebarGoCategories(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span class="lbl">التصنيفات</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-items')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 10V8M10 8h4"/><path d="M3 20h18"/></svg></span><span class="lbl">الأطعمة</span></a></li>
+<li><a href="#" onclick="return sidebarPlaceholder(event,this,'السمات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></span><span class="lbl">السمات</span><span class="chev">›</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-orders')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg></span><span class="lbl">الطلبات</span></a></li>
+<li><a href="#" onclick="return sidebarPlaceholder(event,this,'بطاقات الهدايا')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="4"/><path d="M6 14v7h12v-7M12 10v11M12 10s-4.5.2-4.5-2.6C7.5 5 12 5.5 12 10zm0 0s4.5.2 4.5-2.6C16.5 5 12 5.5 12 10z"/></svg></span><span class="lbl">بطاقات الهدايا</span></a></li>
+<li><a href="#" onclick="return sidebarPlaceholder(event,this,'الكوبونات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5V8z"/><path d="M13 7v2M13 11v2M13 15v2"/></svg></span><span class="lbl">الكوبونات</span></a></li>
+<li><a href="#" onclick="return sidebarPlaceholder(event,this,'المستندات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><span class="lbl">المستندات</span></a></li>
+<li><a href="#" onclick="return sidebarPlaceholder(event,this,'الإشعارات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><span class="lbl">الإشعارات</span><span class="chev">›</span></a></li>
+</ul></aside>
+<header><h1 id="appTitle">طلقة — لوحة تحكم الأدمن</h1><p>إحصائيات، إدارة الطلبات والأصناف والتصنيفات</p>
+<nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a href="restaurant.html">المطاعم</a><a href="delivery.html">الدليفري</a><a class="active" href="admin.html">الأدمن</a><span id="currentUser"></span><span id="sessionCountdown"></span><button type="button" id="logoutBtn" onclick="logout(false)">تسجيل خروج</button></nav></header>
+<main>
+  <h2 id="sec-stats">الإحصائيات</h2>
+  <div class="grid" id="stats"></div>
+
+  <h2 id="sec-reports">البرنامج الحسابي — التقارير والمبيعات</h2>
+  <div class="card" style="margin-bottom:14px">
+    <div class="row">
+      <div><label for="reportBasis">حساب المبيعات على أساس</label>
+        <select id="reportBasis" onchange="renderReports()">
+          <option value="delivered" selected>الطلبات المسلّمة بس (مبيعات فعلية)</option>
+          <option value="all">كل الطلبات عدا المرفوضة</option>
+        </select></div>
+      <div><label for="reportPeriod">فترة التفاصيل (الأكثر/الأقل مبيعًا والمطاعم والفروع)</label>
+        <select id="reportPeriod" onchange="renderReports()">
+          <option value="all" selected>كل الوقت</option>
+          <option value="today">اليوم</option>
+          <option value="week">الأسبوع الحالي (من السبت)</option>
+          <option value="month">الشهر الحالي</option>
+          <option value="custom">فترة مخصصة (من — إلى)</option>
+        </select></div>
+      <div><label for="reportFrom">من تاريخ</label><input id="reportFrom" type="date" onchange="renderReports()"></div>
+      <div><label for="reportTo">إلى تاريخ</label><input id="reportTo" type="date" onchange="renderReports()"></div>
+    </div>
+    <p class="muted" style="margin:0">إجمالي المبيعات = مجموع الطلبات شامل رسوم التوصيل، وبجانبه مبيعات الأصناف بدون التوصيل. اختر «فترة مخصصة» وحدد التاريخين عشان التفاصيل والكارت المخصص يتحسبوا عليها.</p>
+  </div>
+  <div class="grid" id="reportSummary" style="margin-bottom:14px"></div>
+  <div class="row" style="align-items:start">
+    <div class="card"><h3 style="margin-top:0">🏆 أكثر صنف مبيعًا</h3><div id="reportBest"></div></div>
+    <div class="card"><h3 style="margin-top:0">📉 أقل صنف مبيعًا / غير مبيع</h3><div id="reportLeast"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">مبيعات كل مطعم وفرع</h3><div id="reportByBranch"></div></div>
+
+  <h2 id="sec-categories">التصنيفات</h2>
+  <div style="margin:0 0 14px"><button type="button" id="addCategoryBtn" class="add-category-btn" onclick="openAddCategoryForm()">+ إضافة تصنيف</button></div>
+  <div class="card" id="addCategoryForm" style="margin-bottom:14px">
+    <h3 style="margin-top:0">إضافة / تعديل تصنيف</h3>
+    <p class="muted">ضيف التصنيفات بنفسك: اكتب الاسم، وارفع صورة التصنيف باليد لو عايز، والأيقونة أو الإيموجي بديل اختياري لو مفيش صورة.</p>
+    <div class="row">
+      <div><label for="newCatName">اسم التصنيف</label><input id="newCatName" placeholder="مثال: مخبوزات"></div>
+      <div><label for="newCatIcon">أيقونة / إيموجي (اختياري)</label><input id="newCatIcon" placeholder="مثال: 🥐" maxlength="4"></div>
+      <div><label for="newCatColor">اللون</label><input id="newCatColor" type="color" value="#e8590c"></div>
+    </div>
+    <div class="row" style="align-items:end">
+      <div><label for="newCatImage">صورة التصنيف (اختياري — ادخلها باليد)</label><input id="newCatImage" type="file" accept="image/*" onchange="handleCategoryImage(this)"></div>
+      <div style="flex:0 0 auto;text-align:center">
+        <img id="catImagePreview" alt="معاينة صورة التصنيف" style="display:none;width:84px;height:84px;object-fit:cover;border-radius:14px;border:1px solid #e9ecef">
+        <div><button type="button" class="ghost" id="catImageRemoveBtn" onclick="removeCategoryImage()" style="display:none;margin-top:6px">حذف اللوجو</button></div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="catSaveBtn" onclick="saveCategory()">إضافة تصنيف</button>
+      <button class="ghost" id="catCancelBtn" onclick="cancelEditCategory()" style="display:none">إلغاء التعديل</button>
+    </div>
+    <p id="categoriesMsg" role="status"></p>
+  </div>
+  <div class="grid" id="categories"></div>
+
+
+  <h2 id="sec-restaurants">المطاعم</h2>
+  <div style="margin:0 0 14px"><button type="button" id="addRestaurantBtn" class="add-category-btn" onclick="openAddRestaurantForm()">+ إضافة مطعم</button></div>
+  <div class="card" id="addRestaurantForm" style="margin-bottom:14px">
+    <h3 style="margin-top:0">إضافة / تعديل مطعم</h3>
+    <p class="muted">ضيف المطاعم بنفسك: اسم المطعم وإيميله وعنوانه وموقعه على الخريطة واللوجو ومواعيد الفتح.</p>
+    <div class="row">
+      <div><label for="restName">اسم المطعم</label><input id="restName" placeholder="مثال: مندي حضرموت" oninput="updateRestaurantMapPreview()"></div>
+      <div><label for="restCategory">التصنيف</label><select id="restCategory"></select></div>
+      <div><label for="restCuisine">المطبخ</label><select id="restCuisine"></select></div>
+    </div>
+    <div class="row">
+      <div><label for="restGovernorate">المحافظة</label><select id="restGovernorate" onchange="renderRestaurantDistrictOptions()"></select></div>
+      <div><label for="restDistrict">الحي</label><select id="restDistrict"></select></div>
+      <div><label for="restPhone">رقم الهاتف</label><input id="restPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
+      <div><label for="restEmail">إيميل المطعم (اختياري)</label><input id="restEmail" type="email" dir="ltr" style="text-align:left" placeholder="name@example.com" autocomplete="email"></div>
+    </div>
+    <div class="row">
+      <div><label for="restUsername">اسم مستخدم المطعم (اختياري)</label><input id="restUsername" placeholder="مثال: wael أو وائل" autocomplete="username"></div>
+      <div><label for="restPassword">كلمة مرور المطعم</label><input id="restPassword" type="password" placeholder="سيبها فاضية لو مش عايز تغيّرها" autocomplete="new-password"></div>
+    </div>
+    <div class="row">
+      <div style="flex:2"><label for="restAddress">عنوان المطعم</label><input id="restAddress" placeholder="مثال: 12 شارع التحرير — أو كود عنوان جوجل: 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214" oninput="updateRestaurantMapPreview()"></div>
+      <div><label style="visibility:hidden">.</label><a id="restMapPreview" href="https://maps.google.com/maps?q=Egypt" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;padding:12px;border-radius:10px;background:#0f4c4c;color:#fff;text-decoration:none;font-weight:800">فتح موقع المطعم</a></div>
+    </div>
+    <div class="row">
+      <div style="flex:2"><label for="restMapsUrl">موقع المطعم على خريطة جوجل — رابط أو كود عنوان (اختياري)</label><input id="restMapsUrl" type="text" dir="ltr" style="text-align:left" placeholder="https://maps.google.com/... أو 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214" oninput="updateRestaurantMapPreview()"></div>
+      <div><label for="restLat">خط العرض Lat (اختياري)</label><input id="restLat" type="number" step="any" dir="ltr" style="text-align:left" placeholder="30.0444" oninput="updateRestaurantMapPreview()"></div>
+      <div><label for="restLng">خط الطول Lng (اختياري)</label><input id="restLng" type="number" step="any" dir="ltr" style="text-align:left" placeholder="31.2357" oninput="updateRestaurantMapPreview()"></div>
+    </div>
+    <div class="row">
+      <div><label for="restOpenTime">مواعيد فتح المطعم — من</label><input id="restOpenTime" type="time" value="09:00"></div>
+      <div><label for="restCloseTime">إلى</label><input id="restCloseTime" type="time" value="23:00"></div>
+      <div style="flex:2"><label>أيام العمل</label><div style="display:flex;flex-wrap:wrap;gap:8px;padding:10px 0"><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="السبت" checked> السبت</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="الأحد" checked> الأحد</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="الاثنين" checked> الاثنين</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="الثلاثاء" checked> الثلاثاء</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="الأربعاء" checked> الأربعاء</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="الخميس" checked> الخميس</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="الجمعة" checked> الجمعة</label></div></div>
+    </div>
+    <div class="row" style="align-items:end">
+      <div><label for="restImage">لوجو المطعم (اختياري — ادخله باليد)</label><input id="restImage" type="file" accept="image/*" onchange="handleRestaurantImage(this)"></div>
+      <div style="flex:0 0 auto;text-align:center">
+        <img id="restImagePreview" alt="معاينة لوجو المطعم" style="display:none;width:84px;height:84px;object-fit:cover;border-radius:14px;border:1px solid #e9ecef">
+        <div><button type="button" class="ghost" id="restImageRemoveBtn" onclick="removeRestaurantImage()" style="display:none;margin-top:6px">حذف الصورة</button></div>
+      </div>
+      <div style="flex:0 0 auto">
+        <div class="row" style="margin:6px 0 14px">
+          <span style="flex:0 0 auto"><label class="switch"><input type="checkbox" id="restActive" checked onchange="document.getElementById('restActiveLabel').textContent=this.checked?'المطعم مفعّل':'المطعم موقوف'"><span class="slider"></span></label></span>
+          <strong id="restActiveLabel">المطعم مفعّل</strong>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #ffe8cc;border-radius:14px;padding:14px;margin:6px 0 14px;background:#fff8f0">
+      <h4 style="margin:0 0 4px">فروع المطعم</h4>
+      <p class="muted" style="margin:0 0 10px">المطعم الواحد ممكن يكون له أكثر من فرع — ضيف كل فرع باسمه وعنوانه وحيّه وهاتفه وموقعه ومواعيده، والعميل هيختار الفرع وهو بيطلب. سيب الخانة فاضية لو المطعم له فرع واحد بس (الفرع الرئيسي).</p>
+      <div id="branchRows"></div>
+      <button type="button" class="ghost" onclick="addBranchRow()">+ إضافة فرع</button>
+    </div>
+    <div class="row">
+      <button id="restSaveBtn" onclick="saveRestaurant()">إضافة مطعم</button>
+      <button class="ghost" id="restCancelBtn" onclick="cancelEditRestaurant()" style="display:none">إلغاء التعديل</button>
+    </div>
+    <p id="restaurantsMsg" role="status"></p>
+  </div>
+  <div class="row">
+    <div><label for="restSearch">بحث في المطاعم</label><input id="restSearch" placeholder="ابحث باسم المطعم أو اسم المستخدم أو الهاتف أو الإيميل أو الحي" oninput="renderRestaurants()"></div>
+    <div><label for="restActiveFilter">الحالة</label><select id="restActiveFilter" onchange="renderRestaurants()"><option value="">كل المطاعم</option><option value="active">المفعّلة بس</option><option value="inactive">الموقوفة بس</option></select></div>
+  </div>
+  <div class="grid" id="restaurants"></div>
+
+  <h2 id="sec-orders">كل الطلبات</h2>
+  <div class="row">
+    <div><label>تصفية حسب الحالة</label><select id="orderFilter" onchange="renderOrders()"></select></div>
+  </div>
+  <div id="orders"></div>
+
+  <h2 id="sec-items">إدارة الأصناف</h2>
+  <div class="row">
+    <div><label>بحث</label><input id="itemSearch" placeholder="ابحث باسم الصنف أو المحل" oninput="renderItems()"></div>
+    <div><label>التصنيف</label><select id="itemFilter" onchange="renderItems()"></select></div>
+  </div>
+  <div class="grid" id="items"></div>
+
+  <h2 id="sec-settings">الإعدادات</h2>
+  <div class="card">
+    <div class="row">
+      <div><label for="setAppName">اسم التطبيق</label><input id="setAppName" placeholder="طلقة"></div>
+      <div><label for="setCurrency">العملة</label><input id="setCurrency" placeholder="ج.م"></div>
+    </div>
+    <div class="row">
+      <div><label for="setDeliveryFee">رسوم التوصيل</label><input id="setDeliveryFee" type="number" min="0" step="1" placeholder="25"></div>
+      <div><label for="setPhone">هاتف التواصل</label><input id="setPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
+      <div><label for="setEmail">بريد التواصل</label><input id="setEmail" type="email" dir="ltr" style="text-align:left" placeholder="name@example.com"></div>
+    </div>
+    <div class="row" style="margin:6px 0 14px">
+      <span style="flex:0 0 auto"><label class="switch"><input type="checkbox" id="setAccepting"><span class="slider"></span></label></span>
+      <strong id="acceptingLabel">استقبال الطلبات مفعّل</strong>
+    </div>
+    <p class="muted" id="currentFee"></p>
+    <p class="muted" id="currentContact"></p>
+    <div class="row">
+      <button onclick="saveSettings()">حفظ الإعدادات</button>
+      <button class="ghost" onclick="resetSettings()">استعادة الافتراضي</button>
+    </div>
+    <p id="settingsMsg" role="status"></p>
+  </div>
+
+
+  <h3 id="sec-users" style="margin:22px 0 10px">المستخدمون والصلاحيات</h3>
+  <div class="card">
+    <div class="row">
+      <div><label for="userName">اسم المستخدم</label><input id="userName" placeholder="مثال: wael أو وائل" autocomplete="off"></div>
+      <div><label for="userDisplay">الاسم الظاهر (اختياري)</label><input id="userDisplay" placeholder="مثال: وائل"></div>
+      <div><label for="userPassword">كلمة السر</label><input id="userPassword" type="password" placeholder="كلمة السر" autocomplete="new-password"></div>
+    </div>
+    <p class="muted" id="passwordHint">كلمة السر مطلوبة للمستخدم الجديد، وسيبها فاضية عند التعديل لو مش عايز تغيّرها.</p>
+    <label>الصلاحيات</label>
+    <div class="perms" id="userPerms">
+      <label><input type="checkbox" value="admin"> أدمن</label>
+      <label><input type="checkbox" value="data_entry"> مدخل بيانات</label>
+      <label><input type="checkbox" value="accountant"> محاسب</label>
+      <label><input type="checkbox" value="developer"> مطور</label>
+    </div>
+    <label style="margin-top:14px">يقدر يشوف إيه؟ (الأقسام الظاهرة له)</label>
+    <p class="muted" style="margin:4px 0 8px">علّم على الأقسام اللي المستخدم يقدر يشوفها، وشيل العلامة عن اللي ما يقدرش يشوفه. الأدمن بيشوف الكل.</p>
+    <div class="perms" id="userVisibleSections">
+      <label><input type="checkbox" value="stats" checked> الإحصائيات</label>
+      <label><input type="checkbox" value="orders" checked> الطلبات</label>
+      <label><input type="checkbox" value="items" checked> الأصناف</label>
+      <label><input type="checkbox" value="categories" checked> التصنيفات</label>
+      <label><input type="checkbox" value="settings" checked> الإعدادات</label>
+      <label><input type="checkbox" value="users" checked> المستخدمون والصلاحيات</label>
+      <label><input type="checkbox" value="locations" checked> المواقع</label>
+      <label><input type="checkbox" value="zone" checked> المنطقة</label>
+      <label><input type="checkbox" value="restaurants" checked> المطاعم</label>
+      <label><input type="checkbox" value="drivers" checked> السائقون</label>
+      <label><input type="checkbox" value="contracts" checked> العقود</label>
+      <label><input type="checkbox" value="reports" checked> التقارير</label>
+      <label><input type="checkbox" value="coupons" checked> الكوبونات</label>
+      <label><input type="checkbox" value="notifications" checked> الإشعارات</label>
+    </div>
+    <div class="row">
+      <button id="userSaveBtn" onclick="saveUser()">إضافة مستخدم</button>
+      <button class="ghost" id="userCancelBtn" onclick="cancelEditUser()" style="display:none">إلغاء التعديل</button>
+    </div>
+    <p id="usersMsg" role="status"></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>اسم المستخدم</th><th>الاسم الظاهر</th><th>الصلاحيات</th><th>يقدر يشوف</th><th>إجراءات</th></tr></thead>
+      <tbody id="usersBody"></tbody>
+    </table></div>
+  </div>
+
+
+  <h3 id="sec-locations" style="margin:22px 0 10px">المواقع: الدولة والمحافظات والأحياء</h3>
+  <div class="card">
+    <h4 id="sec-loc-country" style="margin:0 0 8px;scroll-margin-top:120px">الدولة</h4>
+    <div class="row">
+      <div><label for="locCountry">الدولة</label><input id="locCountry" placeholder="مصر" oninput="countryDirty=true" onchange="saveCountry()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCountry();}"></div>
+      <div style="flex:0 0 auto;align-self:end"><button type="button" onclick="saveCountry()">حفظ الدولة</button></div>
+    </div>
+    <p class="muted" id="locCountrySaved" style="margin:8px 0 0"></p>
+
+    <h4 id="sec-loc-governorates" style="margin:18px 0 8px;scroll-margin-top:120px">المحافظات</h4>
+    <div class="row">
+      <div><label for="govName">اسم المحافظة</label><input id="govName" placeholder="مثال: القاهرة"></div>
+      <div style="flex:0 0 auto;align-self:end;display:flex;gap:8px">
+        <button id="govSaveBtn" onclick="saveGovernorate()">إضافة محافظة</button>
+        <button class="ghost" id="govCancelBtn" onclick="cancelEditGovernorate()" style="display:none">إلغاء التعديل</button>
+      </div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>المحافظة</th><th>عدد الأحياء</th><th>إجراءات</th></tr></thead>
+      <tbody id="govBody"></tbody>
+    </table></div>
+
+    <h4 id="sec-loc-districts" style="margin:18px 0 8px;scroll-margin-top:120px">الأحياء</h4>
+    <div class="row">
+      <div><label for="districtGov">المحافظة</label><select id="districtGov" onchange="if(this.value)showGovernorateOnMap(this.value)"></select></div>
+      <div><label for="districtName">اسم الحي</label><input id="districtName" placeholder="مثال: مدينة نصر"></div>
+      <div><label for="districtDistanceKm">مسافة / نطاق التوصيل الدائري (كم)</label><input id="districtDistanceKm" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" placeholder="مثال: 10" value="10"></div>
+      <div style="flex:0 0 auto;align-self:end;display:flex;gap:8px">
+        <button id="districtSaveBtn" onclick="saveDistrict()">إضافة حي</button>
+        <button class="ghost" id="districtCancelBtn" onclick="cancelEditDistrict()" style="display:none">إلغاء التعديل</button>
+      </div>
+    </div>
+    <div class="row">
+      <div><label for="districtFilter">تصفية الأحياء حسب المحافظة</label>
+      <select id="districtFilter" onchange="renderLocations();if(this.value)showGovernorateOnMap(this.value)"></select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:16px;align-items:start" class="districts-map-grid">
+      <div class="tablewrap"><table class="districts-table">
+        <colgroup><col style="width:20%"><col style="width:16%"><col style="width:26%"><col style="width:38%"></colgroup>
+        <thead><tr><th>الحي</th><th>المحافظة</th><th>مسافة / نطاق التوصيل الدائري (كم)</th><th>إجراءات</th></tr></thead>
+        <tbody id="districtBody"></tbody>
+      </table></div>
+      <div>
+        <label>الخريطة</label>
+        <div id="districtMapCard" style="border-radius:16px;padding:28px 20px;text-align:center;color:#fff;background:linear-gradient(145deg,#0b2239,#0f4c4c);box-shadow:0 8px 24px rgba(11,34,57,.22)">
+          <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" style="fill:#ff8c42"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+          <div id="districtMapTitle" style="font-size:26px;font-weight:800;margin:10px 0 6px">القاهرة، مصر</div>
+          <p id="districtMapLabel" style="margin:0 0 18px;opacity:.92">اضغط على أي حي أو محافظة لاختياره هنا، ثم افتحه على خريطة جوجل.</p>
+          <a id="districtMapLink" href="https://maps.google.com/maps?q=Egypt" target="_blank" rel="noopener noreferrer" style="display:block;padding:15px 20px;border-radius:12px;background:#ff8c42;color:#fff;text-decoration:none;font-weight:800;font-size:18px">فتح خريطة جوجل</a>
+        </div>
+      </div>
+    </div>
+    <style>
+.districts-table{table-layout:fixed;min-width:560px}
+.districts-table th,.districts-table td{word-break:normal;overflow-wrap:break-word;padding:10px 8px}
+.districts-table .badge{white-space:nowrap}
+.districts-table td .row{flex-wrap:wrap !important;gap:6px}
+.districts-table td button{padding:7px 10px;font-size:13px;white-space:nowrap}
+@media (max-width:1100px){.districts-map-grid{grid-template-columns:1fr !important}}
+</style>
+    <p id="locationsMsg" role="status"></p>
+  </div>
+
+
+
+  <h2 id="sec-contracts">العقود</h2>
+  <p class="muted">عقود المطاعم وعقود السائقين: ضيف كل عقد باسمه وهاتفه وتاريخ البداية والنهاية ونسبة العمولة والحالة والملاحظات، وتقدر تحذفه من القائمة.</p>
+
+  <h3 id="contracts-restaurants" style="margin:18px 0 10px;scroll-margin-top:120px">عقود المطاعم</h3>
+  <div class="card" style="margin-bottom:14px">
+    <div class="row">
+      <div><label for="crName">اسم المطعم</label><input id="crName" placeholder="مثال: مندي حضرموت"></div>
+      <div><label for="crPhone">رقم الهاتف</label><input id="crPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
+      <div><label for="crCommission">نسبة العمولة %</label><input id="crCommission" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="مثال: 15"></div>
+    </div>
+    <div class="row">
+      <div><label for="crStart">تاريخ بداية العقد</label><input id="crStart" type="date"></div>
+      <div><label for="crEnd">تاريخ نهاية العقد</label><input id="crEnd" type="date"></div>
+      <div><label for="crStatus">حالة العقد</label><select id="crStatus"><option value="ساري" selected>ساري</option><option value="موقوف">موقوف</option><option value="منتهي">منتهي</option></select></div>
+    </div>
+    <div><label for="crNotes">ملاحظات</label><textarea id="crNotes" rows="2" placeholder="أي ملاحظات على العقد (اختياري)"></textarea></div>
+    <div class="row"><button type="button" onclick="addContract('restaurant')">+ إضافة عقد مطعم</button></div>
+    <p id="crMsg" role="status" style="font-weight:700"></p>
+    <div id="contractsRestaurantList"></div>
+  </div>
+
+  <h3 id="contracts-drivers" style="margin:18px 0 10px;scroll-margin-top:120px">عقود السائقين</h3>
+  <div class="card" style="margin-bottom:14px">
+    <div class="row">
+      <div><label for="cdName">اسم السائق</label><input id="cdName" placeholder="مثال: أحمد محمد"></div>
+      <div><label for="cdPhone">رقم الهاتف</label><input id="cdPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
+      <div><label for="cdCommission">نسبة العمولة %</label><input id="cdCommission" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="مثال: 10"></div>
+    </div>
+    <div class="row">
+      <div><label for="cdStart">تاريخ بداية العقد</label><input id="cdStart" type="date"></div>
+      <div><label for="cdEnd">تاريخ نهاية العقد</label><input id="cdEnd" type="date"></div>
+      <div><label for="cdStatus">حالة العقد</label><select id="cdStatus"><option value="ساري" selected>ساري</option><option value="موقوف">موقوف</option><option value="منتهي">منتهي</option></select></div>
+    </div>
+    <div><label for="cdNotes">ملاحظات</label><textarea id="cdNotes" rows="2" placeholder="أي ملاحظات على العقد (اختياري)"></textarea></div>
+    <div class="row"><button type="button" onclick="addContract('driver')">+ إضافة عقد سائق</button></div>
+    <p id="cdMsg" role="status" style="font-weight:700"></p>
+    <div id="contractsDriverList"></div>
+  </div>
+
+  <div class="card" id="placeholderSection" style="margin-top:24px">
+    <h2 id="placeholderTitle" style="margin-top:0"></h2>
+    <p class="muted">القسم ده لسه قيد التجهيز في النموذج الأولي.</p>
+  </div>
+  <p id="resetDemoWrap" style="margin-top:24px"><button class="ghost" onclick="resetDemo()">تصفير بيانات التجربة</button></p>
+</main>
+<footer id="appFooter">طلقة Talqa — لوحة تحكم الأدمن</footer>
+<script>/* طلقة Talqa — shared state (localStorage)
+   All 3 apps read/write the same key when served from the same origin
+   (e.g. python3 -m http.server). Opening via file:// usually also
+   shares localStorage per directory in most browsers, but a local
+   server is the reliable way. */
+const TALQA_KEY = "talqa_state_v1";
+
+let CATEGORIES = [
+  { id: "restaurants", name: "مطاعم", icon: "م", color: "#e8590c" },
+  { id: "markets", name: "أسواق وخضار وفاكهة", icon: "س", color: "#2b8a3e" },
+  { id: "meat", name: "محلات لحوم", icon: "ل", color: "#c92a2a" },
+  { id: "fish", name: "محلات أسماك", icon: "أ", color: "#1971c2" },
+  { id: "sweets", name: "حلويات", icon: "ح", color: "#a61e4d" },
+  { id: "pharmacies", name: "صيدليات", icon: "ص", color: "#0b7285" },
+  { id: "homemade", name: "أكلات منزلية", icon: "ب", color: "#e67700" },
+];
+const CUISINES = ["الكل", "مصري", "يمني", "سوري", "صيني", "مغربي", "سوداني"];
+const STATUS = {
+  new: "جديد — بانتظار قبول المطعم",
+  accepted: "المطعم قبل الطلب",
+  preparing: "قيد التحضير",
+  ready: "جاهز — بانتظار مندوب",
+  assigned: "المندوب قبل التوصيل",
+  picked: "المندوب استلم وفي الطريق",
+  delivered: "تم التوصيل",
+  rejected: "مرفوض من المطعم",
+};
+
+function seedState() {
+  return {
+    items: [
+      { id: "i1", store: "مندي حضرموت", category: "restaurants", cuisine: "يمني", name: "مندي لحم", desc: "لحم مندي مع أرز بسمتي مدخن وصوص حار", price: 320, available: true },
+      { id: "i2", store: "مندي حضرموت", category: "restaurants", cuisine: "يمني", name: "فحسة يمنية", desc: "لحم بقري في حجر ساخن مع خبز ملوح", price: 280, available: true },
+      { id: "i3", store: "شاميات دمشق", category: "restaurants", cuisine: "سوري", name: "شاورما سوري كبير", desc: "دجاج متبل، ثومية، بطاطس، مخلل", price: 110, available: true },
+      { id: "i4", store: "شاميات دمشق", category: "restaurants", cuisine: "سوري", name: "فتة شاورما", desc: "أرز بسمتي وشاورما دجاج وصوص ثوم", price: 160, available: true },
+      { id: "i5", store: "بكين هاوس", category: "restaurants", cuisine: "صيني", name: "نودلز بالدجاج", desc: "نودلز صيني بالخضار وصوص الصويا", price: 140, available: true },
+      { id: "i6", store: "بكين هاوس", category: "restaurants", cuisine: "صيني", name: "سبرينج رولز (6 قطع)", desc: "خضار مقرمش مع صوص حلو حار", price: 85, available: true },
+      { id: "i7", store: "طاجين المغرب", category: "restaurants", cuisine: "مغربي", name: "طاجين لحم بالبرقوق", desc: "لحم مطهو ببطء مع برقوق ولوز محمص", price: 350, available: true },
+      { id: "i8", store: "طاجين المغرب", category: "restaurants", cuisine: "مغربي", name: "كسكس بالخضار", desc: "كسكس مغربي بالخضار والحمص", price: 180, available: true },
+      { id: "i9", store: "أم درمان", category: "restaurants", cuisine: "سوداني", name: "عصيدة بالتقلية", desc: "عصيدة ذرة مع ملاح تقلية سوداني", price: 120, available: true },
+      { id: "i10", store: "أم درمان", category: "restaurants", cuisine: "سوداني", name: "شية لحم سودانية", desc: "لحم مشوي على الفحم مع شطة", price: 260, available: true },
+      { id: "i11", store: "كشري التحرير ستايل", category: "restaurants", cuisine: "مصري", name: "كشري كبير", desc: "أرز وعدس ومكرونة وبصل مقرمش", price: 55, available: true },
+      { id: "i12", store: "سوق الخضار الطازج", category: "markets", cuisine: "", name: "طماطم بلدي (1 كجم)", desc: "طماطم طازجة يوم بيوم", price: 25, available: true },
+      { id: "i13", store: "سوق الخضار الطازج", category: "markets", cuisine: "", name: "مانجو عويس (1 كجم)", desc: "مانجو عويس فاخرة", price: 90, available: true },
+      { id: "i14", store: "جزارة الأمانة", category: "meat", cuisine: "", name: "لحم بقري بلدي (1 كجم)", desc: "قطعية موزة طازجة", price: 420, available: true },
+      { id: "i15", store: "أسماك النيل", category: "fish", cuisine: "", name: "بلطي مقلي (1 كجم)", desc: "بلطي طازج مقلي جاهز", price: 180, available: true },
+      { id: "i16", store: "حلواني الشرق", category: "sweets", cuisine: "", name: "كنافة نابلسية (نصف كجم)", desc: "جبنة عكاوي وقطر خفيف", price: 150, available: true },
+      { id: "i17", store: "صيدلية الشفاء", category: "pharmacies", cuisine: "", name: "فيتامين C فوار", desc: "20 قرص فوار", price: 95, available: true },
+      { id: "i18", store: "مطبخ أم أحمد", category: "homemade", cuisine: "مصري", name: "محشي مشكل بيتي", desc: "كرنب وورق عنب وفلفل — طعم البيت", price: 170, available: true },
+      { id: "i19", store: "مطبخ أم أحمد", category: "homemade", cuisine: "مصري", name: "ملوخية بالأرانب", desc: "ملوخية خضراء مع أرز وأرنب محمر", price: 290, available: true },
+    ],
+    orders: [],
+    seq: 1000,
+  };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(TALQA_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* fall through to seed */ }
+  const s = seedState();
+  saveState(s);
+  return s;
+}
+function saveState(s) { localStorage.setItem(TALQA_KEY, JSON.stringify(s)); }
+function money(n) { return Number(n).toLocaleString("ar-EG") + " ج.م"; }
+function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : "بدون تصنيف"; }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function resetDemo() {
+  if (confirm("تصفير بيانات التجربة والرجوع للبيانات الافتراضية؟")) {
+    localStorage.removeItem(TALQA_KEY);
+    location.reload();
+  }
+}
+</script>
+<script>
+let state = loadState();
+
+/* ---- Categories management (localStorage: talqa_categories) ---- */
+const CATEGORIES_KEY = "talqa_categories";
+const DEFAULT_CATEGORIES = CATEGORIES.map(c=>Object.assign({}, c));
+let editingCategoryId = null;
+function loadCategories(){
+  try {
+    const raw = localStorage.getItem(CATEGORIES_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return arr.filter(c=>c && c.id && c.name).map(c=>({
+        id: String(c.id), name: String(c.name),
+        icon: String(c.icon || String(c.name).trim().charAt(0) || "؟"),
+        color: /^#[0-9a-fA-F]{6}$/.test(c.color||"") ? c.color : "#e8590c",
+        image: (typeof c.image==="string" && c.image.startsWith("data:image/")) ? c.image : ""
+      }));
+    }
+  } catch(e) {}
+  const seed = DEFAULT_CATEGORIES.map(c=>Object.assign({}, c));
+  try { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(seed)); } catch(e) {}
+  return seed;
+}
+function saveCategories(){
+  try { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(CATEGORIES)); return true; }
+  catch(e){ categoriesMsg("مساحة التخزين مليانة — الصورة كبيرة أو التصنيفات كتير. جرّب صورة أصغر.", false); return false; }
+}
+let pendingCategoryImage = "";
+function updateCategoryImagePreview(){
+  const img = document.getElementById("catImagePreview");
+  const btn = document.getElementById("catImageRemoveBtn");
+  if (!img || !btn) return;
+  if (pendingCategoryImage) { img.src = pendingCategoryImage; img.style.display = "block"; btn.style.display = ""; }
+  else { img.removeAttribute("src"); img.style.display = "none"; btn.style.display = "none"; }
+}
+function removeCategoryImage(){
+  pendingCategoryImage = "";
+  const input = document.getElementById("newCatImage");
+  if (input) input.value = "";
+  updateCategoryImagePreview();
+}
+function handleCategoryImage(input){
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  if (!file.type || !file.type.startsWith("image/")) { categoriesMsg("اختار ملف صورة.", false); input.value=""; return; }
+  const reader = new FileReader();
+  reader.onerror = function(){ categoriesMsg("ما قدرناش نقرا الصورة، جرّب صورة تانية.", false); };
+  reader.onload = function(){
+    const img = new Image();
+    img.onerror = function(){ categoriesMsg("ما قدرناش نقرا الصورة، جرّب صورة تانية.", false); };
+    img.onload = function(){
+      const max = 400;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img, 0, 0, w, h);
+      pendingCategoryImage = canvas.toDataURL("image/jpeg", 0.82);
+      updateCategoryImagePreview();
+      categoriesMsg("الصورة جاهزة ✓ هتتحفظ مع التصنيف لما تدوس حفظ.", true);
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+CATEGORIES = loadCategories();
+function categoriesMsg(text, ok){
+  const el = document.getElementById("categoriesMsg");
+  el.style.color = ok ? "#2b8a3e" : "#c92a2a";
+  el.textContent = text;
+}
+function renderCategoryOptions(){
+  const sel = document.getElementById("itemFilter");
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">كل التصنيفات</option>` +
+    CATEGORIES.map(c=>`<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`).join("");
+  if (CATEGORIES.some(c=>c.id===cur)) sel.value = cur;
+}
+function saveCategory(){
+  const name = document.getElementById("newCatName").value.trim();
+  const icon = document.getElementById("newCatIcon").value.trim() || name.charAt(0);
+  const color = document.getElementById("newCatColor").value || "#e8590c";
+  if (!name) { categoriesMsg("اكتب اسم التصنيف.", false); document.getElementById("newCatName").focus(); return; }
+  if (CATEGORIES.some(c=>c.name.trim().toLowerCase()===name.toLowerCase() && c.id!==editingCategoryId)) {
+    categoriesMsg("التصنيف ده موجود بالفعل.", false); return;
+  }
+  if (editingCategoryId) {
+    const c = CATEGORIES.find(c=>c.id===editingCategoryId);
+    if (!c) { categoriesMsg("التصنيف غير موجود.", false); return; }
+    c.name = name; c.icon = icon; c.color = color; c.image = pendingCategoryImage || "";
+    if (!saveCategories()) return;
+    cancelEditCategory(); render();
+    categoriesMsg("تم حفظ تعديل التصنيف ✓", true);
+  } else {
+    CATEGORIES.push({ id: "cat"+Date.now(), name, icon, color, image: pendingCategoryImage || "" });
+    if (!saveCategories()) { CATEGORIES.pop(); return; }
+    document.getElementById("newCatName").value = "";
+    document.getElementById("newCatIcon").value = "";
+    removeCategoryImage();
+    render();
+    categoriesMsg("تمت إضافة التصنيف ✓", true);
+  }
+}
+function editCategory(id){
+  const c = CATEGORIES.find(c=>c.id===id);
+  if (!c) return;
+  editingCategoryId = id;
+  document.getElementById("newCatName").value = c.name;
+  document.getElementById("newCatIcon").value = c.icon;
+  document.getElementById("newCatColor").value = /^#[0-9a-fA-F]{6}$/.test(c.color||"") ? c.color : "#e8590c";
+  pendingCategoryImage = c.image || "";
+  const imgInput = document.getElementById("newCatImage"); if (imgInput) imgInput.value = "";
+  updateCategoryImagePreview();
+  document.getElementById("catSaveBtn").textContent = "حفظ التعديل";
+  document.getElementById("catCancelBtn").style.display = "";
+  document.getElementById("newCatName").focus();
+  document.getElementById("sec-categories").scrollIntoView({behavior:"smooth", block:"start"});
+  categoriesMsg("بتعدّل التصنيف: " + c.name, true);
+}
+function cancelEditCategory(){
+  editingCategoryId = null;
+  document.getElementById("newCatName").value = "";
+  document.getElementById("newCatIcon").value = "";
+  document.getElementById("newCatColor").value = "#e8590c";
+  removeCategoryImage();
+  document.getElementById("catSaveBtn").textContent = "إضافة تصنيف";
+  document.getElementById("catCancelBtn").style.display = "none";
+}
+function deleteCategory(id){
+  const c = CATEGORIES.find(c=>c.id===id);
+  if (!c) return;
+  const used = loadState().items.filter(i=>i.category===id).length;
+  const warn = used ? `\nفيه ${used} صنف تحت التصنيف ده، هيبقوا «بدون تصنيف».` : "";
+  if (!confirm("حذف التصنيف «"+c.name+"»؟"+warn)) return;
+  CATEGORIES = CATEGORIES.filter(c=>c.id!==id);
+  saveCategories();
+  if (editingCategoryId===id) cancelEditCategory();
+  render();
+  categoriesMsg("تم حذف التصنيف ✓", true);
+}
+
+document.getElementById("orderFilter").innerHTML =
+  `<option value="">كل الحالات</option>` +
+  Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+renderCategoryOptions();
+
+function statCard(label, value, color){
+  return `<div class="card"><div class="tile" style="background:${color}">${esc(String(value).slice(0,2))}</div>
+    <h3 style="margin:0">${esc(value)}</h3><p class="muted" style="margin:4px 0 0">${label}</p></div>`;
+}
+function renderStats(){
+  const orders = state.orders;
+  const delivered = orders.filter(o=>o.status==="delivered");
+  const active = orders.filter(o=>!["delivered","rejected"].includes(o.status));
+  const revenue = delivered.reduce((s,o)=>s+Number(o.total||0),0);
+  const shops = (typeof loadRestaurants==="function") ? loadRestaurants().length : new Set(state.items.map(i=>i.store)).size;
+  document.getElementById("stats").innerHTML =
+    statCard("إجمالي الطلبات", orders.length, "#e8590c") +
+    statCard("طلبات جارية", active.length, "#f08c00") +
+    statCard("طلبات تم توصيلها", delivered.length, "#2b8a3e") +
+    statCard("إيرادات الطلبات المسلّمة", money(revenue), "#1971c2") +
+    statCard("عدد الأصناف", state.items.length, "#a61e4d") +
+    statCard("أصناف مفعّلة", state.items.filter(i=>i.available).length, "#0b7285") +
+    statCard("عدد المحلات / المطاعم", shops, "#e67700") +
+    statCard("عدد التصنيفات", CATEGORIES.length, "#6741d9");
+}
+function renderCategories(){
+  document.getElementById("categories").innerHTML = CATEGORIES.length ? CATEGORIES.map(c=>{
+    const items = state.items.filter(i=>i.category===c.id);
+    const shops = new Set(items.map(i=>i.store)).size;
+    const visual = c.image
+      ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" style="width:100%;height:120px;object-fit:cover;border-radius:14px;margin-bottom:10px">`
+      : `<div class="tile" style="background:${esc(c.color)}">${esc(c.icon)}</div>`;
+    return `<div class="card">${visual}
+      <h3 style="margin:0">${esc(c.name)}</h3>
+      <p class="muted">${items.length} صنف — ${shops} محل</p>
+      <div class="row">
+        <button class="ghost" onclick="editCategory('${esc(c.id)}')">تعديل</button>
+        <button class="red" onclick="deleteCategory('${esc(c.id)}')">حذف</button>
+      </div></div>`;
+  }).join("") : `<div class="empty">لا توجد تصنيفات بعد — ضيف أول تصنيف من النموذج اللي فوق.</div>`;
+}
+function setOrderStatus(id, status){
+  state = loadState();
+  const o = state.orders.find(o=>o.id===id);
+  if(!o) return;
+  o.status = status;
+  saveState(state); render();
+}
+function renderOrders(){
+  const f = document.getElementById("orderFilter").value;
+  const orders = state.orders.filter(o=>!f || o.status===f);
+  document.getElementById("orders").innerHTML = orders.length
+    ? orders.map(o=>`<div class="card order ${o.status}" style="margin-bottom:12px">
+        <div class="row"><strong>طلب ${esc(o.id)}</strong>
+        <span class="badge ${o.status==="delivered"?"done":o.status==="rejected"?"bad":""}">${STATUS[o.status]||esc(o.status)}</span>
+        <span class="price">${money(o.total)}</span></div>
+        <ul class="items">${(o.lines||[]).map(l=>`<li>${esc(l.name)} × ${l.qty} — ${esc(l.store)}${l.branchName?` — فرع ${esc(l.branchName)}`:""} — ${money(l.price*l.qty)}</li>`).join("")}</ul>
+        <p class="muted">${esc(o.customer?.name||"")} — ${esc(o.customer?.phone||"")} — ${esc(o.customer?.address||"")}${o.customer?.notes?" — ملاحظات: "+esc(o.customer.notes):""}${o.courier?" — المندوب: "+esc(o.courier):""}</p>
+        <p class="muted">المجموع ${money(o.subtotal)} + توصيل ${money(o.deliveryFee)} — ${o.createdAt?new Date(o.createdAt).toLocaleString("ar-EG"):""}</p>
+        <div class="row"><div><label>تغيير الحالة</label>
+        <select onchange="setOrderStatus('${esc(o.id)}', this.value)">
+          ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===o.status?"selected":""}>${v}</option>`).join("")}
+        </select></div></div></div>`).join("")
+    : `<div class="empty">لا توجد طلبات${f?" بهذه الحالة":" بعد"}.</div>`;
+}
+function toggleItem(id){
+  state = loadState();
+  const i = state.items.find(i=>i.id===id);
+  if(!i) return;
+  i.available = !i.available;
+  saveState(state); render();
+}
+function deleteItem(id){
+  const i = state.items.find(i=>i.id===id);
+  if(!confirm("حذف الصنف «"+(i?i.name:id)+"» نهائيًا؟")) return;
+  state = loadState();
+  state.items = state.items.filter(i=>i.id!==id);
+  saveState(state); render();
+}
+const ITEM_CAT_EMOJI = { restaurants:"🍽️", markets:"🥬", meat:"🥩", fish:"🐟", sweets:"🍰", pharmacies:"💊", homemade:"🏠" };
+function itemVisual(i){
+  if (typeof i.image==="string" && i.image.startsWith("data:image/"))
+    return `<img class="itemimg" src="${esc(i.image)}" alt="${esc(i.name)}">`;
+  const c=CATEGORIES.find(c=>c.id===i.category);
+  const icon=ITEM_CAT_EMOJI[i.category]||(c&&c.icon)||"🍽️";
+  return `<div class="tile" style="background:${c?esc(c.color):"#e8590c"}">${esc(icon)}</div>`;
+}
+function itemExtras(i){
+  return (Array.isArray(i.extras)?i.extras:[]).filter(x=>x&&x.name)
+    .map(x=>({name:String(x.name),price:Math.max(0,Number(x.price)||0)}));
+}
+function extrasHtml(i){
+  const ex=itemExtras(i); if(!ex.length) return "";
+  return `<div class="extras"><strong>الإضافات:</strong>`+
+    ex.map(x=>`<div class="row"><span>${esc(x.name)}</span><span class="price">+ ${money(x.price)}</span></div>`).join("")+`</div>`;
+}
+function renderItems(){
+  const q = document.getElementById("itemSearch").value.trim();
+  const f = document.getElementById("itemFilter").value;
+  const items = state.items.filter(i=>
+    (!f || i.category===f) && (!q || i.name.includes(q) || i.store.includes(q)));
+  document.getElementById("items").innerHTML = items.length
+    ? items.map(i=>`<div class="card">
+        ${itemVisual(i)}
+        <div class="row"><strong>${esc(i.name)}</strong>
+        <span class="badge ${i.available?"done":"bad"}">${i.available?"مفعّل":"موقوف"}</span></div>
+        <p class="muted">${esc(i.store)} — ${catName(i.category)}${i.cuisine?" — المطبخ "+esc(i.cuisine):""}</p>
+        <p class="muted">${esc(i.desc||"")}</p>
+        ${extrasHtml(i)}
+        <p class="price">${money(i.price)}</p>
+        <div class="row">
+          <button class="${i.available?"ghost":"green"}" onclick="toggleItem('${esc(i.id)}')">${i.available?"إيقاف":"تفعيل"}</button>
+          <button class="red" onclick="deleteItem('${esc(i.id)}')">حذف</button>
+        </div></div>`).join("")
+    : `<div class="empty">لا توجد أصناف مطابقة.</div>`;
+}
+
+/* ---- Settings (localStorage: talqa_settings) ---- */
+const SETTINGS_KEY = "talqa_settings";
+const DEFAULT_SETTINGS = { appName: "طلقة", deliveryFee: 25, currency: "ج.م", acceptingOrders: true, phone: "", email: "" };
+let settings = loadSettings();
+function loadSettings(){
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(raw));
+  } catch(e) {}
+  return Object.assign({}, DEFAULT_SETTINGS);
+}
+// Currency-aware money() for this dashboard (overrides shared helper)
+money = function(n){ return Number(n).toLocaleString("ar-EG") + " " + (settings.currency || "ج.م"); };
+function applySettings(){
+  document.title = settings.appName + " — لوحة تحكم الأدمن";
+  document.getElementById("appTitle").textContent = settings.appName + " — لوحة تحكم الأدمن";
+  document.getElementById("appFooter").textContent = settings.appName + " — لوحة تحكم الأدمن";
+  document.getElementById("currentFee").textContent =
+    "رسوم التوصيل الحالية: " + money(settings.deliveryFee) +
+    (settings.acceptingOrders ? " — استقبال الطلبات مفعّل" : " — استقبال الطلبات موقوف مؤقتًا");
+  const contact = [settings.phone, settings.email].filter(Boolean).join(" — ");
+  document.getElementById("currentContact").textContent = contact ? "التواصل: " + contact : "";
+  document.getElementById("acceptingLabel").textContent =
+    settings.acceptingOrders ? "استقبال الطلبات مفعّل" : "استقبال الطلبات موقوف";
+}
+function renderSettings(){
+  document.getElementById("setAppName").value = settings.appName;
+  document.getElementById("setDeliveryFee").value = settings.deliveryFee;
+  document.getElementById("setCurrency").value = settings.currency;
+  document.getElementById("setAccepting").checked = !!settings.acceptingOrders;
+  document.getElementById("setPhone").value = settings.phone;
+  document.getElementById("setEmail").value = settings.email;
+  applySettings();
+}
+function saveSettings(){
+  const fee = Number(document.getElementById("setDeliveryFee").value);
+  const email = document.getElementById("setEmail").value.trim();
+  const msg = document.getElementById("settingsMsg");
+  if (!document.getElementById("setAppName").value.trim()) { msg.style.color="#c92a2a"; msg.textContent="اكتب اسم التطبيق."; return; }
+  if (isNaN(fee) || fee < 0) { msg.style.color="#c92a2a"; msg.textContent="رسوم التوصيل لازم تكون رقم صفر أو أكثر."; return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.style.color="#c92a2a"; msg.textContent="البريد الإلكتروني غير صحيح."; return; }
+  settings = {
+    appName: document.getElementById("setAppName").value.trim(),
+    deliveryFee: fee,
+    currency: document.getElementById("setCurrency").value.trim() || "ج.م",
+    acceptingOrders: document.getElementById("setAccepting").checked,
+    phone: document.getElementById("setPhone").value.trim(),
+    email: email,
+  };
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  msg.style.color = "#2b8a3e";
+  msg.textContent = "تم حفظ الإعدادات ✓";
+  applySettings(); render();
+}
+function resetSettings(){
+  if (!confirm("استعادة الإعدادات الافتراضية؟")) return;
+  settings = Object.assign({}, DEFAULT_SETTINGS);
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  renderSettings(); render();
+  document.getElementById("settingsMsg").textContent = "تمت الاستعادة للافتراضي ✓";
+}
+document.getElementById("setAccepting").addEventListener("change", function(){
+  document.getElementById("acceptingLabel").textContent =
+    this.checked ? "استقبال الطلبات مفعّل" : "استقبال الطلبات موقوف";
+});
+renderSettings();
+
+/* ---- Users & permissions (localStorage: talqa_users) ---- */
+const USERS_KEY = "talqa_users";
+const PERM_LABELS = { admin: "أدمن", data_entry: "مدخل بيانات", accountant: "محاسب", developer: "مطور" };
+const SECTION_LABELS = { stats: "الإحصائيات", orders: "الطلبات", items: "الأصناف", categories: "التصنيفات", settings: "الإعدادات", users: "المستخدمون والصلاحيات", locations: "المواقع", zone: "المنطقة", restaurants: "المطاعم", drivers: "السائقون", contracts: "العقود", reports: "التقارير", coupons: "الكوبونات", notifications: "الإشعارات" };
+const ALL_SECTIONS = Object.keys(SECTION_LABELS);
+const DEFAULT_ADMIN_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9"; // SHA-256 hash of default admin password
+async function hashPassword(pw){
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  } catch(e) { // fallback obfuscation if SubtleCrypto unavailable (e.g. file://)
+    let h = 5381; for (let i=0;i<pw.length;i++) h = ((h<<5)+h+pw.charCodeAt(i))>>>0;
+    return "djb2:"+h.toString(16);
+  }
+}
+let editingUserId = null;
+function loadUsers(){
+  try {
+    const raw = localStorage.getItem(USERS_KEY);
+    if (raw) { const u = JSON.parse(raw); if (Array.isArray(u)) {
+      // migrate old permissions/passwords to current scheme
+      let changed = false;
+      u.forEach(x=>{
+        const perms = (x.permissions||[]).filter(p=>PERM_LABELS[p]);
+        if (perms.length !== (x.permissions||[]).length) changed = true;
+        x.permissions = perms.length ? perms : ["data_entry"];
+        if (x.password) { delete x.password; changed = true; }
+        if (!x.passwordHash && x.username==="admin") { x.passwordHash = DEFAULT_ADMIN_HASH; changed = true; }
+        const vis = Array.isArray(x.visibleSections) ? x.visibleSections.filter(s=>SECTION_LABELS[s]) : null;
+        const nextVis = x.permissions.includes("admin") ? ALL_SECTIONS.slice() : (vis === null ? ALL_SECTIONS.slice() : vis);
+        if (JSON.stringify(nextVis) !== JSON.stringify(x.visibleSections)) changed = true;
+        x.visibleSections = nextVis;
+      });
+      if (changed) localStorage.setItem(USERS_KEY, JSON.stringify(u));
+      return u;
+    } }
+  } catch(e) {}
+  const seed = [{ id: "u1", username: "admin", displayName: "المدير", permissions: ["admin"], visibleSections: ALL_SECTIONS.slice(), passwordHash: DEFAULT_ADMIN_HASH }];
+  localStorage.setItem(USERS_KEY, JSON.stringify(seed));
+  return seed;
+}
+function saveUsers(users){ localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+function selectedPerms(){
+  return Array.from(document.querySelectorAll("#userPerms input:checked")).map(c=>c.value);
+}
+function setSelectedPerms(perms){
+  document.querySelectorAll("#userPerms input").forEach(c=>{ c.checked = perms.includes(c.value); });
+  syncAdminVisibility();
+}
+function selectedVisibleSections(){
+  if (selectedPerms().includes("admin")) return ALL_SECTIONS.slice();
+  return Array.from(document.querySelectorAll("#userVisibleSections input:checked")).map(c=>c.value);
+}
+function setVisibleSections(list){
+  const vis = Array.isArray(list) ? list : ALL_SECTIONS;
+  document.querySelectorAll("#userVisibleSections input").forEach(c=>{ c.checked = vis.includes(c.value); });
+  syncAdminVisibility();
+}
+function syncAdminVisibility(){
+  const isAdmin = selectedPerms().includes("admin");
+  document.querySelectorAll("#userVisibleSections input").forEach(c=>{
+    if (isAdmin) c.checked = true;
+    c.disabled = isAdmin;
+  });
+}
+document.querySelectorAll("#userPerms input").forEach(c=>c.addEventListener("change", syncAdminVisibility));
+function usersMsg(text, ok){
+  const m = document.getElementById("usersMsg");
+  m.style.color = ok ? "#2b8a3e" : "#c92a2a";
+  m.textContent = text;
+}
+function renderUsers(){
+  const users = loadUsers();
+  document.getElementById("usersBody").innerHTML = users.length
+    ? users.map(u=>`<tr>
+        <td dir="ltr" style="text-align:right"><strong>${esc(u.username)}</strong></td>
+        <td>${esc(u.displayName||"—")}</td>
+        <td>${(u.permissions||[]).map(p=>`<span class="badge">${PERM_LABELS[p]||esc(p)}</span>`).join(" ") || "—"}</td>
+        <td>${(u.permissions||[]).includes("admin") ? `<span class="badge">الكل (أدمن)</span>` : ((u.visibleSections||[]).map(s=>`<span class="badge">${SECTION_LABELS[s]||esc(s)}</span>`).join(" ") || "لا شيء")}</td>
+        <td><div class="row" style="flex-wrap:nowrap">
+          <button class="ghost" onclick="editUser('${esc(u.id)}')">تعديل</button>
+          <button class="red" onclick="deleteUser('${esc(u.id)}')">حذف</button>
+        </div></td></tr>`).join("")
+    : `<tr><td colspan="5" class="muted">لا يوجد مستخدمون بعد.</td></tr>`;
+}
+async function saveUser(){
+  const username = document.getElementById("userName").value.trim();
+  const displayName = document.getElementById("userDisplay").value.trim();
+  const password = document.getElementById("userPassword").value;
+  const permissions = selectedPerms();
+  const visibleSections = selectedVisibleSections();
+  if (!username) { usersMsg("اكتب اسم المستخدم.", false); return; }
+  if (!/^[\u0600-\u06FFA-Za-z0-9._-]+$/.test(username)) { usersMsg("اسم المستخدم عربي أو إنجليزي وأرقام و . _ - بس، من غير مسافات.", false); return; }
+  if (!permissions.length) { usersMsg("اختار صلاحية واحدة على الأقل.", false); return; }
+  if (!editingUserId && !password) { usersMsg("اكتب كلمة السر للمستخدم الجديد.", false); return; }
+  const users = loadUsers();
+  const dup = users.find(u=>u.username.toLowerCase()===username.toLowerCase() && u.id!==editingUserId);
+  if (dup) { usersMsg("اسم المستخدم ده موجود بالفعل.", false); return; }
+  if (editingUserId) {
+    const u = users.find(u=>u.id===editingUserId);
+    if (!u) { usersMsg("المستخدم غير موجود.", false); return; }
+    // keep at least one admin
+    const adminsAfter = users.filter(x=> x.id===editingUserId ? permissions.includes("admin") : (x.permissions||[]).includes("admin")).length;
+    if (!adminsAfter) { usersMsg("لازم يفضل أدمن واحد على الأقل.", false); return; }
+    u.username = username; u.displayName = displayName; u.permissions = permissions; u.visibleSections = visibleSections;
+    if (password) u.passwordHash = await hashPassword(password);
+    saveUsers(users); cancelEditUser(); renderUsers();
+    usersMsg("تم حفظ تعديل المستخدم ✓", true);
+  } else {
+    users.push({ id: "u"+Date.now(), username, displayName, permissions, visibleSections, passwordHash: await hashPassword(password) });
+    saveUsers(users);
+    document.getElementById("userName").value = "";
+    document.getElementById("userDisplay").value = "";
+    document.getElementById("userPassword").value = "";
+    setSelectedPerms([]);
+  setVisibleSections(ALL_SECTIONS);
+    setVisibleSections(ALL_SECTIONS);
+    renderUsers();
+    usersMsg("تمت إضافة المستخدم ✓", true);
+  }
+}
+function editUser(id){
+  const u = loadUsers().find(u=>u.id===id);
+  if (!u) return;
+  editingUserId = id;
+  document.getElementById("userName").value = u.username;
+  document.getElementById("userDisplay").value = u.displayName||"";
+  document.getElementById("userPassword").value = "";
+  document.getElementById("userPassword").placeholder = "سيبها فاضية لو مش هتغيّرها";
+  setSelectedPerms(u.permissions||[]);
+  setVisibleSections((u.permissions||[]).includes("admin") ? ALL_SECTIONS : (u.visibleSections||ALL_SECTIONS));
+  document.getElementById("userSaveBtn").textContent = "حفظ التعديل";
+  document.getElementById("userCancelBtn").style.display = "";
+  document.getElementById("userName").focus();
+  usersMsg("بتعدّل المستخدم: " + u.username, true);
+}
+function cancelEditUser(){
+  editingUserId = null;
+  document.getElementById("userName").value = "";
+  document.getElementById("userDisplay").value = "";
+  document.getElementById("userPassword").value = "";
+  document.getElementById("userPassword").placeholder = "كلمة السر";
+  setSelectedPerms([]);
+  document.getElementById("userSaveBtn").textContent = "إضافة مستخدم";
+  document.getElementById("userCancelBtn").style.display = "none";
+}
+function deleteUser(id){
+  const users = loadUsers();
+  const u = users.find(u=>u.id===id);
+  if (!u) return;
+  if ((u.permissions||[]).includes("admin") && users.filter(x=>(x.permissions||[]).includes("admin")).length<=1) {
+    usersMsg("ما ينفعش تحذف آخر أدمن.", false); return;
+  }
+  if (!confirm("حذف المستخدم «"+u.username+"»؟")) return;
+  saveUsers(users.filter(x=>x.id!==id));
+  if (editingUserId===id) cancelEditUser();
+  renderUsers();
+  usersMsg("تم حذف المستخدم ✓", true);
+}
+renderUsers();
+
+
+/* ---- Locations: country / governorates / districts (localStorage: talqa_locations) ---- */
+const LOCATIONS_KEY = "talqa_locations";
+let editingGovId = null;
+let editingDistrictId = null;
+var countryDirty = false; // var (not let): set from inline oninput handler in HTML
+function seedLocations(){
+  const govs = [
+    ["g1","القاهرة"],["g2","الجيزة"],["g3","الإسكندرية"],
+    ["g4","القليوبية"],["g5","الدقهلية"],["g6","الغربية"],["g7","الشرقية"],
+    ["g8","المنوفية"],["g9","البحيرة"],["g10","كفر الشيخ"],["g11","دمياط"],
+    ["g12","بورسعيد"],["g13","الإسماعيلية"],["g14","السويس"],["g15","شمال سيناء"],
+    ["g16","جنوب سيناء"],["g17","الفيوم"],["g18","بني سويف"],["g19","المنيا"],
+    ["g20","أسيوط"],["g21","سوهاج"],["g22","قنا"],["g23","الأقصر"],
+    ["g24","أسوان"],["g25","البحر الأحمر"],["g26","الوادي الجديد"],["g27","مطروح"]
+  ].map(([id,name])=>({id,name}));
+  const dists = [
+    ["g1","مدينة نصر"], ["g1","مصر الجديدة"], ["g1","المعادي"], ["g1","حلوان"], ["g1","شبرا"], ["g1","عين شمس"], ["g1","المطرية"], ["g1","الزيتون"], ["g1","حدائق القبة"], ["g1","الساحل"], ["g1","روض الفرج"], ["g1","بولاق"], ["g1","عابدين"], ["g1","الزمالك"], ["g1","التجمع الخامس"], ["g1","الرحاب"], ["g1","الشروق"], ["g1","بدر"],
+    ["g2","المهندسين"], ["g2","الدقي"], ["g2","فيصل"], ["g2","الهرم"], ["g2","6 أكتوبر"], ["g2","العجوزة"], ["g2","إمبابة"], ["g2","بولاق الدكرور"], ["g2","العمرانية"], ["g2","الطالبية"], ["g2","حدائق الأهرام"], ["g2","الشيخ زايد"], ["g2","الحوامدية"], ["g2","البدرشين"], ["g2","العياط"], ["g2","الصف"], ["g2","أطفيح"], ["g2","كرداسة"], ["g2","أوسيم"], ["g2","منشأة القناطر"],
+    ["g3","سموحة"], ["g3","ميامي"], ["g3","المنتزه"], ["g3","سيدي بشر"], ["g3","العصافرة"], ["g3","محرم بك"], ["g3","كرموز"], ["g3","المنشية"], ["g3","العطارين"], ["g3","الجمرك"], ["g3","الدخيلة"], ["g3","العجمي"], ["g3","برج العرب"], ["g3","العامرية"], ["g3","أبو قير"],
+    ["g4","بنها"], ["g4","شبرا الخيمة"], ["g4","قليوب"], ["g4","القناطر الخيرية"], ["g4","طوخ"], ["g4","قها"], ["g4","كفر شكر"], ["g4","شبين القناطر"], ["g4","الخانكة"], ["g4","الخصوص"], ["g4","العبور"],
+    ["g5","المنصورة"], ["g5","طلخا"], ["g5","ميت غمر"], ["g5","دكرنس"], ["g5","أجا"], ["g5","السنبلاوين"], ["g5","بلقاس"], ["g5","شربين"], ["g5","المنزلة"], ["g5","المطرية"], ["g5","نبروه"], ["g5","جمصة"],
+    ["g6","طنطا"], ["g6","المحلة الكبرى"], ["g6","كفر الزيات"], ["g6","زفتى"], ["g6","السنطة"], ["g6","بسيون"], ["g6","قطور"], ["g6","سمنود"],
+    ["g7","الزقازيق"], ["g7","العاشر من رمضان"], ["g7","بلبيس"], ["g7","منيا القمح"], ["g7","ههيا"], ["g7","أبو كبير"], ["g7","فاقوس"], ["g7","الحسينية"], ["g7","ديرب نجم"], ["g7","الإبراهيمية"], ["g7","كفر صقر"], ["g7","أولاد صقر"], ["g7","القرين"], ["g7","القنايات"], ["g7","مشتول السوق"],
+    ["g8","شبين الكوم"], ["g8","منوف"], ["g8","أشمون"], ["g8","الباجور"], ["g8","قويسنا"], ["g8","بركة السبع"], ["g8","تلا"], ["g8","الشهداء"], ["g8","سرس الليان"], ["g8","مدينة السادات"],
+    ["g9","دمنهور"], ["g9","كفر الدوار"], ["g9","رشيد"], ["g9","إدكو"], ["g9","أبو حمص"], ["g9","حوش عيسى"], ["g9","الدلنجات"], ["g9","كوم حمادة"], ["g9","بدر"], ["g9","وادي النطرون"], ["g9","إيتاي البارود"], ["g9","شبراخيت"], ["g9","المحمودية"], ["g9","الرحمانية"], ["g9","أبو المطامير"], ["g9","النوبارية"],
+    ["g10","كفر الشيخ"], ["g10","دسوق"], ["g10","فوه"], ["g10","مطوبس"], ["g10","بلطيم"], ["g10","الحامول"], ["g10","بيلا"], ["g10","الرياض"], ["g10","سيدي سالم"], ["g10","قلين"],
+    ["g11","دمياط"], ["g11","دمياط الجديدة"], ["g11","رأس البر"], ["g11","فارسكور"], ["g11","الزرقا"], ["g11","كفر سعد"], ["g11","كفر البطيخ"], ["g11","عزبة البرج"], ["g11","السرو"], ["g11","ميت أبو غالب"],
+    ["g12","بورسعيد"], ["g12","بورفؤاد"], ["g12","حي الشرق"], ["g12","حي العرب"], ["g12","حي المناخ"], ["g12","حي الضواحي"], ["g12","حي الزهور"], ["g12","حي الجنوب"],
+    ["g13","الإسماعيلية"], ["g13","فايد"], ["g13","القنطرة شرق"], ["g13","القنطرة غرب"], ["g13","التل الكبير"], ["g13","أبو صوير"], ["g13","القصاصين"],
+    ["g14","حي السويس"], ["g14","حي الأربعين"], ["g14","حي عتاقة"], ["g14","حي الجناين"], ["g14","حي فيصل"],
+    ["g15","العريش"], ["g15","بئر العبد"], ["g15","الشيخ زويد"], ["g15","رفح"], ["g15","الحسنة"], ["g15","نخل"],
+    ["g16","شرم الشيخ"], ["g16","دهب"], ["g16","نويبع"], ["g16","طابا"], ["g16","الطور"], ["g16","رأس سدر"], ["g16","سانت كاترين"], ["g16","أبو رديس"], ["g16","أبو زنيمة"],
+    ["g17","الفيوم"], ["g17","سنورس"], ["g17","إطسا"], ["g17","طامية"], ["g17","أبشواي"], ["g17","يوسف الصديق"], ["g17","الفيوم الجديدة"],
+    ["g18","بني سويف"], ["g18","بني سويف الجديدة"], ["g18","الواسطى"], ["g18","ناصر"], ["g18","إهناسيا"], ["g18","ببا"], ["g18","سمسطا"], ["g18","الفشن"],
+    ["g19","المنيا"], ["g19","المنيا الجديدة"], ["g19","ملوي"], ["g19","بني مزار"], ["g19","مطاي"], ["g19","سمالوط"], ["g19","أبو قرقاص"], ["g19","دير مواس"], ["g19","مغاغة"], ["g19","العدوة"],
+    ["g20","أسيوط"], ["g20","أسيوط الجديدة"], ["g20","ديروط"], ["g20","منفلوط"], ["g20","القوصية"], ["g20","أبنوب"], ["g20","الفتح"], ["g20","ساحل سليم"], ["g20","البداري"], ["g20","صدفا"], ["g20","الغنايم"], ["g20","أبو تيج"],
+    ["g21","سوهاج"], ["g21","سوهاج الجديدة"], ["g21","أخميم"], ["g21","جرجا"], ["g21","طهطا"], ["g21","طما"], ["g21","المراغة"], ["g21","ساقلتة"], ["g21","المنشاة"], ["g21","دار السلام"], ["g21","البلينا"], ["g21","جهينة"],
+    ["g22","قنا"], ["g22","قنا الجديدة"], ["g22","نجع حمادي"], ["g22","دشنا"], ["g22","قوص"], ["g22","نقادة"], ["g22","فرشوط"], ["g22","أبو تشت"], ["g22","الوقف"],
+    ["g23","الأقصر"], ["g23","طيبة الجديدة"], ["g23","إسنا"], ["g23","أرمنت"], ["g23","القرنة"], ["g23","الزينية"], ["g23","البياضية"],
+    ["g24","أسوان"], ["g24","أسوان الجديدة"], ["g24","كوم أمبو"], ["g24","إدفو"], ["g24","دراو"], ["g24","نصر النوبة"], ["g24","أبو سمبل"],
+    ["g25","الغردقة"], ["g25","سفاجا"], ["g25","القصير"], ["g25","مرسى علم"], ["g25","رأس غارب"], ["g25","الشلاتين"], ["g25","حلايب"],
+    ["g26","الخارجة"], ["g26","الداخلة"], ["g26","الفرافرة"], ["g26","باريس"], ["g26","بلاط"],
+    ["g27","مرسى مطروح"], ["g27","الحمام"], ["g27","العلمين"], ["g27","الضبعة"], ["g27","النجيلة"], ["g27","سيدي براني"], ["g27","السلوم"], ["g27","سيوة"]
+  ].map(([governorateId,name],i)=>({id:"d"+(i+1),name,governorateId,distanceKm:10}));
+  return { country: "مصر", governorates: govs, districts: dists };
+}
+function loadLocations(){
+  let stored = null;
+  try {
+    const raw = localStorage.getItem(LOCATIONS_KEY);
+    if (raw) stored = JSON.parse(raw);
+  } catch(e) {}
+  if (stored && typeof stored === "object") {
+    // Merge with seed defaults instead of reseeding, so a saved
+    // country is never wiped just because another field is missing.
+    const seed = seedLocations();
+    // Merge in any of the 27 Egyptian governorates missing from stored
+    // data (by name, no duplicates), keeping existing governorates,
+    // districts and the saved country untouched.
+    const governorates = Array.isArray(stored.governorates) ? stored.governorates.slice() : seed.governorates.slice();
+    const existingNames = new Set(governorates.map(g=>String(g && g.name || "").trim()));
+    const existingIds = new Set(governorates.map(g=>g && g.id));
+    let addedGov = false;
+    seed.governorates.forEach(g=>{
+      if (!existingNames.has(g.name)) {
+        const id = existingIds.has(g.id) ? "g" + Date.now() + Math.floor(Math.random()*100000) : g.id;
+        governorates.push({ id, name: g.name });
+        existingNames.add(g.name); existingIds.add(id); addedGov = true;
+      }
+    });
+    const districts = (Array.isArray(stored.districts) ? stored.districts : []).map(d=>Object.assign({}, d, {distanceKm: (d && d.distanceKm!==null && d.distanceKm!=="" && isFinite(Number(d.distanceKm)) && Number(d.distanceKm)>0) ? Number(d.distanceKm) : 10}));
+    // Merge seed districts/cities under each governorate (by governorate
+    // name + district name, no duplicates); new ones default to 10 km circular radius.
+    const govIdByName = {};
+    governorates.forEach(g=>{ govIdByName[String(g.name||"").trim()] = g.id; });
+    const seedGovNameById = {};
+    seed.governorates.forEach(g=>{ seedGovNameById[g.id] = g.name; });
+    const existingDistricts = new Set(districts.map(d=>d.governorateId + "|" + String(d.name||"").trim()));
+    const existingDistrictIds = new Set(districts.map(d=>d.id));
+    let addedDistrict = false;
+    seed.districts.forEach(d=>{
+      const govId = govIdByName[seedGovNameById[d.governorateId]];
+      if (!govId) return;
+      const key = govId + "|" + d.name;
+      if (!existingDistricts.has(key)) {
+        const id = existingDistrictIds.has(d.id) ? "d" + Date.now() + Math.floor(Math.random()*100000) : d.id;
+        districts.push({ id, name: d.name, governorateId: govId, distanceKm: 10 });
+        existingDistricts.add(key); existingDistrictIds.add(id); addedDistrict = true;
+      }
+    });
+    const merged = {
+      country: (typeof stored.country === "string" && stored.country.trim()) ? stored.country : seed.country,
+      governorates,
+      districts
+    };
+    const defaultedDistance = Array.isArray(stored.districts) && stored.districts.some(d=>!(d && d.distanceKm!==null && d.distanceKm!=="" && isFinite(Number(d.distanceKm)) && Number(d.distanceKm)>0));
+    if (addedGov || addedDistrict || defaultedDistance) { try { localStorage.setItem(LOCATIONS_KEY, JSON.stringify(merged)); } catch(e) {} }
+    return merged;
+  }
+  const seed = seedLocations();
+  try { localStorage.setItem(LOCATIONS_KEY, JSON.stringify(seed)); } catch(e) {}
+  return seed;
+}
+function saveLocations(loc){
+  try {
+    localStorage.setItem(LOCATIONS_KEY, JSON.stringify(loc));
+    // Verify the write actually landed (preview/file origins can drop it).
+    const back = JSON.parse(localStorage.getItem(LOCATIONS_KEY) || "null");
+    return !!(back && back.country === loc.country);
+  } catch(e) { return false; }
+}
+// If the user typed a country but has not pressed save yet, fold it into
+// any other locations save so it is not lost/overwritten by render.
+function applyPendingCountry(loc){
+  const el = document.getElementById("locCountry");
+  const typed = el ? el.value.trim() : "";
+  if (countryDirty && typed) loc.country = typed;
+  return loc;
+}
+function locationsMsg(text, ok){
+  const m = document.getElementById("locationsMsg");
+  m.style.color = ok ? "#2b8a3e" : "#c92a2a";
+  m.textContent = text;
+}
+function govNameById(loc, id){
+  const g = loc.governorates.find(g=>g.id===id);
+  return g ? g.name : "—";
+}
+function showOnMap(query, label, govName){
+  if (!query) return;
+  const link = document.getElementById("districtMapLink");
+  if (link) link.href = "https://maps.google.com/maps?q=" + encodeURIComponent(query);
+  const title = document.getElementById("districtMapTitle");
+  if (title) title.textContent = label || query;
+  const el = document.getElementById("districtMapLabel");
+  if (el) el.textContent = "المكان المختار: " + (label || query) + " — اضغط الزر لفتحه على خريطة جوجل.";
+}
+function showDistrictOnMap(id){
+  const loc = loadLocations();
+  const d = loc.districts.find(d=>d.id===id);
+  if (!d) return;
+  const gov = govNameById(loc, d.governorateId);
+  const country = loc.country || "مصر";
+  const distLabel = " — نطاق التوصيل الدائري: " + Number(d.distanceKm || 10).toLocaleString("ar-EG") + " كم";
+  showOnMap([d.name, gov, country].filter(x=>x && x!=="—").join(", "), d.name + "، " + gov + "، " + country + distLabel, gov);
+}
+function showGovernorateOnMap(id){
+  const loc = loadLocations();
+  const g = loc.governorates.find(g=>g.id===id);
+  if (!g) return;
+  const country = loc.country || "مصر";
+  showOnMap(g.name + ", " + country, g.name + "، " + country, g.name);
+}
+function renderLocations(){
+  const loc = loadLocations();
+  const countryEl = document.getElementById("locCountry");
+  // Never overwrite what the user is typing / has not saved yet.
+  if (!countryDirty) countryEl.value = loc.country || "مصر";
+  const savedEl = document.getElementById("locCountrySaved");
+  if (savedEl) savedEl.textContent = "الدولة المحفوظة حاليًا: " + (loc.country || "مصر");
+
+  document.getElementById("govBody").innerHTML = loc.governorates.length
+    ? loc.governorates.map(g=>`<tr onclick="showGovernorateOnMap('${esc(g.id)}')" style="cursor:pointer" title="عرض على الخريطة">
+        <td><strong>${esc(g.name)}</strong></td>
+        <td>${loc.districts.filter(d=>d.governorateId===g.id).length}</td>
+        <td><div class="row" style="flex-wrap:nowrap">
+          <button class="ghost" onclick="event.stopPropagation();showGovernorateOnMap('${esc(g.id)}')">على الخريطة</button>
+          <button class="ghost" onclick="event.stopPropagation();editGovernorate('${esc(g.id)}')">تعديل</button>
+          <button class="red" onclick="event.stopPropagation();deleteGovernorate('${esc(g.id)}')">حذف</button>
+        </div></td></tr>`).join("")
+    : `<tr><td colspan="3" class="muted">لا توجد محافظات بعد.</td></tr>`;
+
+  const govOptions = loc.governorates.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+  const districtGov = document.getElementById("districtGov");
+  const prevGov = districtGov.value;
+  districtGov.innerHTML = govOptions || `<option value="">— أضف محافظة الأول —</option>`;
+  if (prevGov && loc.governorates.some(g=>g.id===prevGov)) districtGov.value = prevGov;
+
+  const filter = document.getElementById("districtFilter");
+  const prevFilter = filter.value;
+  filter.innerHTML = `<option value="">كل المحافظات</option>` + govOptions;
+  if (prevFilter && loc.governorates.some(g=>g.id===prevFilter)) filter.value = prevFilter;
+
+  const districts = loc.districts.filter(d=>!filter.value || d.governorateId===filter.value);
+  document.getElementById("districtBody").innerHTML = districts.length
+    ? districts.map(d=>`<tr onclick="showDistrictOnMap('${esc(d.id)}')" style="cursor:pointer" title="عرض على الخريطة">
+        <td><strong>${esc(d.name)}</strong></td>
+        <td>${esc(govNameById(loc, d.governorateId))}</td>
+        <td><span class="badge">${Number(d.distanceKm || 10).toLocaleString("ar-EG")} كم</span></td>
+        <td><div class="row" style="flex-wrap:nowrap">
+          <button class="ghost" onclick="event.stopPropagation();showDistrictOnMap('${esc(d.id)}')">على الخريطة</button>
+          <button class="ghost" onclick="event.stopPropagation();editDistrict('${esc(d.id)}')">تعديل</button>
+          <button class="red" onclick="event.stopPropagation();deleteDistrict('${esc(d.id)}')">حذف</button>
+        </div></td></tr>`).join("")
+    : `<tr><td colspan="4" class="muted">لا توجد أحياء${filter.value?" في المحافظة دي":" بعد"}.</td></tr>`;
+}
+function saveCountry(){
+  const el = document.getElementById("locCountry");
+  const country = el.value.trim();
+  if (!country) { locationsMsg("اكتب اسم الدولة.", false); return; }
+  const loc = loadLocations();
+  loc.country = country;
+  if (!saveLocations(loc)) {
+    locationsMsg("ما اتحفظتش الدولة — المتصفح مانع التخزين المحلي في الصفحة دي. افتحها من السيرفر المحلي وجرب تاني.", false);
+    return;
+  }
+  countryDirty = false;
+  el.value = loadLocations().country; // show exactly what was saved
+  renderLocations();
+  locationsMsg("تم حفظ الدولة: " + country + " ✓", true);
+}
+function saveGovernorate(){
+  const name = document.getElementById("govName").value.trim();
+  if (!name) { locationsMsg("اكتب اسم المحافظة.", false); return; }
+  const loc = loadLocations();
+  if (loc.governorates.some(g=>g.name===name && g.id!==editingGovId)) {
+    locationsMsg("المحافظة دي موجودة بالفعل.", false); return;
+  }
+  if (editingGovId) {
+    const g = loc.governorates.find(g=>g.id===editingGovId);
+    if (!g) { locationsMsg("المحافظة غير موجودة.", false); return; }
+    g.name = name;
+    applyPendingCountry(loc); saveLocations(loc); countryDirty = false; cancelEditGovernorate(); renderLocations();
+    locationsMsg("تم حفظ تعديل المحافظة ✓", true);
+  } else {
+    loc.governorates.push({ id: "g"+Date.now(), name });
+    applyPendingCountry(loc); saveLocations(loc); countryDirty = false;
+    document.getElementById("govName").value = "";
+    renderLocations();
+    locationsMsg("تمت إضافة المحافظة ✓", true);
+  }
+}
+function editGovernorate(id){
+  const g = loadLocations().governorates.find(g=>g.id===id);
+  if (!g) return;
+  editingGovId = id;
+  document.getElementById("govName").value = g.name;
+  document.getElementById("govSaveBtn").textContent = "حفظ التعديل";
+  document.getElementById("govCancelBtn").style.display = "";
+  document.getElementById("govName").focus();
+  locationsMsg("بتعدّل المحافظة: " + g.name, true);
+}
+function cancelEditGovernorate(){
+  editingGovId = null;
+  document.getElementById("govName").value = "";
+  document.getElementById("govSaveBtn").textContent = "إضافة محافظة";
+  document.getElementById("govCancelBtn").style.display = "none";
+}
+function deleteGovernorate(id){
+  const loc = loadLocations();
+  const g = loc.governorates.find(g=>g.id===id);
+  if (!g) return;
+  const count = loc.districts.filter(d=>d.governorateId===id).length;
+  const warn = count ? " وهيتحذف معاها " + count + " حي تابع ليها." : "";
+  if (!confirm("حذف المحافظة «"+g.name+"»؟"+warn)) return;
+  loc.governorates = loc.governorates.filter(g=>g.id!==id);
+  loc.districts = loc.districts.filter(d=>d.governorateId!==id);
+  applyPendingCountry(loc); saveLocations(loc); countryDirty = false;
+  if (editingGovId===id) cancelEditGovernorate();
+  if (editingDistrictId && !loc.districts.some(d=>d.id===editingDistrictId)) cancelEditDistrict();
+  renderLocations();
+  locationsMsg("تم حذف المحافظة ✓", true);
+}
+function saveDistrict(){
+  const governorateId = document.getElementById("districtGov").value;
+  const name = document.getElementById("districtName").value.trim();
+  const distanceKm = Number(document.getElementById("districtDistanceKm").value);
+  if (!governorateId) { locationsMsg("اختار المحافظة الأول.", false); return; }
+  if (!name) { locationsMsg("اكتب اسم الحي.", false); return; }
+  if (!isFinite(distanceKm) || distanceKm <= 0 || distanceKm > 200) { locationsMsg("اكتب مسافة / نطاق التوصيل الدائري بالكيلومتر (رقم أكبر من صفر).", false); document.getElementById("districtDistanceKm").focus(); return; }
+  const loc = loadLocations();
+  if (!loc.governorates.some(g=>g.id===governorateId)) { locationsMsg("المحافظة غير موجودة.", false); return; }
+  if (loc.districts.some(d=>d.name===name && d.governorateId===governorateId && d.id!==editingDistrictId)) {
+    locationsMsg("الحي ده موجود بالفعل في المحافظة دي.", false); return;
+  }
+  if (editingDistrictId) {
+    const d = loc.districts.find(d=>d.id===editingDistrictId);
+    if (!d) { locationsMsg("الحي غير موجود.", false); return; }
+    d.name = name; d.governorateId = governorateId; d.distanceKm = distanceKm;
+    applyPendingCountry(loc); saveLocations(loc); countryDirty = false; cancelEditDistrict(); renderLocations();
+    locationsMsg("تم حفظ تعديل الحي ✓", true);
+  } else {
+    loc.districts.push({ id: "d"+Date.now(), name, governorateId, distanceKm });
+    applyPendingCountry(loc); saveLocations(loc); countryDirty = false;
+    document.getElementById("districtName").value = "";
+    document.getElementById("districtDistanceKm").value = "10";
+    renderLocations();
+    locationsMsg("تمت إضافة الحي ✓", true);
+  }
+}
+function editDistrict(id){
+  const d = loadLocations().districts.find(d=>d.id===id);
+  if (!d) return;
+  editingDistrictId = id;
+  document.getElementById("districtGov").value = d.governorateId;
+  document.getElementById("districtName").value = d.name;
+  document.getElementById("districtDistanceKm").value = d.distanceKm ?? 10;
+  document.getElementById("districtSaveBtn").textContent = "حفظ التعديل";
+  document.getElementById("districtCancelBtn").style.display = "";
+  document.getElementById("districtName").focus();
+  locationsMsg("بتعدّل الحي: " + d.name, true);
+}
+function cancelEditDistrict(){
+  editingDistrictId = null;
+  document.getElementById("districtName").value = "";
+  document.getElementById("districtDistanceKm").value = "10";
+  document.getElementById("districtSaveBtn").textContent = "إضافة حي";
+  document.getElementById("districtCancelBtn").style.display = "none";
+}
+function deleteDistrict(id){
+  const loc = loadLocations();
+  const d = loc.districts.find(d=>d.id===id);
+  if (!d) return;
+  if (!confirm("حذف الحي «"+d.name+"»؟")) return;
+  loc.districts = loc.districts.filter(d=>d.id!==id);
+  applyPendingCountry(loc); saveLocations(loc); countryDirty = false;
+  if (editingDistrictId===id) cancelEditDistrict();
+  renderLocations();
+  locationsMsg("تم حذف الحي ✓", true);
+}
+
+/* ---- Restaurants management (localStorage: talqa_restaurants) ---- */
+const RESTAURANTS_KEY = "talqa_restaurants";
+let editingRestaurantId = null;
+let pendingRestaurantImage = "";
+function normalizeBranch(b, fallback){
+  if (!b || typeof b!=="object") return null;
+  const name = String(b.name||"").trim();
+  if (!name && !fallback) return null;
+  return {
+    id: String(b.id || ("branch"+Math.random().toString(36).slice(2,9))),
+    name: name || "الفرع الرئيسي",
+    address: String(b.address||""),
+    district: String(b.district||""),
+    governorate: String(b.governorate||""),
+    phone: String(b.phone||""),
+    mapsUrl: String(b.mapsUrl||""),
+    openTime: String(b.openTime||""),
+    closeTime: String(b.closeTime||""),
+    days: Array.isArray(b.days) ? b.days.map(String) : [],
+    active: b.active !== false
+  };
+}
+function normalizeRestaurant(r){
+  if (!r || !r.id || !r.name) return null;
+  return {
+    id: String(r.id), name: String(r.name),
+    category: String(r.category || "restaurants"),
+    cuisine: String(r.cuisine || ""),
+    governorateId: String(r.governorateId || ""),
+    districtId: String(r.districtId || ""),
+    governorate: String(r.governorate || ""),
+    district: String(r.district || ""),
+    phone: String(r.phone || ""),
+    email: String(r.email || "").trim(),
+    username: String(r.username || "").trim(),
+    passwordHash: String(r.passwordHash || ""),
+    address: String(r.address || ""),
+    mapsUrl: String(r.mapsUrl || ""),
+    lat: (r.lat===""||r.lat==null||isNaN(Number(r.lat))) ? "" : Number(r.lat),
+    lng: (r.lng===""||r.lng==null||isNaN(Number(r.lng))) ? "" : Number(r.lng),
+    logo: (typeof (r.logo||r.image)==="string" && (r.logo||r.image).startsWith("data:image/")) ? (r.logo||r.image) : "",
+    image: (typeof (r.logo||r.image)==="string" && (r.logo||r.image).startsWith("data:image/")) ? (r.logo||r.image) : "",
+    openTime: String(r.openTime || ""),
+    closeTime: String(r.closeTime || ""),
+    days: Array.isArray(r.days) ? r.days.map(String) : [],
+    active: r.active !== false,
+    branches: (Array.isArray(r.branches) && r.branches.length)
+      ? r.branches.map(b=>normalizeBranch(b)).filter(Boolean)
+      : [normalizeBranch({ id:"main", name:"الفرع الرئيسي", address:r.address||"", district:r.district||"",
+          governorate:r.governorate||"", phone:r.phone||"", mapsUrl:r.mapsUrl||"",
+          openTime:r.openTime||"", closeTime:r.closeTime||"", days:Array.isArray(r.days)?r.days:[], active:true }, true)]
+  };
+}
+function loadRestaurants(){
+  try {
+    const raw = localStorage.getItem(RESTAURANTS_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return arr.map(normalizeRestaurant).filter(Boolean);
+    }
+  } catch(e) {}
+  // First run only: seed from the demo stores already in the items,
+  // so the list is not empty. Deleting all later stays empty ([] is stored).
+  const seen = {};
+  const seed = [];
+  (state.items || []).forEach(function(i){
+    if (!i.store || seen[i.store]) return;
+    seen[i.store] = true;
+    seed.push(normalizeRestaurant({
+      id: "rest" + (seed.length + 1), name: i.store,
+      category: i.category || "restaurants", cuisine: i.cuisine || "",
+      governorateId: "", districtId: "", governorate: "", district: "",
+      phone: "", email: "", username: "", passwordHash: "", address: "", mapsUrl: "", lat: "", lng: "", logo: "", image: "", openTime: "", closeTime: "", days: [], active: true
+    }));
+  });
+  try { localStorage.setItem(RESTAURANTS_KEY, JSON.stringify(seed)); } catch(e) {}
+  return seed;
+}
+function saveRestaurants(list){
+  try { localStorage.setItem(RESTAURANTS_KEY, JSON.stringify(list)); return true; }
+  catch(e){ restaurantsMsg("مساحة التخزين مليانة — الصورة كبيرة أو المطاعم كتير. جرّب صورة أصغر.", false); return false; }
+}
+function restaurantsMsg(text, ok){
+  const el = document.getElementById("restaurantsMsg");
+  if (!el) return;
+  el.style.color = ok ? "#2b8a3e" : "#c92a2a";
+  el.textContent = text;
+}
+function updateRestaurantImagePreview(){
+  const img = document.getElementById("restImagePreview");
+  const btn = document.getElementById("restImageRemoveBtn");
+  if (!img || !btn) return;
+  if (pendingRestaurantImage) { img.src = pendingRestaurantImage; img.style.display = "block"; btn.style.display = ""; }
+  else { img.removeAttribute("src"); img.style.display = "none"; btn.style.display = "none"; }
+}
+function removeRestaurantImage(){
+  pendingRestaurantImage = "";
+  const input = document.getElementById("restImage");
+  if (input) input.value = "";
+  updateRestaurantImagePreview();
+}
+function handleRestaurantImage(input){
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  if (!file.type || !file.type.startsWith("image/")) { restaurantsMsg("اختار ملف صورة.", false); input.value=""; return; }
+  const reader = new FileReader();
+  reader.onerror = function(){ restaurantsMsg("ما قدرناش نقرا الصورة، جرّب صورة تانية.", false); };
+  reader.onload = function(){
+    const img = new Image();
+    img.onerror = function(){ restaurantsMsg("ما قدرناش نقرا الصورة، جرّب صورة تانية.", false); };
+    img.onload = function(){
+      const max = 400;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img, 0, 0, w, h);
+      pendingRestaurantImage = canvas.toDataURL("image/jpeg", 0.82);
+      updateRestaurantImagePreview();
+      restaurantsMsg("الصورة جاهزة ✓ هتتحفظ مع المطعم لما تدوس حفظ.", true);
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function renderRestaurantCategoryOptions(){
+  const sel = document.getElementById("restCategory");
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = CATEGORIES.map(c=>`<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`).join("");
+  sel.value = CATEGORIES.some(c=>c.id===cur) ? cur : (CATEGORIES.some(c=>c.id==="restaurants") ? "restaurants" : (CATEGORIES[0] ? CATEGORIES[0].id : ""));
+  const cui = document.getElementById("restCuisine");
+  if (cui && !cui.options.length) {
+    cui.innerHTML = `<option value="">— بدون مطبخ محدد —</option>` +
+      CUISINES.filter(c=>c!=="الكل").map(c=>`<option value="${esc(c)}">المطبخ ${esc(c)}</option>`).join("");
+  }
+}
+function renderRestaurantDistrictOptions(){
+  const govSel = document.getElementById("restGovernorate");
+  const distSel = document.getElementById("restDistrict");
+  if (!govSel || !distSel) return;
+  const loc = loadLocations();
+  const curDist = distSel.value;
+  const districts = loc.districts.filter(d=>d.governorateId===govSel.value);
+  distSel.innerHTML = `<option value="">— اختار الحي —</option>` +
+    districts.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("");
+  if (districts.some(d=>d.id===curDist)) distSel.value = curDist;
+}
+function renderRestaurantLocationOptions(){
+  const govSel = document.getElementById("restGovernorate");
+  if (!govSel) return;
+  const loc = loadLocations();
+  const curGov = govSel.value;
+  govSel.innerHTML = `<option value="">— اختار المحافظة —</option>` +
+    loc.governorates.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+  if (loc.governorates.some(g=>g.id===curGov)) govSel.value = curGov;
+  renderRestaurantDistrictOptions();
+}
+function restaurantLocationNames(r, loc){
+  const g = loc.governorates.find(g=>g.id===r.governorateId);
+  const d = loc.districts.find(d=>d.id===r.districtId);
+  return { governorate: g ? g.name : (r.governorate || ""), district: d ? d.name : (r.district || "") };
+}
+function googleMapsHref(value){
+  const v = String(value||"").trim();
+  if (!v) return "";
+  if (/^https?:\/\//i.test(v)) return v;
+  return "https://maps.google.com/maps?q=" + encodeURIComponent(v);
+}
+function hasPlusCode(value){
+  return /[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b/i.test(String(value||""));
+}
+function restaurantMapsUrl(r){
+  const direct = googleMapsHref(r.mapsUrl);
+  if (direct) return direct;
+  if (hasPlusCode(r.address)) return googleMapsHref(r.address);
+  if (r.lat!=="" && r.lng!=="" && r.lat!=null && r.lng!=null) return "https://maps.google.com/maps?q=" + encodeURIComponent(r.lat + "," + r.lng);
+  const q = [r.name, r.address, r.district, r.governorate, "مصر"].filter(Boolean).join("، ");
+  return "https://maps.google.com/maps?q=" + encodeURIComponent(q || "Egypt");
+}
+function updateRestaurantMapPreview(){
+  const link = document.getElementById("restMapPreview");
+  if (!link) return;
+  const govSel = document.getElementById("restGovernorate");
+  const distSel = document.getElementById("restDistrict");
+  link.href = restaurantMapsUrl({
+    name: document.getElementById("restName").value.trim(),
+    address: document.getElementById("restAddress").value.trim(),
+    mapsUrl: document.getElementById("restMapsUrl").value.trim(),
+    lat: document.getElementById("restLat").value, lng: document.getElementById("restLng").value,
+    district: distSel && distSel.selectedIndex>0 ? distSel.options[distSel.selectedIndex].text : "",
+    governorate: govSel && govSel.selectedIndex>0 ? govSel.options[govSel.selectedIndex].text : ""
+  });
+}
+function restaurantHoursText(r){
+  const time = (r.openTime && r.closeTime) ? (r.openTime + " – " + r.closeTime) : (r.openTime ? ("من " + r.openTime) : "");
+  const days = (r.days && r.days.length===7) ? "كل أيام الأسبوع" : ((r.days||[]).join("، "));
+  return [days, time].filter(Boolean).join(" • ");
+}
+function branchDistrictOptions(selected){
+  let names=[];
+  try { names = loadLocations().districts.map(d=>d.name); } catch(e) {}
+  if (selected && !names.includes(selected)) names.unshift(selected);
+  return `<option value="">— اختار الحي —</option>` +
+    names.map(n=>`<option value="${esc(n)}" ${n===selected?"selected":""}>${esc(n)}</option>`).join("");
+}
+function addBranchRow(branch){
+  const b = branch || {};
+  const row=document.createElement("div");
+  row.className="branch-row";
+  row.dataset.branchId = b.id || ("branch"+Date.now()+Math.random().toString(36).slice(2,6));
+  row.style.cssText="border:1px solid #ffe8cc;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff";
+  row.innerHTML=`
+    <div class="row">
+      <div><label>اسم الفرع</label><input class="brName" placeholder="مثال: فرع مدينة نصر" value="${esc(b.name||"")}"></div>
+      <div><label>الحي</label><select class="brDistrict">${branchDistrictOptions(b.district||"")}</select></div>
+      <div><label>هاتف الفرع</label><input class="brPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx" value="${esc(b.phone||"")}"></div>
+    </div>
+    <div class="row">
+      <div style="flex:2"><label>عنوان الفرع</label><input class="brAddress" placeholder="الشارع، علامة مميزة — أو كود عنوان جوجل: 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214" value="${esc(b.address||"")}"></div>
+      <div style="flex:2"><label>موقع الفرع على خريطة جوجل — رابط أو كود عنوان (اختياري)</label><input class="brMapsUrl" type="text" dir="ltr" style="text-align:left" placeholder="https://maps.google.com/... أو 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214" value="${esc(b.mapsUrl||"")}"></div>
+    </div>
+    <div class="row">
+      <div><label>مواعيد فتح الفرع — من</label><input class="brOpen" type="time" value="${esc(b.openTime||"09:00")}"></div>
+      <div><label>إلى</label><input class="brClose" type="time" value="${esc(b.closeTime||"23:00")}"></div>
+      <div style="flex:0 0 auto"><label style="display:flex;gap:6px;align-items:center;padding:10px 0"><input type="checkbox" class="brActive" ${b.active===false?"":"checked"} style="width:auto;margin:0"> الفرع مفعّل</label></div>
+      <div style="flex:0 0 auto"><button type="button" class="red" onclick="this.closest('.branch-row').remove()">حذف الفرع</button></div>
+    </div>`;
+  document.getElementById("branchRows").appendChild(row);
+  return row;
+}
+function setBranchRows(branches){
+  const wrap=document.getElementById("branchRows");
+  if(!wrap) return;
+  wrap.innerHTML="";
+  const list=(branches||[]).filter(b=>b && !(b.id==="main" && b.name==="الفرع الرئيسي" && !b.address && !b.district && !b.phone));
+  if(list.length) list.forEach(b=>addBranchRow(b)); else addBranchRow();
+}
+function collectBranches(){
+  const branches=[], seen=new Set();
+  for(const row of document.querySelectorAll("#branchRows .branch-row")){
+    const name=row.querySelector(".brName").value.trim();
+    const address=row.querySelector(".brAddress").value.trim();
+    const district=row.querySelector(".brDistrict").value||"";
+    const phone=row.querySelector(".brPhone").value.trim();
+    const mapsUrl=row.querySelector(".brMapsUrl").value.trim();
+    if(!name && !address && !district && !phone && !mapsUrl) continue;
+    if(!name){ restaurantsMsg("اكتب اسم الفرع، أو احذف خانة الفرع الفاضية.", false); row.querySelector(".brName").focus(); return null; }
+    if(seen.has(name.toLowerCase())){ restaurantsMsg("في فرعين بنفس الاسم «"+name+"» — غيّر اسم واحد منهم.", false); return null; }
+    seen.add(name.toLowerCase());
+    if(phone && !/^[0-9+\s-]{7,20}$/.test(phone)){ restaurantsMsg("اكتب رقم هاتف صحيح لفرع «"+name+"».", false); return null; }
+    branches.push({ id: row.dataset.branchId, name, address, district, governorate:"", phone, mapsUrl,
+      openTime: row.querySelector(".brOpen").value||"", closeTime: row.querySelector(".brClose").value||"",
+      days: [], active: row.querySelector(".brActive").checked });
+  }
+  return branches;
+}
+function branchMapsUrl(r,b){
+  const direct = googleMapsHref(b.mapsUrl);
+  if (direct) return direct;
+  if (hasPlusCode(b.address)) return googleMapsHref(b.address);
+  const q=[r.name,b.name,b.address,b.district,b.governorate||r.governorate,"مصر"].filter(Boolean).join("، ");
+  return "https://maps.google.com/maps?q="+encodeURIComponent(q);
+}
+function toggleBranchActive(restId, branchId, active){
+  const list=loadRestaurants(); const r=list.find(x=>x.id===restId); if(!r) return;
+  const b=(r.branches||[]).find(x=>x.id===branchId); if(!b) return;
+  b.active=!!active;
+  if(!saveRestaurants(list)){ renderRestaurants(); return; }
+  renderRestaurants();
+  restaurantsMsg((active?"تم تفعيل فرع «":"تم إيقاف فرع «")+b.name+"» ✓", true);
+}
+function renderRestaurants(){
+  const wrap = document.getElementById("restaurants");
+  if (!wrap) return;
+  renderRestaurantCategoryOptions();
+  renderRestaurantLocationOptions();
+  const loc = loadLocations();
+  const q = (document.getElementById("restSearch").value || "").trim();
+  const f = document.getElementById("restActiveFilter").value;
+  const list = loadRestaurants().filter(r=>{
+    if (f==="active" && !r.active) return false;
+    if (f==="inactive" && r.active) return false;
+    if (!q) return true;
+    const names = restaurantLocationNames(r, loc);
+    return r.name.includes(q) || (r.username||"").toLowerCase().includes(q.toLowerCase()) || (r.address||"").includes(q) || r.phone.includes(q) || (r.email||"").toLowerCase().includes(q.toLowerCase()) || names.district.includes(q) || names.governorate.includes(q)
+      || (r.branches||[]).some(b=>b.name.includes(q)||(b.address||"").includes(q)||(b.district||"").includes(q)||(b.phone||"").includes(q));
+  });
+  wrap.innerHTML = list.length ? list.map(r=>{
+    const names = restaurantLocationNames(r, loc);
+    const place = [names.district, names.governorate].filter(Boolean).join("، ");
+    const visual = (r.logo||r.image)
+      ? `<img src="${esc(r.logo||r.image)}" alt="${esc(r.name)}" style="width:100%;height:120px;object-fit:cover;border-radius:14px;margin-bottom:10px">`
+      : `<div class="tile" style="background:#e8590c">${esc(r.name.trim().charAt(0) || "م")}</div>`;
+    return `<div class="card" style="${r.active?"":"opacity:.65"}">${visual}
+      <h3 style="margin:0">${esc(r.name)}</h3>
+      <p style="margin:8px 0"><span class="badge">${esc(catName(r.category))}</span>
+      ${r.cuisine?`<span class="badge">المطبخ ${esc(r.cuisine)}</span>`:""}
+      <span class="badge ${r.active?"done":"bad"}">${r.active?"مفعّل":"موقوف"}</span></p>
+      ${place?`<p class="muted" style="margin:4px 0">📍 ${esc(place)}</p>`:`<p class="muted" style="margin:4px 0">المحافظة والحي غير محددين</p>`}
+      ${r.address?`<p class="muted" style="margin:4px 0">🏠 ${esc(r.address)}</p>`:""}
+      ${restaurantHoursText(r)?`<p class="muted" style="margin:4px 0">🕐 مواعيد الفتح: ${esc(restaurantHoursText(r))}</p>`:""}
+      ${r.phone?`<p class="muted" style="margin:4px 0">📞 <a href="tel:${esc(r.phone)}" dir="ltr">${esc(r.phone)}</a></p>`:""}
+      ${r.email?`<p class="muted" style="margin:4px 0">📧 <a href="mailto:${esc(r.email)}" dir="ltr">${esc(r.email)}</a></p>`:""}
+      ${r.username?`<p class="muted" style="margin:4px 0">👤 اسم المستخدم: <strong>${esc(r.username)}</strong></p>`:""}
+      <p style="margin:8px 0"><a href="${esc(restaurantMapsUrl(Object.assign({}, r, {district:names.district, governorate:names.governorate})))}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:9px 14px;border-radius:10px;background:#0f4c4c;color:#fff;text-decoration:none;font-weight:800">فتح موقع المطعم</a></p>
+      <div style="border-top:1px dashed #ffe8cc;padding-top:8px;margin-top:8px">
+        <strong>الفروع (${(r.branches||[]).length})</strong>
+        ${(r.branches||[]).map(b=>`<div style="margin:8px 0;${b.active?"":"opacity:.6"}">
+          <span class="badge ${b.active?"done":"bad"}">${esc(b.name)}${b.active?"":" — موقوف"}</span>
+          ${b.district?`<span class="muted">📍 ${esc(b.district)}</span>`:""}
+          ${b.address?`<div class="muted">🏠 ${esc(b.address)}</div>`:""}
+          ${(b.openTime||b.closeTime)?`<div class="muted">🕐 ${esc(b.openTime||"")} – ${esc(b.closeTime||"")}</div>`:""}
+          ${b.phone?`<div class="muted">📞 <a href="tel:${esc(b.phone)}" dir="ltr">${esc(b.phone)}</a></div>`:""}
+          <div style="margin-top:4px"><a href="${esc(branchMapsUrl(r,b))}" target="_blank" rel="noopener noreferrer">فتح موقع الفرع</a>
+          <label style="display:inline-flex;gap:4px;align-items:center;margin-inline-start:12px;font-weight:600"><input type="checkbox" ${b.active?"checked":""} onchange="toggleBranchActive('${esc(r.id)}','${esc(b.id)}',this.checked)" style="width:auto;margin:0"> مفعّل</label></div>
+        </div>`).join("")}
+      </div>
+      <div class="row" style="margin:10px 0">
+        <span style="flex:0 0 auto"><label class="switch"><input type="checkbox" ${r.active?"checked":""} onchange="toggleRestaurantActive('${esc(r.id)}', this.checked)"><span class="slider"></span></label></span>
+        <strong>${r.active?"مفعّل":"موقوف"}</strong>
+      </div>
+      <div class="row">
+        <button class="ghost" onclick="editRestaurant('${esc(r.id)}')">تعديل</button>
+        <button class="red" onclick="deleteRestaurant('${esc(r.id)}')">حذف</button>
+      </div></div>`;
+  }).join("") : `<div class="empty">لا توجد مطاعم${q||f?" مطابقة للبحث/التصفية":" بعد — ضيف أول مطعم من النموذج اللي فوق"}.</div>`;
+}
+async function saveRestaurant(){
+  const name = document.getElementById("restName").value.trim();
+  const category = document.getElementById("restCategory").value || "restaurants";
+  const cuisine = document.getElementById("restCuisine").value || "";
+  const governorateId = document.getElementById("restGovernorate").value || "";
+  const districtId = document.getElementById("restDistrict").value || "";
+  const phone = document.getElementById("restPhone").value.trim();
+  const email = document.getElementById("restEmail").value.trim();
+  const username = document.getElementById("restUsername").value.trim();
+  const password = document.getElementById("restPassword").value;
+  const address = document.getElementById("restAddress").value.trim();
+  const mapsUrl = document.getElementById("restMapsUrl").value.trim();
+  const latRaw = document.getElementById("restLat").value.trim();
+  const lngRaw = document.getElementById("restLng").value.trim();
+  const openTime = document.getElementById("restOpenTime").value || "";
+  const closeTime = document.getElementById("restCloseTime").value || "";
+  const days = Array.from(document.querySelectorAll(".restDay:checked")).map(x=>x.value);
+  const active = document.getElementById("restActive").checked;
+  if (!name) { restaurantsMsg("اكتب اسم المطعم.", false); document.getElementById("restName").focus(); return; }
+  if (phone && !/^[0-9+\s-]{7,20}$/.test(phone)) { restaurantsMsg("اكتب رقم هاتف صحيح (أرقام بس).", false); document.getElementById("restPhone").focus(); return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { restaurantsMsg("اكتب إيميل مطعم صحيح، أو سيبه فاضي.", false); document.getElementById("restEmail").focus(); return; }
+  if (username && !/^[\u0600-\u06FFA-Za-z0-9._-]+$/.test(username)) { restaurantsMsg("اسم مستخدم المطعم عربي أو إنجليزي وأرقام و . _ - بس، من غير مسافات.", false); document.getElementById("restUsername").focus(); return; }
+  if (password && !username) { restaurantsMsg("اكتب اسم مستخدم المطعم مع كلمة المرور.", false); document.getElementById("restUsername").focus(); return; }
+  if ((latRaw && !lngRaw) || (!latRaw && lngRaw)) { restaurantsMsg("اكتب خط العرض وخط الطول مع بعض، أو سيبهم فاضيين.", false); return; }
+  const lat = latRaw==="" ? "" : Number(latRaw), lng = lngRaw==="" ? "" : Number(lngRaw);
+  if (lat!=="" && (isNaN(lat) || lat<-90 || lat>90 || isNaN(lng) || lng<-180 || lng>180)) { restaurantsMsg("إحداثيات الموقع غير صحيحة.", false); return; }
+  if (!days.length) { restaurantsMsg("اختار يوم عمل واحد على الأقل.", false); return; }
+  const loc = loadLocations();
+  const names = restaurantLocationNames({governorateId, districtId, governorate:"", district:""}, loc);
+  const list = loadRestaurants();
+  if (list.some(r=>r.name.trim().toLowerCase()===name.toLowerCase() && (r.districtId||"")===districtId && r.id!==editingRestaurantId)) {
+    restaurantsMsg("المطعم ده موجود بالفعل في نفس الحي.", false); return;
+  }
+  if (username && list.some(r=>(r.username||"").toLowerCase()===username.toLowerCase() && r.id!==editingRestaurantId)) {
+    restaurantsMsg("اسم مستخدم المطعم ده موجود بالفعل.", false); document.getElementById("restUsername").focus(); return;
+  }
+  const existingRestaurant = editingRestaurantId ? list.find(r=>r.id===editingRestaurantId) : null;
+  if (username && !password && !(existingRestaurant && existingRestaurant.passwordHash)) {
+    restaurantsMsg("اكتب كلمة مرور المطعم.", false); document.getElementById("restPassword").focus(); return;
+  }
+  const branches = collectBranches();
+  if (branches === null) return;
+  const passwordHash = !username ? "" : (password ? await hashPassword(password) : (existingRestaurant ? (existingRestaurant.passwordHash || "") : ""));
+  const data = { name, category, cuisine, governorateId, districtId, branches,
+    governorate: names.governorate, district: names.district,
+    phone, email, username, passwordHash, address, mapsUrl, lat, lng, logo: pendingRestaurantImage || "", image: pendingRestaurantImage || "", openTime, closeTime, days, active };
+  if (editingRestaurantId) {
+    const r = list.find(r=>r.id===editingRestaurantId);
+    if (!r) { restaurantsMsg("المطعم غير موجود.", false); return; }
+    Object.assign(r, data);
+    if (!saveRestaurants(list)) return;
+    cancelEditRestaurant(); renderRestaurants(); renderStats();
+    restaurantsMsg("تم حفظ تعديل المطعم ✓", true);
+  } else {
+    list.push(Object.assign({ id: "rest"+Date.now() }, data));
+    if (!saveRestaurants(list)) return;
+    cancelEditRestaurant(); renderRestaurants(); renderStats();
+    restaurantsMsg("تمت إضافة المطعم ✓", true);
+  }
+}
+function editRestaurant(id){
+  const r = loadRestaurants().find(r=>r.id===id);
+  if (!r) return;
+  editingRestaurantId = id;
+  renderRestaurantCategoryOptions();
+  renderRestaurantLocationOptions();
+  document.getElementById("restName").value = r.name;
+  document.getElementById("restCategory").value = CATEGORIES.some(c=>c.id===r.category) ? r.category : "restaurants";
+  document.getElementById("restCuisine").value = r.cuisine || "";
+  document.getElementById("restGovernorate").value = r.governorateId || "";
+  renderRestaurantDistrictOptions();
+  document.getElementById("restDistrict").value = r.districtId || "";
+  document.getElementById("restPhone").value = r.phone || "";
+  document.getElementById("restEmail").value = r.email || "";
+  document.getElementById("restUsername").value = r.username || "";
+  document.getElementById("restPassword").value = "";
+  document.getElementById("restAddress").value = r.address || "";
+  document.getElementById("restMapsUrl").value = r.mapsUrl || "";
+  document.getElementById("restLat").value = r.lat===""||r.lat==null ? "" : r.lat;
+  document.getElementById("restLng").value = r.lng===""||r.lng==null ? "" : r.lng;
+  document.getElementById("restOpenTime").value = r.openTime || "09:00";
+  document.getElementById("restCloseTime").value = r.closeTime || "23:00";
+  document.querySelectorAll(".restDay").forEach(x=>{ x.checked = !r.days || !r.days.length || r.days.includes(x.value); });
+  updateRestaurantMapPreview();
+  document.getElementById("restActive").checked = !!r.active;
+  document.getElementById("restActiveLabel").textContent = r.active ? "المطعم مفعّل" : "المطعم موقوف";
+  setBranchRows(r.branches||[]);
+  pendingRestaurantImage = r.logo || r.image || "";
+  const imgInput = document.getElementById("restImage"); if (imgInput) imgInput.value = "";
+  updateRestaurantImagePreview();
+  document.getElementById("restSaveBtn").textContent = "حفظ التعديل";
+  document.getElementById("restCancelBtn").style.display = "";
+  document.getElementById("addRestaurantForm").scrollIntoView({behavior:"smooth", block:"start"});
+  document.getElementById("restName").focus();
+  restaurantsMsg("بتعدّل المطعم: " + r.name, true);
+}
+function cancelEditRestaurant(){
+  editingRestaurantId = null;
+  setBranchRows([]);
+  document.getElementById("restName").value = "";
+  document.getElementById("restCuisine").value = "";
+  document.getElementById("restGovernorate").value = "";
+  renderRestaurantDistrictOptions();
+  document.getElementById("restPhone").value = "";
+  document.getElementById("restEmail").value = "";
+  document.getElementById("restUsername").value = "";
+  document.getElementById("restPassword").value = "";
+  document.getElementById("restAddress").value = "";
+  document.getElementById("restMapsUrl").value = "";
+  document.getElementById("restLat").value = "";
+  document.getElementById("restLng").value = "";
+  document.getElementById("restOpenTime").value = "09:00";
+  document.getElementById("restCloseTime").value = "23:00";
+  document.querySelectorAll(".restDay").forEach(x=>{ x.checked = true; });
+  updateRestaurantMapPreview();
+  document.getElementById("restActive").checked = true;
+  document.getElementById("restActiveLabel").textContent = "المطعم مفعّل";
+  removeRestaurantImage();
+  document.getElementById("restSaveBtn").textContent = "إضافة مطعم";
+  document.getElementById("restCancelBtn").style.display = "none";
+}
+function deleteRestaurant(id){
+  const list = loadRestaurants();
+  const r = list.find(r=>r.id===id);
+  if (!r) return;
+  if (!confirm("حذف المطعم «"+r.name+"»؟")) return;
+  if (!saveRestaurants(list.filter(r=>r.id!==id))) return;
+  if (editingRestaurantId===id) cancelEditRestaurant();
+  renderRestaurants(); renderStats();
+  restaurantsMsg("تم حذف المطعم ✓", true);
+}
+function toggleRestaurantActive(id, active){
+  const list = loadRestaurants();
+  const r = list.find(r=>r.id===id);
+  if (!r) return;
+  r.active = !!active;
+  if (!saveRestaurants(list)) { renderRestaurants(); return; }
+  renderRestaurants();
+  restaurantsMsg(active ? "تم تفعيل المطعم «"+r.name+"» ✓" : "تم إيقاف المطعم «"+r.name+"» ✓", true);
+}
+
+renderLocations();
+setBranchRows([]);
+
+/* ---- Accounting / reports ---- */
+function startOfDay(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
+function reportRanges(){
+  const now=new Date(), today=startOfDay(now);
+  const weekStart=new Date(today); weekStart.setDate(today.getDate()-((today.getDay()+1)%7)); // Saturday
+  const monthStart=new Date(now.getFullYear(), now.getMonth(), 1);
+  const fromEl=document.getElementById("reportFrom"), toEl=document.getElementById("reportTo");
+  let custom=null;
+  if(fromEl && toEl && fromEl.value && toEl.value){
+    const f=startOfDay(new Date(fromEl.value+"T00:00:00"));
+    const t=startOfDay(new Date(toEl.value+"T00:00:00")); t.setDate(t.getDate()+1);
+    if(f<t) custom={from:f,to:t};
+  }
+  return { today:{from:today,to:new Date(today.getTime()+864e5)},
+           week:{from:weekStart,to:new Date(weekStart.getTime()+7*864e5)},
+           month:{from:monthStart,to:new Date(now.getFullYear(),now.getMonth()+1,1)},
+           custom };
+}
+function reportOrders(){
+  const basis=(document.getElementById("reportBasis")||{}).value||"delivered";
+  return (state.orders||[]).filter(o=>basis==="all" ? o.status!=="rejected" : o.status==="delivered");
+}
+function ordersInRange(orders, range){
+  if(!range) return [];
+  return orders.filter(o=>{ const t=new Date(o.createdAt||0).getTime();
+    return t>=range.from.getTime() && t<range.to.getTime(); });
+}
+function salesTotals(orders){
+  return { count:orders.length,
+    total:orders.reduce((s,o)=>s+Number(o.total||0),0),
+    items:orders.reduce((s,o)=>s+Number(o.subtotal!=null?o.subtotal:(Number(o.total||0)-Number(o.deliveryFee||0))),0),
+    delivery:orders.reduce((s,o)=>s+Number(o.deliveryFee||0),0) };
+}
+function renderReports(){
+  const sumEl=document.getElementById("reportSummary"); if(!sumEl) return;
+  const orders=reportOrders(), ranges=reportRanges();
+  const card=(label,range,color)=>{
+    if(!range) return `<div class="card"><div class="tile" style="background:${color}">—</div><h3 style="margin:0">حدد التاريخين</h3><p class="muted" style="margin:4px 0 0">${label}</p></div>`;
+    const t=salesTotals(ordersInRange(orders,range));
+    return `<div class="card"><div class="tile" style="background:${color}">ج.م</div>
+      <h3 style="margin:0">${money(t.total)}</h3>
+      <p class="muted" style="margin:4px 0 0">${label} — ${t.count} طلب<br>أصناف ${money(t.items)} + توصيل ${money(t.delivery)}</p></div>`;
+  };
+  sumEl.innerHTML = card("إجمالي مبيعات اليوم",ranges.today,"#e8590c")
+    + card("إجمالي مبيعات الأسبوع الحالي",ranges.week,"#f08c00")
+    + card("إجمالي مبيعات الشهر الحالي",ranges.month,"#2b8a3e")
+    + card("إجمالي مبيعات الفترة المخصصة",ranges.custom,"#1971c2");
+  const period=(document.getElementById("reportPeriod")||{}).value||"all";
+  const detail = period==="all" ? orders : ordersInRange(orders, ranges[period]);
+  // item sales
+  const sold={};
+  detail.forEach(o=>(o.lines||[]).forEach(l=>{
+    const k=l.itemId||l.name;
+    if(!sold[k]) sold[k]={name:l.name||"",store:l.store||"",qty:0,revenue:0};
+    sold[k].qty+=Number(l.qty||0); sold[k].revenue+=Number(l.price||0)*Number(l.qty||0);
+  }));
+  const soldList=Object.values(sold).sort((x,y)=>y.qty-x.qty||y.revenue-x.revenue);
+  const table=(rows,empty)=>rows.length
+    ? `<div class="tablewrap"><table><thead><tr><th>الصنف</th><th>المطعم</th><th>الكمية المباعة</th><th>الإيراد</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : `<p class="muted">${empty}</p>`;
+  document.getElementById("reportBest").innerHTML = table(
+    soldList.slice(0,10).map((x,i)=>`<tr><td>${i===0?"🏆 ":""}${esc(x.name)}</td><td>${esc(x.store)}</td><td><strong>${x.qty}</strong></td><td>${money(x.revenue)}</td></tr>`).join(""),
+    "لا توجد مبيعات في الفترة دي بعد.");
+  const catalog=(state.items||[]).map(i=>{
+    const s=sold[i.id]||soldList.find(x=>x.name===i.name&&x.store===i.store);
+    return {name:i.name,store:i.store,qty:s?s.qty:0,revenue:s?s.revenue:0};
+  }).sort((x,y)=>x.qty-y.qty||x.revenue-y.revenue||String(x.name).localeCompare(String(y.name),"ar"));
+  document.getElementById("reportLeast").innerHTML = table(
+    catalog.slice(0,10).map(x=>`<tr><td>${esc(x.name)}${x.qty===0?' <span class="badge bad">غير مبيع</span>':""}</td><td>${esc(x.store)}</td><td><strong>${x.qty}</strong></td><td>${money(x.revenue)}</td></tr>`).join(""),
+    "لا توجد أصناف بعد.");
+  // per restaurant / branch
+  const byBranch={};
+  detail.forEach(o=>{
+    const seen=new Set();
+    (o.lines||[]).forEach(l=>{
+      const store=l.store||"بدون مطعم", branch=l.branchName||o.branchName||"بدون فرع محدد";
+      const k=store+"|"+branch;
+      if(!byBranch[k]) byBranch[k]={store,branch,qty:0,revenue:0,orders:new Set()};
+      byBranch[k].qty+=Number(l.qty||0);
+      byBranch[k].revenue+=Number(l.price||0)*Number(l.qty||0);
+      if(!seen.has(k)){ byBranch[k].orders.add(o.id); seen.add(k); }
+    });
+  });
+  const branchList=Object.values(byBranch).sort((x,y)=>y.revenue-x.revenue);
+  document.getElementById("reportByBranch").innerHTML = branchList.length
+    ? `<div class="tablewrap"><table><thead><tr><th>المطعم</th><th>الفرع</th><th>الطلبات</th><th>الأصناف المباعة</th><th>مبيعات الأصناف</th></tr></thead><tbody>${
+        branchList.map(x=>`<tr><td>${esc(x.store)}</td><td>${esc(x.branch)}</td><td>${x.orders.size}</td><td>${x.qty}</td><td><strong>${money(x.revenue)}</strong></td></tr>`).join("")
+      }</tbody></table></div><p class="muted">مبيعات الأصناف هنا بدون رسوم التوصيل (التوصيل مش بيتنسب لفرع معين).</p>`
+    : `<p class="muted">لا توجد مبيعات في الفترة دي بعد.</p>`;
+}
+function render(){ state = loadState(); renderCategoryOptions(); renderStats(); renderReports(); renderCategories(); renderRestaurants(); renderOrders(); renderItems(); }
+render();
+window.addEventListener("storage", function(e){ if(e.key===SETTINGS_KEY){ settings = loadSettings(); renderSettings(); } if(e.key===USERS_KEY){ renderUsers(); } if(e.key===LOCATIONS_KEY){ renderLocations(); renderRestaurantLocationOptions(); } if(e.key===RESTAURANTS_KEY){ renderRestaurants(); } if(e.key===CATEGORIES_KEY){ CATEGORIES = loadCategories(); } render(); }); // live updates
+</script>
+
+<script>
+function sidebarActivate(link){document.querySelectorAll(".sidebar a").forEach(function(a){a.classList.remove("active")});if(link)link.classList.add("active");}
+function sidebarGo(event,link,targetId){event.preventDefault();sidebarActivate(link);var el=document.getElementById(targetId);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+function sidebarToggleZone(event,link){event.preventDefault();var li=link.closest("li");var open=li.classList.toggle("open");link.setAttribute("aria-expanded",open?"true":"false");sidebarActivate(link);var el=document.getElementById("sec-locations");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+function openAddCategoryForm(){var form=document.getElementById("addCategoryForm");if(form){form.style.display="block";form.scrollIntoView({behavior:"smooth",block:"start"});}setTimeout(function(){var input=document.getElementById("newCatName");if(input)input.focus({preventScroll:true});},400);}
+function sidebarGoCategories(event,link){event.preventDefault();sidebarActivate(link);var btn=document.getElementById("addCategoryBtn");var form=document.getElementById("addCategoryForm");if(btn)btn.parentElement.style.display="block";if(form)form.style.display="block";var el=document.getElementById("sec-categories");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});if(btn){btn.classList.add("flash");setTimeout(function(){btn.classList.remove("flash");},1600);}return false;}
+function openAddRestaurantForm(){var form=document.getElementById("addRestaurantForm");if(form){form.style.display="block";form.scrollIntoView({behavior:"smooth",block:"start"});}setTimeout(function(){var input=document.getElementById("restName");if(input)input.focus({preventScroll:true});},400);}
+function sidebarGoRestaurants(event,link){event.preventDefault();sidebarActivate(link);var btn=document.getElementById("addRestaurantBtn");var form=document.getElementById("addRestaurantForm");if(btn)btn.parentElement.style.display="block";if(form)form.style.display="block";var el=document.getElementById("sec-restaurants");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});if(btn){btn.classList.add("flash");setTimeout(function(){btn.classList.remove("flash");},1600);}return false;}
+function sidebarPlaceholder(event,link,title){event.preventDefault();if(window.talqaCanSeePlaceholder&&!window.talqaCanSeePlaceholder(title))return false;sidebarActivate(link);var sec=document.getElementById("placeholderSection");document.getElementById("placeholderTitle").textContent=title;sec.style.display="block";sec.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+</script>
+
+
+<script>
+/* ---- Contracts: restaurant & driver contracts (localStorage: talqa_contracts) ---- */
+const CONTRACTS_KEY = "talqa_contracts";
+const CONTRACT_FORMS = {
+  restaurant: { prefix:"cr", listId:"contractsRestaurantList", partyLabel:"اسم المطعم", emptyText:"لا توجد عقود مطاعم بعد." },
+  driver: { prefix:"cd", listId:"contractsDriverList", partyLabel:"اسم السائق", emptyText:"لا توجد عقود سائقين بعد." }
+};
+function loadContracts(){
+  try{
+    const list = JSON.parse(localStorage.getItem(CONTRACTS_KEY) || "[]");
+    return Array.isArray(list) ? list.filter(c=>c && (c.type==="restaurant" || c.type==="driver")) : [];
+  }catch(e){ return []; }
+}
+function saveContracts(list){
+  try{ localStorage.setItem(CONTRACTS_KEY, JSON.stringify(list)); }catch(e){}
+}
+function contractStatusBadge(status){
+  const cls = status==="ساري" ? "badge done" : (status==="منتهي" ? "badge bad" : "badge");
+  return '<span class="'+cls+'">'+esc(status||"ساري")+"</span>";
+}
+function renderContracts(){
+  const all = loadContracts();
+  Object.keys(CONTRACT_FORMS).forEach(function(type){
+    const cfg = CONTRACT_FORMS[type];
+    const el = document.getElementById(cfg.listId);
+    if(!el) return;
+    const list = all.filter(c=>c.type===type);
+    if(!list.length){ el.innerHTML = '<p class="muted">'+cfg.emptyText+"</p>"; return; }
+    el.innerHTML = '<div class="tablewrap"><table><thead><tr><th>'+cfg.partyLabel+'</th><th>الهاتف</th><th>من</th><th>إلى</th><th>العمولة</th><th>الحالة</th><th>ملاحظات</th><th>إجراءات</th></tr></thead><tbody>'+
+      list.map(function(c){
+        return "<tr><td><strong>"+esc(c.name)+"</strong></td>"+
+          '<td dir="ltr" style="text-align:right">'+(c.phone ? '<a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+"</a>" : "—")+"</td>"+
+          '<td dir="ltr" style="text-align:right">'+esc(c.startDate||"—")+"</td>"+
+          '<td dir="ltr" style="text-align:right">'+esc(c.endDate||"—")+"</td>"+
+          "<td>"+(c.commission===""||c.commission==null ? "—" : esc(c.commission)+"%")+"</td>"+
+          "<td>"+contractStatusBadge(c.status)+"</td>"+
+          "<td>"+esc(c.notes||"—")+"</td>"+
+          '<td><button type="button" class="red" onclick="deleteContract(\''+esc(c.id)+'\')">حذف</button></td></tr>';
+      }).join("")+"</tbody></table></div>";
+  });
+}
+function addContract(type){
+  const cfg = CONTRACT_FORMS[type];
+  if(!cfg) return;
+  const p = cfg.prefix;
+  const val = function(id){ const el=document.getElementById(p+id); return el ? el.value.trim() : ""; };
+  const msg = document.getElementById(p+"Msg");
+  const name = val("Name"), phone = val("Phone"), startDate = val("Start"), endDate = val("End");
+  const commission = val("Commission"), status = val("Status") || "ساري", notes = val("Notes");
+  function fail(text){ if(msg){ msg.style.color="#c92a2a"; msg.textContent=text; } }
+  if(!name){ fail("اكتب "+cfg.partyLabel+" الأول."); const el=document.getElementById(p+"Name"); if(el) el.focus(); return; }
+  if(commission!=="" && (isNaN(Number(commission)) || Number(commission)<0 || Number(commission)>100)){ fail("نسبة العمولة لازم تكون من 0 إلى 100."); return; }
+  if(startDate && endDate && endDate < startDate){ fail("تاريخ نهاية العقد قبل تاريخ البداية، راجع التواريخ."); return; }
+  const list = loadContracts();
+  list.push({ id:"contract-"+Date.now()+"-"+Math.random().toString(36).slice(2,8), type:type, name:name, phone:phone,
+    startDate:startDate, endDate:endDate, commission:commission, status:status, notes:notes, createdAt:new Date().toISOString() });
+  saveContracts(list);
+  ["Name","Phone","Start","End","Commission","Notes"].forEach(function(id){ const el=document.getElementById(p+id); if(el) el.value=""; });
+  const statusEl = document.getElementById(p+"Status"); if(statusEl) statusEl.value="ساري";
+  renderContracts();
+  if(msg){ msg.style.color="#2b8a3e"; msg.textContent="اتضاف العقد ✓"; }
+}
+function deleteContract(id){
+  const list = loadContracts();
+  const contract = list.find(c=>c.id===id);
+  if(!contract) return;
+  if(!confirm("حذف عقد «"+contract.name+"»؟")) return;
+  saveContracts(list.filter(c=>c.id!==id));
+  renderContracts();
+}
+function sidebarToggleContracts(event,link){event.preventDefault();var li=link.closest("li");var open=li.classList.toggle("open");link.setAttribute("aria-expanded",open?"true":"false");sidebarActivate(link);var el=document.getElementById("sec-contracts");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+renderContracts();
+window.addEventListener("storage", function(e){ if(e.key===CONTRACTS_KEY) renderContracts(); });
+</script>
+
+<script>
+/* ---- Login, session, 1-minute inactivity auto-logout, visibleSections ---- */
+const SESSION_KEY = "talqa_session";
+const INACTIVITY_MS = 60 * 1000; // 1 minute
+let currentUser = null;
+let inactivityTimer = null;
+let countdownTimer = null;
+let lastActivityAt = 0;
+let lastSessionWrite = 0;
+
+const SECTION_HEADINGS = { stats:"sec-stats", reports:"sec-reports", categories:"sec-categories", orders:"sec-orders",
+  items:"sec-items", restaurants:"sec-restaurants", contracts:"sec-contracts", settings:"sec-settings", users:"sec-users", locations:"sec-locations", zone:"sec-locations" };
+const SIDEBAR_SECTION_BY_LABEL = { "المنطقة":"zone", "التحكم في الوصول":"users", "المستخدمون / العملاء":"users",
+  "الملاك / البائعون":"items", "المطاعم":"restaurants", "السائقون":"drivers", "العقود":"contracts", "عقود المطاعم":"contracts", "عقود السائقين":"contracts", "التقارير":"reports", "التقارير والحسابات":"reports",
+  "التصنيفات":"categories", "الأطعمة":"items", "السمات":"items", "الطلبات":"orders",
+  "بطاقات الهدايا":"coupons", "الكوبونات":"coupons", "المستندات":"reports", "الإشعارات":"notifications" };
+const PLACEHOLDER_SECTION_BY_TITLE = { "السائقون":"drivers", "السمات":"items", "بطاقات الهدايا":"coupons",
+  "الكوبونات":"coupons", "المستندات":"reports", "الإشعارات":"notifications" };
+
+function djb2Hash(pw){ let h=5381; for(let i=0;i<pw.length;i++) h=((h<<5)+h+pw.charCodeAt(i))>>>0; return "djb2:"+h.toString(16); }
+async function verifyPassword(pw, stored){
+  if(!stored) return false;
+  if(stored === await hashPassword(pw)) return true;
+  if(stored === djb2Hash(pw)) return true; // created where SubtleCrypto was unavailable
+  if(stored === DEFAULT_ADMIN_HASH && pw === "admin123") return true; // default admin, no SubtleCrypto
+  return false;
+}
+function userVisibleSections(u){
+  if(!u) return [];
+  if((u.permissions||[]).includes("admin")) return ALL_SECTIONS.slice();
+  return Array.isArray(u.visibleSections) ? u.visibleSections.filter(s=>SECTION_LABELS[s]) : ALL_SECTIONS.slice();
+}
+window.talqaCanSee = function(key){
+  return !!currentUser && userVisibleSections(currentUser).includes(key);
+};
+window.talqaCanSeePlaceholder = function(title){
+  const key = PLACEHOLDER_SECTION_BY_TITLE[title];
+  return !key || window.talqaCanSee(key);
+};
+function sectionElements(headingId){
+  const head = document.getElementById(headingId);
+  if(!head) return [];
+  const els=[head]; let el=head.nextElementSibling;
+  while(el && !/^sec-/.test(el.id||"") && el.id!=="placeholderSection" && el.id!=="resetDemoWrap"){
+    els.push(el); el=el.nextElementSibling;
+  }
+  return els;
+}
+function applyVisibility(){
+  const visible = userVisibleSections(currentUser);
+  const handled = {};
+  Object.keys(SECTION_HEADINGS).forEach(function(key){
+    const hid = SECTION_HEADINGS[key];
+    // locations + zone share one block: show if either is allowed
+    const show = hid==="sec-locations" ? (visible.includes("locations")||visible.includes("zone")) : visible.includes(key);
+    if(handled[hid] && show) return;
+    handled[hid]=true;
+    sectionElements(hid).forEach(function(el){ el.classList.toggle("section-hidden", !show); });
+  });
+  document.querySelectorAll(".sidebar li").forEach(function(li){
+    const lbl=(li.querySelector(".lbl")||{}).textContent;
+    const key=SIDEBAR_SECTION_BY_LABEL[(lbl||"").trim()];
+    li.classList.toggle("section-hidden", !!key && !visible.includes(key));
+  });
+  const reset=document.getElementById("resetDemoWrap");
+  if(reset) reset.classList.toggle("section-hidden", !visible.includes("settings"));
+  const ph=document.getElementById("placeholderSection");
+  if(ph && ph.style.display==="block" && !window.talqaCanSeePlaceholder(document.getElementById("placeholderTitle").textContent))
+    ph.style.display="none";
+  const cu=document.getElementById("currentUser");
+  if(cu && currentUser){
+    const roles=(currentUser.permissions||[]).map(p=>PERM_LABELS[p]||p).join("، ");
+    cu.textContent="المستخدم: "+(currentUser.displayName||currentUser.username)+" ("+currentUser.username+")"+(roles?" — "+roles:"");
+  }
+}
+function saveSession(){
+  if(!currentUser) return;
+  try{ sessionStorage.setItem(SESSION_KEY, JSON.stringify({username:currentUser.username,lastActivity:lastActivityAt})); }catch(e){}
+}
+function clearTimers(){
+  if(inactivityTimer) clearTimeout(inactivityTimer);
+  if(countdownTimer) clearInterval(countdownTimer);
+  inactivityTimer=countdownTimer=null;
+}
+function updateCountdown(){
+  const el=document.getElementById("sessionCountdown");
+  if(!el || !currentUser) return;
+  const remain=Math.max(0, Math.ceil((INACTIVITY_MS-(Date.now()-lastActivityAt))/1000));
+  el.textContent="خروج تلقائي بعد "+remain+" ثانية بدون نشاط";
+  if(remain<=0) logout(true);
+}
+function armInactivityTimer(){
+  clearTimers();
+  inactivityTimer=setTimeout(function(){ logout(true); }, INACTIVITY_MS);
+  countdownTimer=setInterval(updateCountdown, 1000);
+  updateCountdown();
+}
+function noteActivity(){
+  if(!currentUser) return;
+  lastActivityAt=Date.now();
+  if(lastActivityAt-lastSessionWrite>5000){ lastSessionWrite=lastActivityAt; saveSession(); }
+  armInactivityTimer();
+}
+["click","keydown","touchstart","scroll","mousemove"].forEach(function(ev){
+  document.addEventListener(ev, noteActivity, {passive:true});
+});
+function enterDashboard(user){
+  currentUser=user;
+  lastActivityAt=Date.now(); lastSessionWrite=lastActivityAt;
+  saveSession();
+  document.body.classList.remove("locked");
+  applyVisibility();
+  armInactivityTimer();
+  window.scrollTo(0,0);
+}
+function logout(auto){
+  const wasLoggedIn=!!currentUser;
+  currentUser=null;
+  clearTimers();
+  try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
+  document.body.classList.add("locked");
+  const pw=document.getElementById("loginPassword"); if(pw) pw.value="";
+  const msg=document.getElementById("loginMsg");
+  if(msg && wasLoggedIn){
+    msg.style.color=auto?"#c92a2a":"#2b8a3e";
+    msg.textContent=auto?"تم تسجيل الخروج تلقائيًا بعد دقيقة بدون نشاط. ادخل باسم المستخدم وكلمة السر.":"تم تسجيل الخروج ✓";
+  }
+  const un=document.getElementById("loginUsername"); if(un) un.focus();
+}
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  const username=document.getElementById("loginUsername").value.trim();
+  const password=document.getElementById("loginPassword").value;
+  const msg=document.getElementById("loginMsg");
+  if(!username || !password){ msg.style.color="#c92a2a"; msg.textContent="اكتب اسم المستخدم وكلمة السر."; return; }
+  const user=loadUsers().find(u=>u.username.toLowerCase()===username.toLowerCase());
+  if(!user || !(await verifyPassword(password, user.passwordHash))){
+    msg.style.color="#c92a2a"; msg.textContent="اسم المستخدم أو كلمة السر غلط.";
+    document.getElementById("loginPassword").value="";
+    document.getElementById("loginPassword").focus();
+    return;
+  }
+  msg.textContent="";
+  document.getElementById("loginPassword").value="";
+  enterDashboard(user);
+});
+/* Restore session only if still within the 1-minute inactivity window */
+(function restoreSession(){
+  let s=null;
+  try{ s=JSON.parse(sessionStorage.getItem(SESSION_KEY)||"null"); }catch(e){}
+  if(s && s.username && Date.now()-(s.lastActivity||0) < INACTIVITY_MS){
+    const user=loadUsers().find(u=>u.username.toLowerCase()===String(s.username).toLowerCase());
+    if(user){ enterDashboard(user); lastActivityAt=s.lastActivity; saveSession(); armInactivityTimer(); return; }
+  }
+  try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
+  const un=document.getElementById("loginUsername"); if(un) un.focus();
+})();
+/* If the logged-in user is edited/deleted (e.g. in another tab), re-apply or log out */
+window.addEventListener("storage", function(e){
+  if(e.key!==USERS_KEY || !currentUser) return;
+  const fresh=loadUsers().find(u=>u.username.toLowerCase()===currentUser.username.toLowerCase());
+  if(!fresh){ logout(false); return; }
+  currentUser=fresh; applyVisibility();
+});
+</script>
+</body></html>
