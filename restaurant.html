@@ -28,11 +28,44 @@ ul.items{margin:8px 0;padding-inline-start:18px}footer{text-align:center;color:#
 .extras label{display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0}
 .extras input[type=checkbox]{width:auto;margin:0}
 html,body{direction:rtl;text-align:right}
+h2,h3{scroll-margin-top:24px}
+aside.sidebar{position:fixed;top:0;right:0;bottom:0;width:232px;background:linear-gradient(180deg,#7a2e0e,#e8590c);color:#fff;padding:22px 16px;z-index:20;overflow-y:auto;box-shadow:-2px 0 12px rgba(0,0,0,.15)}
+aside.sidebar .side-title{font-size:22px;font-weight:800;margin:0 0 4px}
+aside.sidebar .side-sub{opacity:.9;margin:0 0 18px;font-size:14px}
+header,main,footer{margin-right:232px}
+aside.sidebar nav{margin-top:0;flex-direction:column;align-items:stretch}
+aside.sidebar nav a{display:block;text-align:right;padding:12px 16px;border-radius:12px;font-size:17px}
+aside.sidebar nav a.active{background:#fff;color:#e8590c}
+aside.sidebar .subnav{flex-direction:column;align-items:stretch;margin-top:16px;border-top:1px solid rgba(255,255,255,.35);padding-top:14px}
+aside.sidebar .subnav a{display:block;text-align:right}
+[data-panel][hidden]{display:none}
+@media(max-width:900px){
+  aside.sidebar{position:sticky;top:0;width:auto;padding:12px 14px;overflow:visible}
+  aside.sidebar .side-title{font-size:18px;display:inline-block;margin-left:10px}
+  aside.sidebar .side-sub{display:none}
+  header,main,footer{margin-right:0}
+  aside.sidebar nav{flex-direction:row;flex-wrap:wrap}
+  aside.sidebar nav a{flex:1;text-align:center;padding:9px 8px;font-size:15px}
+  aside.sidebar .subnav{flex-direction:row;flex-wrap:wrap;margin-top:8px;padding-top:8px}
+  aside.sidebar .subnav a{text-align:center}
+  header{position:static}
+}
+.subnav{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.subnav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600}
+.perms{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 14px}
+.perms label{display:flex;gap:6px;align-items:center;font-weight:600}
+.perms input{width:auto;margin:0}
+.tablewrap{overflow-x:auto;margin-top:14px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{border-bottom:1px solid #ffe8cc;padding:10px;text-align:right;vertical-align:top}
 </style></head>
 <body>
-<header><h1>طلقة — المطاعم والمحلات</h1><p>إضافة الأصناف والأسعار وقبول الطلبات</p>
-<nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a class="active" href="restaurant.html">المطاعم</a><a href="#sec-branches">فروع المطعم</a><a href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></nav></header>
+<aside class="sidebar"><p class="side-title">طلقة</p><p class="side-sub">المطاعم والمحلات</p><nav aria-label="قائمة المطاعم"><a href="#sec-branches" data-panel-link="branches" onclick="return showPanel('branches',this)">فروع المطعم</a><a href="#sec-items" data-panel-link="items" onclick="return showPanel('items',this)">الأصناف</a><a href="#sec-settings" data-panel-link="settings" onclick="return showPanel('settings',this)">الإعدادات</a></nav>
+<div class="subnav"><a href="#formTitle" onclick="return showPanel('items',null,'formTitle')">إضافة صنف جديد</a><a href="#sec-myitems" onclick="return showPanel('items',null,'sec-myitems')">أصنافي</a><a href="#sec-orders" onclick="return showPanel('items',null,'sec-orders')">الطلبات الواردة</a><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></div></aside>
+<header><h1>طلقة — المطاعم والمحلات</h1><p>فروع المطعم — الأصناف — الإعدادات</p>
+</header>
 <main>
+  <section data-panel="branches">
   <h2 id="sec-branches">فروع المطعم</h2>
   <div class="card" style="margin-bottom:14px">
     <p class="muted" style="margin-top:0">المطعم الواحد ممكن يكون له أكثر من فرع — اختر المطعم وضيف كل فرع باسمه وعنوانه وحيّه وهاتفه وموقعه ومواعيده، والعميل هيختار الفرع وهو بيطلب.</p>
@@ -61,7 +94,10 @@ html,body{direction:rtl;text-align:right}
   </div>
   <div class="grid" id="branchesList"></div>
 
-  <h2 id="formTitle">إضافة صنف جديد</h2>
+  </section>
+  <section data-panel="items" hidden>
+  <h2 id="sec-items">الأصناف</h2>
+  <h3 id="formTitle">إضافة صنف جديد</h3>
   <div class="card">
     <div class="row">
       <div><label for="fStoreSelect">اختر المحل / المطعم</label>
@@ -100,11 +136,44 @@ html,body{direction:rtl;text-align:right}
     <div class="row" style="margin-top:14px"><button id="saveItemBtn" onclick="saveItem()">إضافة الصنف</button><button type="button" class="ghost" id="cancelEditBtn" onclick="cancelEdit()" style="display:none">إلغاء التعديل</button></div>
   </div>
 
-  <h2>أصنافي</h2>
+  <h3 id="sec-myitems">أصنافي</h3>
   <div class="grid" id="items"></div>
 
-  <h2>الطلبات الواردة</h2>
+  <h2 id="sec-orders">الطلبات الواردة</h2>
   <div id="orders"></div>
+
+  </section>
+  <section data-panel="settings" hidden>
+  <h2 id="sec-settings">الإعدادات</h2>
+  <h3 style="margin:0 0 10px">اسم المستخدم – كلمة السر – الصلاحيات</h3>
+  <div class="card">
+    <div class="row">
+      <div><label for="rUserName">اسم المستخدم</label><input id="rUserName" placeholder="مثال: wael أو وائل" autocomplete="off"></div>
+      <div><label for="rUserDisplay">الاسم الظاهر (اختياري)</label><input id="rUserDisplay" placeholder="مثال: وائل"></div>
+      <div><label for="rUserPassword">كلمة السر</label><input id="rUserPassword" type="password" placeholder="كلمة السر" autocomplete="new-password"></div>
+    </div>
+    <p class="muted">كلمة السر مطلوبة للمستخدم الجديد، وسيبها فاضية عند التعديل لو مش عايز تغيّرها. نفس مستخدمي لوحة الأدمن.</p>
+    <label>الصلاحيات</label>
+    <div class="perms" id="rUserPerms">
+      <label><input type="checkbox" value="admin"> أدمن</label>
+      <label><input type="checkbox" value="data_entry"> مدخل بيانات</label>
+      <label><input type="checkbox" value="accountant"> محاسب</label>
+      <label><input type="checkbox" value="developer"> مطور</label>
+    </div>
+    <label>يقدر يشوف إيه؟ (الأقسام الظاهرة له)</label>
+    <p class="muted" style="margin:4px 0 8px">علّم على الأقسام اللي المستخدم يقدر يشوفها. الأدمن بيشوف الكل.</p>
+    <div class="perms" id="rUserVisibleSections"></div>
+    <div class="row">
+      <button type="button" id="rUserSaveBtn" onclick="saveRestUser()">إضافة مستخدم</button>
+      <button type="button" class="ghost" id="rUserCancelBtn" onclick="cancelEditRestUser()" style="display:none">إلغاء التعديل</button>
+    </div>
+    <p id="rUsersMsg" role="status"></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>اسم المستخدم</th><th>الاسم الظاهر</th><th>الصلاحيات</th><th>يقدر يشوف</th><th>إجراءات</th></tr></thead>
+      <tbody id="rUsersBody"></tbody>
+    </table></div>
+  </div>
+</section>
 </main>
 <footer>طلقة Talqa — تطبيق المطاعم</footer>
 <script>/* طلقة Talqa — shared state (localStorage)
@@ -702,10 +771,184 @@ function render(){
       </div>`).join("")
     : `<div class="empty">لا توجد طلبات واردة بعد.</div>`;
 }
+
+/* ---- Settings: users & permissions (same localStorage: talqa_users as admin) ---- */
+const USERS_KEY = "talqa_users";
+const PERM_LABELS = { admin: "أدمن", data_entry: "مدخل بيانات", accountant: "محاسب", developer: "مطور" };
+const SECTION_LABELS = { stats: "الإحصائيات", orders: "الطلبات", items: "الأصناف", categories: "التصنيفات", settings: "الإعدادات", users: "المستخدمون والصلاحيات", locations: "المواقع", zone: "المنطقة", restaurants: "المطاعم", drivers: "السائقون", reports: "التقارير", coupons: "الكوبونات", notifications: "الإشعارات" };
+const ALL_SECTIONS = Object.keys(SECTION_LABELS);
+const DEFAULT_ADMIN_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
+async function hashPassword(pw){
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  } catch(e) {
+    let h = 5381; for (let i=0;i<pw.length;i++) h = ((h<<5)+h+pw.charCodeAt(i))>>>0;
+    return "djb2:"+h.toString(16);
+  }
+}
+let editingRestUserId = null;
+function loadRestUsers(){
+  try {
+    const raw = localStorage.getItem(USERS_KEY);
+    if (raw) { const u = JSON.parse(raw); if (Array.isArray(u)) {
+      let changed = false;
+      u.forEach(x=>{
+        const perms = (x.permissions||[]).filter(p=>PERM_LABELS[p]);
+        if (perms.length !== (x.permissions||[]).length) changed = true;
+        x.permissions = perms.length ? perms : ["data_entry"];
+        if (x.password) { delete x.password; changed = true; }
+        if (!x.passwordHash && x.username==="admin") { x.passwordHash = DEFAULT_ADMIN_HASH; changed = true; }
+        const vis = Array.isArray(x.visibleSections) ? x.visibleSections.filter(s=>SECTION_LABELS[s]) : null;
+        const nextVis = x.permissions.includes("admin") ? ALL_SECTIONS.slice() : (vis === null ? ALL_SECTIONS.slice() : vis);
+        if (JSON.stringify(nextVis) !== JSON.stringify(x.visibleSections)) changed = true;
+        x.visibleSections = nextVis;
+      });
+      if (changed) localStorage.setItem(USERS_KEY, JSON.stringify(u));
+      return u;
+    } }
+  } catch(e) {}
+  const seed = [{ id: "u1", username: "admin", displayName: "المدير", permissions: ["admin"], visibleSections: ALL_SECTIONS.slice(), passwordHash: DEFAULT_ADMIN_HASH }];
+  try{ localStorage.setItem(USERS_KEY, JSON.stringify(seed)); }catch(e){}
+  return seed;
+}
+function saveRestUsers(users){ localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+function selectedRestPerms(){ return Array.from(document.querySelectorAll("#rUserPerms input:checked")).map(c=>c.value); }
+function setSelectedRestPerms(perms){
+  document.querySelectorAll("#rUserPerms input").forEach(c=>{ c.checked = perms.includes(c.value); });
+  syncRestAdminVisibility();
+}
+function selectedRestVisibleSections(){
+  if (selectedRestPerms().includes("admin")) return ALL_SECTIONS.slice();
+  return Array.from(document.querySelectorAll("#rUserVisibleSections input:checked")).map(c=>c.value);
+}
+function setRestVisibleSections(list){
+  const vis = Array.isArray(list) ? list : ALL_SECTIONS;
+  document.querySelectorAll("#rUserVisibleSections input").forEach(c=>{ c.checked = vis.includes(c.value); });
+  syncRestAdminVisibility();
+}
+function syncRestAdminVisibility(){
+  const isAdmin = selectedRestPerms().includes("admin");
+  document.querySelectorAll("#rUserVisibleSections input").forEach(c=>{
+    if (isAdmin) c.checked = true;
+    c.disabled = isAdmin;
+  });
+}
+function restUsersMsg(text, ok){
+  const m = document.getElementById("rUsersMsg"); if(!m) return;
+  m.style.color = ok ? "#2b8a3e" : "#c92a2a"; m.textContent = text;
+}
+function renderRestUsers(){
+  const box = document.getElementById("rUserVisibleSections");
+  if (box && !box.children.length) {
+    box.innerHTML = ALL_SECTIONS.map(k=>`<label><input type="checkbox" value="${k}" checked> ${SECTION_LABELS[k]}</label>`).join("");
+    document.querySelectorAll("#rUserPerms input").forEach(c=>c.addEventListener("change", syncRestAdminVisibility));
+  }
+  const users = loadRestUsers();
+  const body = document.getElementById("rUsersBody"); if(!body) return;
+  body.innerHTML = users.length
+    ? users.map(u=>`<tr>
+        <td><strong>${esc(u.username)}</strong></td>
+        <td>${esc(u.displayName||"—")}</td>
+        <td>${(u.permissions||[]).map(p=>`<span class="badge">${PERM_LABELS[p]||esc(p)}</span>`).join(" ") || "—"}</td>
+        <td>${(u.permissions||[]).includes("admin") ? `<span class="badge">الكل (أدمن)</span>` : ((u.visibleSections||[]).map(s=>`<span class="badge">${SECTION_LABELS[s]||esc(s)}</span>`).join(" ") || "لا شيء")}</td>
+        <td><div class="row" style="flex-wrap:nowrap">
+          <button type="button" class="ghost" onclick="editRestUser('${esc(u.id)}')">تعديل</button>
+          <button type="button" class="red" onclick="deleteRestUser('${esc(u.id)}')">حذف</button>
+        </div></td></tr>`).join("")
+    : `<tr><td colspan="5" class="muted">لا يوجد مستخدمون بعد.</td></tr>`;
+}
+async function saveRestUser(){
+  const username = document.getElementById("rUserName").value.trim();
+  const displayName = document.getElementById("rUserDisplay").value.trim();
+  const password = document.getElementById("rUserPassword").value;
+  const permissions = selectedRestPerms();
+  const visibleSections = selectedRestVisibleSections();
+  if (!username) { restUsersMsg("اكتب اسم المستخدم.", false); return; }
+  if (!/^[\u0600-\u06FFA-Za-z0-9._-]+$/.test(username)) { restUsersMsg("اسم المستخدم عربي أو إنجليزي وأرقام و . _ - بس، من غير مسافات.", false); return; }
+  if (!permissions.length) { restUsersMsg("اختار صلاحية واحدة على الأقل.", false); return; }
+  if (!editingRestUserId && !password) { restUsersMsg("اكتب كلمة السر للمستخدم الجديد.", false); return; }
+  const users = loadRestUsers();
+  if (users.find(u=>String(u.username).toLowerCase()===username.toLowerCase() && u.id!==editingRestUserId)) {
+    restUsersMsg("اسم المستخدم ده موجود بالفعل.", false); return;
+  }
+  try {
+    if (editingRestUserId) {
+      const u = users.find(u=>u.id===editingRestUserId);
+      if (!u) { restUsersMsg("المستخدم غير موجود.", false); return; }
+      const adminsAfter = users.filter(x=> x.id===editingRestUserId ? permissions.includes("admin") : (x.permissions||[]).includes("admin")).length;
+      if (!adminsAfter) { restUsersMsg("لازم يفضل أدمن واحد على الأقل.", false); return; }
+      u.username = username; u.displayName = displayName; u.permissions = permissions; u.visibleSections = visibleSections;
+      if (password) u.passwordHash = await hashPassword(password);
+      saveRestUsers(users); cancelEditRestUser(); renderRestUsers();
+      restUsersMsg("تم حفظ تعديل المستخدم ✓", true);
+    } else {
+      users.push({ id: "u"+Date.now(), username, displayName, permissions, visibleSections, passwordHash: await hashPassword(password) });
+      saveRestUsers(users); cancelEditRestUser(); renderRestUsers();
+      restUsersMsg("تمت إضافة المستخدم ✓", true);
+    }
+  } catch(e) { restUsersMsg("مساحة التخزين مليانة — ما اتحفظش المستخدم.", false); }
+}
+function editRestUser(id){
+  const u = loadRestUsers().find(u=>u.id===id); if (!u) return;
+  editingRestUserId = id;
+  document.getElementById("rUserName").value = u.username;
+  document.getElementById("rUserDisplay").value = u.displayName||"";
+  document.getElementById("rUserPassword").value = "";
+  document.getElementById("rUserPassword").placeholder = "سيبها فاضية لو مش هتغيّرها";
+  setSelectedRestPerms(u.permissions||[]);
+  setRestVisibleSections((u.permissions||[]).includes("admin") ? ALL_SECTIONS : (u.visibleSections||ALL_SECTIONS));
+  document.getElementById("rUserSaveBtn").textContent = "حفظ التعديل";
+  document.getElementById("rUserCancelBtn").style.display = "";
+  document.getElementById("sec-settings").scrollIntoView({behavior:"smooth",block:"start"});
+  document.getElementById("rUserName").focus();
+  restUsersMsg("بتعدّل المستخدم: " + u.username, true);
+}
+function cancelEditRestUser(){
+  editingRestUserId = null;
+  document.getElementById("rUserName").value = "";
+  document.getElementById("rUserDisplay").value = "";
+  document.getElementById("rUserPassword").value = "";
+  document.getElementById("rUserPassword").placeholder = "كلمة السر";
+  setSelectedRestPerms([]);
+  setRestVisibleSections(ALL_SECTIONS);
+  document.getElementById("rUserSaveBtn").textContent = "إضافة مستخدم";
+  document.getElementById("rUserCancelBtn").style.display = "none";
+}
+function deleteRestUser(id){
+  const users = loadRestUsers();
+  const u = users.find(u=>u.id===id); if (!u) return;
+  if ((u.permissions||[]).includes("admin") && users.filter(x=>(x.permissions||[]).includes("admin")).length<=1) {
+    restUsersMsg("ما ينفعش تحذف آخر أدمن.", false); return;
+  }
+  if (!confirm("حذف المستخدم «"+u.username+"»؟")) return;
+  saveRestUsers(users.filter(x=>x.id!==id));
+  if (editingRestUserId===id) cancelEditRestUser();
+  renderRestUsers();
+  restUsersMsg("تم حذف المستخدم ✓", true);
+}
+renderRestUsers();
+
+
+function showPanel(name, link, targetId){
+  document.querySelectorAll("[data-panel]").forEach(el=>{ el.hidden = el.getAttribute("data-panel")!==name; });
+  document.querySelectorAll("[data-panel-link]").forEach(a=>a.classList.toggle("active", a.getAttribute("data-panel-link")===name));
+  const target = document.getElementById(targetId || ("sec-"+name));
+  if (target) target.scrollIntoView({behavior:"smooth", block:"start"});
+  try{ history.replaceState(null,"","#"+(targetId||("sec-"+name))); }catch(e){}
+  return false;
+}
+(function(){
+  const h=(location.hash||"").replace("#","");
+  if(h==="sec-items"||h==="formTitle"||h==="sec-myitems"||h==="sec-orders") showPanel("items",null,h);
+  else if(h==="sec-settings") showPanel("settings",null,h);
+  else showPanel("branches",null,"sec-branches");
+})();
 addExtraRow();
 render();
 window.addEventListener("storage", function(e){
   if(e.key===RESTAURANTS_KEY){ renderStoreOptions(); renderBranchManagement(); }
+  if(e.key===USERS_KEY){ renderRestUsers(); }
   if(e.key==="talqa_categories"){ CATEGORIES=loadCategories(); renderCategoryOptions(); onStoreChange(); }
   render();
 });
