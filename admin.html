@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلقة — لوحة تحكم الأدمن</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff8f0;color:#212529;direction:rtl}
+header{background:linear-gradient(135deg,#e8590c,#f08c00);color:#fff;padding:18px 20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+header h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.92}
+nav{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.2);padding:6px 14px;border-radius:999px;font-weight:600}nav a.active{background:#fff;color:#e8590c}
+main{max-width:1100px;margin:0 auto;padding:20px}
+h2{margin:24px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #ffe8cc;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.tile{width:54px;height:54px;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;margin-bottom:10px}
+.price{color:#e8590c;font-weight:800;font-size:18px}.muted{color:#868e96;font-size:14px}
+button{background:#e8590c;color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:inherit}
+button:hover{background:#d9480f}button.ghost{background:#fff;color:#e8590c;border:1px solid #e8590c}button.green{background:#2b8a3e}button.red{background:#c92a2a}button:disabled{opacity:.5;cursor:default}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{background:#fff;border:1px solid #ffd8a8;border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:600}.chip.active{background:#e8590c;color:#fff}
+input,select,textarea{width:100%;padding:10px;border:1px solid #dee2e6;border-radius:10px;font-family:inherit;margin:4px 0 12px;background:#fff}
+label{font-weight:700;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.badge{display:inline-block;background:#fff4e6;color:#e8590c;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.badge.done{background:#ebfbee;color:#2b8a3e}.badge.bad{background:#fff5f5;color:#c92a2a}
+.cartbar{position:sticky;bottom:14px;background:#212529;color:#fff;border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+.empty{text-align:center;color:#868e96;padding:36px;background:#fff;border-radius:16px;border:1px dashed #ffd8a8}
+.order{border-inline-start:5px solid #f08c00}.order.delivered{border-inline-start-color:#2b8a3e}.order.rejected{border-inline-start-color:#c92a2a;opacity:.7}
+ul.items{margin:8px 0;padding-inline-start:18px}footer{text-align:center;color:#868e96;padding:24px;font-size:14px}
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.hub a{text-decoration:none;color:inherit}.hub .card{transition:transform .15s}.hub .card:hover{transform:translateY(-3px)}
+html,body{direction:rtl;text-align:right}
+.switch{position:relative;display:inline-block;width:56px;height:30px;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0;margin:0}
+.slider{position:absolute;inset:0;background:#ced4da;border-radius:999px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;width:24px;height:24px;inset-inline-start:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked + .slider{background:#2b8a3e}
+.switch input:checked + .slider:before{transform:translateX(-26px)}
+#settingsMsg{color:#2b8a3e;font-weight:700}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border-bottom:1px solid #ffe8cc;padding:10px;text-align:right;vertical-align:top}
+th{background:#fff4e6}
+.perms{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 14px}
+.perms label{display:flex;gap:6px;align-items:center;font-weight:600}
+.perms input{width:auto;margin:0}
+#usersMsg{font-weight:700}
+#locationsMsg{font-weight:700}
+.tablewrap{overflow-x:auto}
+
+/* Talqa admin sidebar — deep navy/teal (not screenshot sky blue) */
+:root{--sidebar-w:264px}
+body{padding-inline-start:var(--sidebar-w)}
+.sidebar{position:fixed;inset-inline-start:0;top:0;bottom:0;width:var(--sidebar-w);z-index:30;overflow-y:auto;background:linear-gradient(180deg,#0b2239 0%,#0e3446 55%,#0f4c4c 100%);color:#fff;box-shadow:-2px 0 14px rgba(11,34,57,.28);padding:18px 0 24px}
+.sidebar .brand{padding:2px 20px 16px;border-bottom:1px solid rgba(255,255,255,.16);margin-bottom:10px}
+.sidebar .brand strong{display:block;font-size:24px;line-height:1.2}
+.sidebar .brand span{opacity:.82;font-size:13px}
+.sidebar ul{list-style:none;margin:0;padding:0}
+.sidebar li{margin:0}
+.sidebar a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;padding:12px 20px;font-weight:600;font-size:15.5px;border-inline-start:4px solid transparent;transition:background .15s}
+.sidebar a:hover{background:rgba(255,255,255,.12)}
+.sidebar a.active{background:rgba(240,140,0,.22);border-inline-start-color:#f08c00}
+.sidebar .ic{flex:0 0 22px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center}
+.sidebar .ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sidebar .lbl{flex:1}
+.sidebar .chev{flex:0 0 auto;opacity:.9;font-size:18px;line-height:1;transform:scaleX(-1)}
+main{scroll-margin-top:110px}
+main h2,main h3{scroll-margin-top:120px}
+#placeholderSection{display:none}
+@media(max-width:900px){body{padding-inline-start:0}.sidebar{position:static;width:auto;box-shadow:none}.sidebar ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.sidebar a{padding:10px 14px}}
+</style></head>
+<body>
+<aside class="sidebar" aria-label="القائمة الجانبية"><div class="brand"><strong>طلقة</strong><span>لوحة تحكم الأدمن</span></div><ul>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-locations')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="lbl">المنطقة</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-users')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="lbl">التحكم في الوصول</span><span class="chev">›</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-users')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.2.2 3.6 1.6 4 4.4"/></svg></span><span class="lbl">المستخدمون / العملاء</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-items')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l1.2-5h13.6L20 10"/><path d="M4 10a2.6 2.6 0 0 0 5.3 0 2.6 2.6 0 0 0 5.4 0 2.6 2.6 0 0 0 5.3 0"/><path d="M5.5 13.5V20h13v-6.5"/><path d="M9.5 20v-4h5v4"/></svg></span><span class="lbl">الملاك / البائعون</span><span class="chev">›</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-categories')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 12v9"/><path d="M17 3c-1.8 1.5-2.5 4-2.5 6.5 0 2 .8 3 2.5 3V21M17 3v18"/></svg></span><span class="lbl">المطاعم</span></a></li>
+<li><a href="#" onclick="return sidebarPlaceholder(event,this,'السائقون')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3.4"/><circle cx="18" cy="17" r="3.4"/><path d="M6 17l3.5-7h4L18 17M9.5 10H7M13.5 10L12 6H9.5"/></svg></span><span class="lbl">السائقون</span><span class="chev">›</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-stats')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg></span><span class="lbl">التقارير</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-categories')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span class="lbl">التصنيفات</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-items')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 10V8M10 8h4"/><path d="M3 20h18"/></svg></span><span class="lbl">الأطعمة</span></a></li>
+<li><a href="#" onclick="return sidebarPlaceholder(event,this,'السمات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></span><span class="lbl">السمات</span><span class="chev">›</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-orders')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg></span><span class="lbl">الطلبات</span></a></li>
+<li><a href="#" onclick="return sidebarPlaceholder(event,this,'بطاقات الهدايا')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="4"/><path d="M6 14v7h12v-7M12 10v11M12 10s-4.5.2-4.5-2.6C7.5 5 12 5.5 12 10zm0 0s4.5.2 4.5-2.6C16.5 5 12 5.5 12 10z"/></svg></span><span class="lbl">بطاقات الهدايا</span></a></li>
+<li><a href="#" onclick="return sidebarPlaceholder(event,this,'الكوبونات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5V8z"/><path d="M13 7v2M13 11v2M13 15v2"/></svg></span><span class="lbl">الكوبونات</span></a></li>
+<li><a href="#" onclick="return sidebarPlaceholder(event,this,'المستندات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><span class="lbl">المستندات</span></a></li>
+<li><a href="#" onclick="return sidebarPlaceholder(event,this,'الإشعارات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><span class="lbl">الإشعارات</span><span class="chev">›</span></a></li>
+</ul></aside>
+<header><h1 id="appTitle">طلقة — لوحة تحكم الأدمن</h1><p>إحصائيات، إدارة الطلبات والأصناف والتصنيفات</p>
+<nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a href="restaurant.html">المطاعم</a><a href="delivery.html">الدليفري</a><a class="active" href="admin.html">الأدمن</a></nav></header>
+<main>
+  <h2 id="sec-stats">الإحصائيات</h2>
+  <div class="grid" id="stats"></div>
+
+  <h2 id="sec-categories">التصنيفات</h2>
+  <div class="grid" id="categories"></div>
+
+  <h2 id="sec-orders">كل الطلبات</h2>
+  <div class="row">
+    <div><label>تصفية حسب الحالة</label><select id="orderFilter" onchange="renderOrders()"></select></div>
+  </div>
+  <div id="orders"></div>
+
+  <h2 id="sec-items">إدارة الأصناف</h2>
+  <div class="row">
+    <div><label>بحث</label><input id="itemSearch" placeholder="ابحث باسم الصنف أو المحل" oninput="renderItems()"></div>
+    <div><label>التصنيف</label><select id="itemFilter" onchange="renderItems()"></select></div>
+  </div>
+  <div class="grid" id="items"></div>
+
+  <h2 id="sec-settings">الإعدادات</h2>
+  <div class="card">
+    <div class="row">
+      <div><label for="setAppName">اسم التطبيق</label><input id="setAppName" placeholder="طلقة"></div>
+      <div><label for="setCurrency">العملة</label><input id="setCurrency" placeholder="ج.م"></div>
+    </div>
+    <div class="row">
+      <div><label for="setDeliveryFee">رسوم التوصيل</label><input id="setDeliveryFee" type="number" min="0" step="1" placeholder="25"></div>
+      <div><label for="setPhone">هاتف التواصل</label><input id="setPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
+      <div><label for="setEmail">بريد التواصل</label><input id="setEmail" type="email" dir="ltr" style="text-align:left" placeholder="name@example.com"></div>
+    </div>
+    <div class="row" style="margin:6px 0 14px">
+      <span style="flex:0 0 auto"><label class="switch"><input type="checkbox" id="setAccepting"><span class="slider"></span></label></span>
+      <strong id="acceptingLabel">استقبال الطلبات مفعّل</strong>
+    </div>
+    <p class="muted" id="currentFee"></p>
+    <p class="muted" id="currentContact"></p>
+    <div class="row">
+      <button onclick="saveSettings()">حفظ الإعدادات</button>
+      <button class="ghost" onclick="resetSettings()">استعادة الافتراضي</button>
+    </div>
+    <p id="settingsMsg" role="status"></p>
+  </div>
+
+
+  <h3 id="sec-users" style="margin:22px 0 10px">المستخدمون والصلاحيات</h3>
+  <div class="card">
+    <div class="row">
+      <div><label for="userName">اسم المستخدم</label><input id="userName" placeholder="مثال: wael أو وائل" autocomplete="off"></div>
+      <div><label for="userDisplay">الاسم الظاهر (اختياري)</label><input id="userDisplay" placeholder="مثال: وائل"></div>
+      <div><label for="userPassword">كلمة السر</label><input id="userPassword" type="password" placeholder="كلمة السر" autocomplete="new-password"></div>
+    </div>
+    <p class="muted" id="passwordHint">كلمة السر مطلوبة للمستخدم الجديد، وسيبها فاضية عند التعديل لو مش عايز تغيّرها.</p>
+    <label>الصلاحيات</label>
+    <div class="perms" id="userPerms">
+      <label><input type="checkbox" value="admin"> أدمن</label>
+      <label><input type="checkbox" value="data_entry"> مدخل بيانات</label>
+      <label><input type="checkbox" value="accountant"> محاسب</label>
+      <label><input type="checkbox" value="developer"> مطور</label>
+    </div>
+    <label style="margin-top:14px">يقدر يشوف إيه؟ (الأقسام الظاهرة له)</label>
+    <p class="muted" style="margin:4px 0 8px">علّم على الأقسام اللي المستخدم يقدر يشوفها، وشيل العلامة عن اللي ما يقدرش يشوفه. الأدمن بيشوف الكل.</p>
+    <div class="perms" id="userVisibleSections">
+      <label><input type="checkbox" value="stats" checked> الإحصائيات</label>
+      <label><input type="checkbox" value="orders" checked> الطلبات</label>
+      <label><input type="checkbox" value="items" checked> الأصناف</label>
+      <label><input type="checkbox" value="categories" checked> التصنيفات</label>
+      <label><input type="checkbox" value="settings" checked> الإعدادات</label>
+      <label><input type="checkbox" value="users" checked> المستخدمون والصلاحيات</label>
+      <label><input type="checkbox" value="locations" checked> المواقع</label>
+      <label><input type="checkbox" value="zone" checked> المنطقة</label>
+      <label><input type="checkbox" value="restaurants" checked> المطاعم</label>
+      <label><input type="checkbox" value="drivers" checked> السائقون</label>
+      <label><input type="checkbox" value="reports" checked> التقارير</label>
+      <label><input type="checkbox" value="coupons" checked> الكوبونات</label>
+      <label><input type="checkbox" value="notifications" checked> الإشعارات</label>
+    </div>
+    <div class="row">
+      <button id="userSaveBtn" onclick="saveUser()">إضافة مستخدم</button>
+      <button class="ghost" id="userCancelBtn" onclick="cancelEditUser()" style="display:none">إلغاء التعديل</button>
+    </div>
+    <p id="usersMsg" role="status"></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>اسم المستخدم</th><th>الاسم الظاهر</th><th>الصلاحيات</th><th>يقدر يشوف</th><th>إجراءات</th></tr></thead>
+      <tbody id="usersBody"></tbody>
+    </table></div>
+  </div>
+
+
+  <h3 id="sec-locations" style="margin:22px 0 10px">المواقع: الدولة والمحافظات والأحياء</h3>
+  <div class="card">
+    <div class="row">
+      <div><label for="locCountry">الدولة</label><input id="locCountry" placeholder="مصر" oninput="countryDirty=true" onchange="saveCountry()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCountry();}"></div>
+      <div style="flex:0 0 auto;align-self:end"><button type="button" onclick="saveCountry()">حفظ الدولة</button></div>
+    </div>
+    <p class="muted" id="locCountrySaved" style="margin:8px 0 0"></p>
+
+    <h4 style="margin:18px 0 8px">المحافظات</h4>
+    <div class="row">
+      <div><label for="govName">اسم المحافظة</label><input id="govName" placeholder="مثال: القاهرة"></div>
+      <div style="flex:0 0 auto;align-self:end;display:flex;gap:8px">
+        <button id="govSaveBtn" onclick="saveGovernorate()">إضافة محافظة</button>
+        <button class="ghost" id="govCancelBtn" onclick="cancelEditGovernorate()" style="display:none">إلغاء التعديل</button>
+      </div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>المحافظة</th><th>عدد الأحياء</th><th>إجراءات</th></tr></thead>
+      <tbody id="govBody"></tbody>
+    </table></div>
+
+    <h4 style="margin:18px 0 8px">الأحياء</h4>
+    <div class="row">
+      <div><label for="districtGov">المحافظة</label><select id="districtGov" onchange="if(this.value)showGovernorateOnMap(this.value)"></select></div>
+      <div><label for="districtName">اسم الحي</label><input id="districtName" placeholder="مثال: مدينة نصر"></div>
+      <div><label for="districtDistanceKm">مسافة / نطاق التوصيل الدائري (كم)</label><input id="districtDistanceKm" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" placeholder="مثال: 10" value="10"></div>
+      <div style="flex:0 0 auto;align-self:end;display:flex;gap:8px">
+        <button id="districtSaveBtn" onclick="saveDistrict()">إضافة حي</button>
+        <button class="ghost" id="districtCancelBtn" onclick="cancelEditDistrict()" style="display:none">إلغاء التعديل</button>
+      </div>
+    </div>
+    <div class="row">
+      <div><label for="districtFilter">تصفية الأحياء حسب المحافظة</label>
+      <select id="districtFilter" onchange="renderLocations();if(this.value)showGovernorateOnMap(this.value)"></select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:16px;align-items:start" class="districts-map-grid">
+      <div class="tablewrap"><table class="districts-table">
+        <colgroup><col style="width:20%"><col style="width:16%"><col style="width:26%"><col style="width:38%"></colgroup>
+        <thead><tr><th>الحي</th><th>المحافظة</th><th>مسافة / نطاق التوصيل الدائري (كم)</th><th>إجراءات</th></tr></thead>
+        <tbody id="districtBody"></tbody>
+      </table></div>
+      <div>
+        <label>الخريطة</label>
+        <div id="districtMapCard" style="border-radius:16px;padding:28px 20px;text-align:center;color:#fff;background:linear-gradient(145deg,#0b2239,#0f4c4c);box-shadow:0 8px 24px rgba(11,34,57,.22)">
+          <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" style="fill:#ff8c42"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+          <div id="districtMapTitle" style="font-size:26px;font-weight:800;margin:10px 0 6px">القاهرة، مصر</div>
+          <p id="districtMapLabel" style="margin:0 0 18px;opacity:.92">اضغط على أي حي أو محافظة لاختياره هنا، ثم افتحه على خريطة جوجل.</p>
+          <a id="districtMapLink" href="https://maps.google.com/maps?q=Egypt" target="_blank" rel="noopener noreferrer" style="display:block;padding:15px 20px;border-radius:12px;background:#ff8c42;color:#fff;text-decoration:none;font-weight:800;font-size:18px">فتح خريطة جوجل</a>
+        </div>
+      </div>
+    </div>
+    <style>
+.districts-table{table-layout:fixed;min-width:560px}
+.districts-table th,.districts-table td{word-break:normal;overflow-wrap:break-word;padding:10px 8px}
+.districts-table .badge{white-space:nowrap}
+.districts-table td .row{flex-wrap:wrap !important;gap:6px}
+.districts-table td button{padding:7px 10px;font-size:13px;white-space:nowrap}
+@media (max-width:1100px){.districts-map-grid{grid-template-columns:1fr !important}}
+</style>
+    <p id="locationsMsg" role="status"></p>
+  </div>
+
+
+  <div class="card" id="placeholderSection" style="margin-top:24px">
+    <h2 id="placeholderTitle" style="margin-top:0"></h2>
+    <p class="muted">القسم ده لسه قيد التجهيز في النموذج الأولي.</p>
+  </div>
+  <p style="margin-top:24px"><button class="ghost" onclick="resetDemo()">تصفير بيانات التجربة</button></p>
+</main>
+<footer id="appFooter">طلقة Talqa — لوحة تحكم الأدمن</footer>
+<script>/* طلقة Talqa — shared state (localStorage)
+   All 3 apps read/write the same key when served from the same origin
+   (e.g. python3 -m http.server). Opening via file:// usually also
+   shares localStorage per directory in most browsers, but a local
+   server is the reliable way. */
+const TALQA_KEY = "talqa_state_v1";
+
+const CATEGORIES = [
+  { id: "restaurants", name: "مطاعم", icon: "م", color: "#e8590c" },
+  { id: "markets", name: "أسواق وخضار وفاكهة", icon: "س", color: "#2b8a3e" },
+  { id: "meat", name: "محلات لحوم", icon: "ل", color: "#c92a2a" },
+  { id: "fish", name: "محلات أسماك", icon: "أ", color: "#1971c2" },
+  { id: "sweets", name: "حلويات", icon: "ح", color: "#a61e4d" },
+  { id: "pharmacies", name: "صيدليات", icon: "ص", color: "#0b7285" },
+  { id: "homemade", name: "أكلات منزلية", icon: "ب", color: "#e67700" },
+];
+const CUISINES = ["الكل", "مصري", "يمني", "سوري", "صيني", "مغربي", "سوداني"];
+const STATUS = {
+  new: "جديد — بانتظار قبول المطعم",
+  accepted: "المطعم قبل الطلب",
+  preparing: "قيد التحضير",
+  ready: "جاهز — بانتظار مندوب",
+  assigned: "المندوب قبل التوصيل",
+  picked: "المندوب استلم وفي الطريق",
+  delivered: "تم التوصيل",
+  rejected: "مرفوض من المطعم",
+};
+
+function seedState() {
+  return {
+    items: [
+      { id: "i1", store: "مندي حضرموت", category: "restaurants", cuisine: "يمني", name: "مندي لحم", desc: "لحم مندي مع أرز بسمتي مدخن وصوص حار", price: 320, available: true },
+      { id: "i2", store: "مندي حضرموت", category: "restaurants", cuisine: "يمني", name: "فحسة يمنية", desc: "لحم بقري في حجر ساخن مع خبز ملوح", price: 280, available: true },
+      { id: "i3", store: "شاميات دمشق", category: "restaurants", cuisine: "سوري", name: "شاورما سوري كبير", desc: "دجاج متبل، ثومية، بطاطس، مخلل", price: 110, available: true },
+      { id: "i4", store: "شاميات دمشق", category: "restaurants", cuisine: "سوري", name: "فتة شاورما", desc: "أرز بسمتي وشاورما دجاج وصوص ثوم", price: 160, available: true },
+      { id: "i5", store: "بكين هاوس", category: "restaurants", cuisine: "صيني", name: "نودلز بالدجاج", desc: "نودلز صيني بالخضار وصوص الصويا", price: 140, available: true },
+      { id: "i6", store: "بكين هاوس", category: "restaurants", cuisine: "صيني", name: "سبرينج رولز (6 قطع)", desc: "خضار مقرمش مع صوص حلو حار", price: 85, available: true },
+      { id: "i7", store: "طاجين المغرب", category: "restaurants", cuisine: "مغربي", name: "طاجين لحم بالبرقوق", desc: "لحم مطهو ببطء مع برقوق ولوز محمص", price: 350, available: true },
+      { id: "i8", store: "طاجين المغرب", category: "restaurants", cuisine: "مغربي", name: "كسكس بالخضار", desc: "كسكس مغربي بالخضار والحمص", price: 180, available: true },
+      { id: "i9", store: "أم درمان", category: "restaurants", cuisine: "سوداني", name: "عصيدة بالتقلية", desc: "عصيدة ذرة مع ملاح تقلية سوداني", price: 120, available: true },
+      { id: "i10", store: "أم درمان", category: "restaurants", cuisine: "سوداني", name: "شية لحم سودانية", desc: "لحم مشوي على الفحم مع شطة", price: 260, available: true },
+      { id: "i11", store: "كشري التحرير ستايل", category: "restaurants", cuisine: "مصري", name: "كشري كبير", desc: "أرز وعدس ومكرونة وبصل مقرمش", price: 55, available: true },
+      { id: "i12", store: "سوق الخضار الطازج", category: "markets", cuisine: "", name: "طماطم بلدي (1 كجم)", desc: "طماطم طازجة يوم بيوم", price: 25, available: true },
+      { id: "i13", store: "سوق الخضار الطازج", category: "markets", cuisine: "", name: "مانجو عويس (1 كجم)", desc: "مانجو عويس فاخرة", price: 90, available: true },
+      { id: "i14", store: "جزارة الأمانة", category: "meat", cuisine: "", name: "لحم بقري بلدي (1 كجم)", desc: "قطعية موزة طازجة", price: 420, available: true },
+      { id: "i15", store: "أسماك النيل", category: "fish", cuisine: "", name: "بلطي مقلي (1 كجم)", desc: "بلطي طازج مقلي جاهز", price: 180, available: true },
+      { id: "i16", store: "حلواني الشرق", category: "sweets", cuisine: "", name: "كنافة نابلسية (نصف كجم)", desc: "جبنة عكاوي وقطر خفيف", price: 150, available: true },
+      { id: "i17", store: "صيدلية الشفاء", category: "pharmacies", cuisine: "", name: "فيتامين C فوار", desc: "20 قرص فوار", price: 95, available: true },
+      { id: "i18", store: "مطبخ أم أحمد", category: "homemade", cuisine: "مصري", name: "محشي مشكل بيتي", desc: "كرنب وورق عنب وفلفل — طعم البيت", price: 170, available: true },
+      { id: "i19", store: "مطبخ أم أحمد", category: "homemade", cuisine: "مصري", name: "ملوخية بالأرانب", desc: "ملوخية خضراء مع أرز وأرنب محمر", price: 290, available: true },
+    ],
+    orders: [],
+    seq: 1000,
+  };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(TALQA_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* fall through to seed */ }
+  const s = seedState();
+  saveState(s);
+  return s;
+}
+function saveState(s) { localStorage.setItem(TALQA_KEY, JSON.stringify(s)); }
+function money(n) { return Number(n).toLocaleString("ar-EG") + " ج.م"; }
+function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : id; }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function resetDemo() {
+  if (confirm("تصفير بيانات التجربة والرجوع للبيانات الافتراضية؟")) {
+    localStorage.removeItem(TALQA_KEY);
+    location.reload();
+  }
+}
+</script>
+<script>
+let state = loadState();
+
+document.getElementById("orderFilter").innerHTML =
+  `<option value="">كل الحالات</option>` +
+  Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+document.getElementById("itemFilter").innerHTML =
+  `<option value="">كل التصنيفات</option>` +
+  CATEGORIES.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
+
+function statCard(label, value, color){
+  return `<div class="card"><div class="tile" style="background:${color}">${esc(String(value).slice(0,2))}</div>
+    <h3 style="margin:0">${esc(value)}</h3><p class="muted" style="margin:4px 0 0">${label}</p></div>`;
+}
+function renderStats(){
+  const orders = state.orders;
+  const delivered = orders.filter(o=>o.status==="delivered");
+  const active = orders.filter(o=>!["delivered","rejected"].includes(o.status));
+  const revenue = delivered.reduce((s,o)=>s+Number(o.total||0),0);
+  const shops = new Set(state.items.map(i=>i.store)).size;
+  document.getElementById("stats").innerHTML =
+    statCard("إجمالي الطلبات", orders.length, "#e8590c") +
+    statCard("طلبات جارية", active.length, "#f08c00") +
+    statCard("طلبات تم توصيلها", delivered.length, "#2b8a3e") +
+    statCard("إيرادات الطلبات المسلّمة", money(revenue), "#1971c2") +
+    statCard("عدد الأصناف", state.items.length, "#a61e4d") +
+    statCard("أصناف مفعّلة", state.items.filter(i=>i.available).length, "#0b7285") +
+    statCard("عدد المحلات / المطاعم", shops, "#e67700") +
+    statCard("عدد التصنيفات", CATEGORIES.length, "#6741d9");
+}
+function renderCategories(){
+  document.getElementById("categories").innerHTML = CATEGORIES.map(c=>{
+    const items = state.items.filter(i=>i.category===c.id);
+    const shops = new Set(items.map(i=>i.store)).size;
+    return `<div class="card"><div class="tile" style="background:${c.color}">${c.icon}</div>
+      <h3 style="margin:0">${c.name}</h3>
+      <p class="muted">${items.length} صنف — ${shops} محل</p></div>`;
+  }).join("");
+}
+function setOrderStatus(id, status){
+  state = loadState();
+  const o = state.orders.find(o=>o.id===id);
+  if(!o) return;
+  o.status = status;
+  saveState(state); render();
+}
+function renderOrders(){
+  const f = document.getElementById("orderFilter").value;
+  const orders = state.orders.filter(o=>!f || o.status===f);
+  document.getElementById("orders").innerHTML = orders.length
+    ? orders.map(o=>`<div class="card order ${o.status}" style="margin-bottom:12px">
+        <div class="row"><strong>طلب ${esc(o.id)}</strong>
+        <span class="badge ${o.status==="delivered"?"done":o.status==="rejected"?"bad":""}">${STATUS[o.status]||esc(o.status)}</span>
+        <span class="price">${money(o.total)}</span></div>
+        <ul class="items">${(o.lines||[]).map(l=>`<li>${esc(l.name)} × ${l.qty} — ${esc(l.store)} — ${money(l.price*l.qty)}</li>`).join("")}</ul>
+        <p class="muted">${esc(o.customer?.name||"")} — ${esc(o.customer?.phone||"")} — ${esc(o.customer?.address||"")}${o.customer?.notes?" — ملاحظات: "+esc(o.customer.notes):""}${o.courier?" — المندوب: "+esc(o.courier):""}</p>
+        <p class="muted">المجموع ${money(o.subtotal)} + توصيل ${money(o.deliveryFee)} — ${o.createdAt?new Date(o.createdAt).toLocaleString("ar-EG"):""}</p>
+        <div class="row"><div><label>تغيير الحالة</label>
+        <select onchange="setOrderStatus('${esc(o.id)}', this.value)">
+          ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===o.status?"selected":""}>${v}</option>`).join("")}
+        </select></div></div></div>`).join("")
+    : `<div class="empty">لا توجد طلبات${f?" بهذه الحالة":" بعد"}.</div>`;
+}
+function toggleItem(id){
+  state = loadState();
+  const i = state.items.find(i=>i.id===id);
+  if(!i) return;
+  i.available = !i.available;
+  saveState(state); render();
+}
+function deleteItem(id){
+  const i = state.items.find(i=>i.id===id);
+  if(!confirm("حذف الصنف «"+(i?i.name:id)+"» نهائيًا؟")) return;
+  state = loadState();
+  state.items = state.items.filter(i=>i.id!==id);
+  saveState(state); render();
+}
+function renderItems(){
+  const q = document.getElementById("itemSearch").value.trim();
+  const f = document.getElementById("itemFilter").value;
+  const items = state.items.filter(i=>
+    (!f || i.category===f) && (!q || i.name.includes(q) || i.store.includes(q)));
+  document.getElementById("items").innerHTML = items.length
+    ? items.map(i=>`<div class="card">
+        <div class="row"><strong>${esc(i.name)}</strong>
+        <span class="badge ${i.available?"done":"bad"}">${i.available?"مفعّل":"موقوف"}</span></div>
+        <p class="muted">${esc(i.store)} — ${catName(i.category)}${i.cuisine?" — المطبخ "+esc(i.cuisine):""}</p>
+        <p class="muted">${esc(i.desc||"")}</p>
+        <p class="price">${money(i.price)}</p>
+        <div class="row">
+          <button class="${i.available?"ghost":"green"}" onclick="toggleItem('${esc(i.id)}')">${i.available?"إيقاف":"تفعيل"}</button>
+          <button class="red" onclick="deleteItem('${esc(i.id)}')">حذف</button>
+        </div></div>`).join("")
+    : `<div class="empty">لا توجد أصناف مطابقة.</div>`;
+}
+
+/* ---- Settings (localStorage: talqa_settings) ---- */
+const SETTINGS_KEY = "talqa_settings";
+const DEFAULT_SETTINGS = { appName: "طلقة", deliveryFee: 25, currency: "ج.م", acceptingOrders: true, phone: "", email: "" };
+let settings = loadSettings();
+function loadSettings(){
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(raw));
+  } catch(e) {}
+  return Object.assign({}, DEFAULT_SETTINGS);
+}
+// Currency-aware money() for this dashboard (overrides shared helper)
+money = function(n){ return Number(n).toLocaleString("ar-EG") + " " + (settings.currency || "ج.م"); };
+function applySettings(){
+  document.title = settings.appName + " — لوحة تحكم الأدمن";
+  document.getElementById("appTitle").textContent = settings.appName + " — لوحة تحكم الأدمن";
+  document.getElementById("appFooter").textContent = settings.appName + " — لوحة تحكم الأدمن";
+  document.getElementById("currentFee").textContent =
+    "رسوم التوصيل الحالية: " + money(settings.deliveryFee) +
+    (settings.acceptingOrders ? " — استقبال الطلبات مفعّل" : " — استقبال الطلبات موقوف مؤقتًا");
+  const contact = [settings.phone, settings.email].filter(Boolean).join(" — ");
+  document.getElementById("currentContact").textContent = contact ? "التواصل: " + contact : "";
+  document.getElementById("acceptingLabel").textContent =
+    settings.acceptingOrders ? "استقبال الطلبات مفعّل" : "استقبال الطلبات موقوف";
+}
+function renderSettings(){
+  document.getElementById("setAppName").value = settings.appName;
+  document.getElementById("setDeliveryFee").value = settings.deliveryFee;
+  document.getElementById("setCurrency").value = settings.currency;
+  document.getElementById("setAccepting").checked = !!settings.acceptingOrders;
+  document.getElementById("setPhone").value = settings.phone;
+  document.getElementById("setEmail").value = settings.email;
+  applySettings();
+}
+function saveSettings(){
+  const fee = Number(document.getElementById("setDeliveryFee").value);
+  const email = document.getElementById("setEmail").value.trim();
+  const msg = document.getElementById("settingsMsg");
+  if (!document.getElementById("setAppName").value.trim()) { msg.style.color="#c92a2a"; msg.textContent="اكتب اسم التطبيق."; return; }
+  if (isNaN(fee) || fee < 0) { msg.style.color="#c92a2a"; msg.textContent="رسوم التوصيل لازم تكون رقم صفر أو أكثر."; return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.style.color="#c92a2a"; msg.textContent="البريد الإلكتروني غير صحيح."; return; }
+  settings = {
+    appName: document.getElementById("setAppName").value.trim(),
+    deliveryFee: fee,
+    currency: document.getElementById("setCurrency").value.trim() || "ج.م",
+    acceptingOrders: document.getElementById("setAccepting").checked,
+    phone: document.getElementById("setPhone").value.trim(),
+    email: email,
+  };
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  msg.style.color = "#2b8a3e";
+  msg.textContent = "تم حفظ الإعدادات ✓";
+  applySettings(); render();
+}
+function resetSettings(){
+  if (!confirm("استعادة الإعدادات الافتراضية؟")) return;
+  settings = Object.assign({}, DEFAULT_SETTINGS);
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  renderSettings(); render();
+  document.getElementById("settingsMsg").textContent = "تمت الاستعادة للافتراضي ✓";
+}
+document.getElementById("setAccepting").addEventListener("change", function(){
+  document.getElementById("acceptingLabel").textContent =
+    this.checked ? "استقبال الطلبات مفعّل" : "استقبال الطلبات موقوف";
+});
+renderSettings();
+
+/* ---- Users & permissions (localStorage: talqa_users) ---- */
+const USERS_KEY = "talqa_users";
+const PERM_LABELS = { admin: "أدمن", data_entry: "مدخل بيانات", accountant: "محاسب", developer: "مطور" };
+const SECTION_LABELS = { stats: "الإحصائيات", orders: "الطلبات", items: "الأصناف", categories: "التصنيفات", settings: "الإعدادات", users: "المستخدمون والصلاحيات", locations: "المواقع", zone: "المنطقة", restaurants: "المطاعم", drivers: "السائقون", reports: "التقارير", coupons: "الكوبونات", notifications: "الإشعارات" };
+const ALL_SECTIONS = Object.keys(SECTION_LABELS);
+const DEFAULT_ADMIN_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9"; // SHA-256 hash of default admin password
+async function hashPassword(pw){
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  } catch(e) { // fallback obfuscation if SubtleCrypto unavailable (e.g. file://)
+    let h = 5381; for (let i=0;i<pw.length;i++) h = ((h<<5)+h+pw.charCodeAt(i))>>>0;
+    return "djb2:"+h.toString(16);
+  }
+}
+let editingUserId = null;
+function loadUsers(){
+  try {
+    const raw = localStorage.getItem(USERS_KEY);
+    if (raw) { const u = JSON.parse(raw); if (Array.isArray(u)) {
+      // migrate old permissions/passwords to current scheme
+      let changed = false;
+      u.forEach(x=>{
+        const perms = (x.permissions||[]).filter(p=>PERM_LABELS[p]);
+        if (perms.length !== (x.permissions||[]).length) changed = true;
+        x.permissions = perms.length ? perms : ["data_entry"];
+        if (x.password) { delete x.password; changed = true; }
+        if (!x.passwordHash && x.username==="admin") { x.passwordHash = DEFAULT_ADMIN_HASH; changed = true; }
+        const vis = Array.isArray(x.visibleSections) ? x.visibleSections.filter(s=>SECTION_LABELS[s]) : null;
+        const nextVis = x.permissions.includes("admin") ? ALL_SECTIONS.slice() : (vis === null ? ALL_SECTIONS.slice() : vis);
+        if (JSON.stringify(nextVis) !== JSON.stringify(x.visibleSections)) changed = true;
+        x.visibleSections = nextVis;
+      });
+      if (changed) localStorage.setItem(USERS_KEY, JSON.stringify(u));
+      return u;
+    } }
+  } catch(e) {}
+  const seed = [{ id: "u1", username: "admin", displayName: "المدير", permissions: ["admin"], visibleSections: ALL_SECTIONS.slice(), passwordHash: DEFAULT_ADMIN_HASH }];
+  localStorage.setItem(USERS_KEY, JSON.stringify(seed));
+  return seed;
+}
+function saveUsers(users){ localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+function selectedPerms(){
+  return Array.from(document.querySelectorAll("#userPerms input:checked")).map(c=>c.value);
+}
+function setSelectedPerms(perms){
+  document.querySelectorAll("#userPerms input").forEach(c=>{ c.checked = perms.includes(c.value); });
+  syncAdminVisibility();
+}
+function selectedVisibleSections(){
+  if (selectedPerms().includes("admin")) return ALL_SECTIONS.slice();
+  return Array.from(document.querySelectorAll("#userVisibleSections input:checked")).map(c=>c.value);
+}
+function setVisibleSections(list){
+  const vis = Array.isArray(list) ? list : ALL_SECTIONS;
+  document.querySelectorAll("#userVisibleSections input").forEach(c=>{ c.checked = vis.includes(c.value); });
+  syncAdminVisibility();
+}
+function syncAdminVisibility(){
+  const isAdmin = selectedPerms().includes("admin");
+  document.querySelectorAll("#userVisibleSections input").forEach(c=>{
+    if (isAdmin) c.checked = true;
+    c.disabled = isAdmin;
+  });
+}
+document.querySelectorAll("#userPerms input").forEach(c=>c.addEventListener("change", syncAdminVisibility));
+function usersMsg(text, ok){
+  const m = document.getElementById("usersMsg");
+  m.style.color = ok ? "#2b8a3e" : "#c92a2a";
+  m.textContent = text;
+}
+function renderUsers(){
+  const users = loadUsers();
+  document.getElementById("usersBody").innerHTML = users.length
+    ? users.map(u=>`<tr>
+        <td dir="ltr" style="text-align:right"><strong>${esc(u.username)}</strong></td>
+        <td>${esc(u.displayName||"—")}</td>
+        <td>${(u.permissions||[]).map(p=>`<span class="badge">${PERM_LABELS[p]||esc(p)}</span>`).join(" ") || "—"}</td>
+        <td>${(u.permissions||[]).includes("admin") ? `<span class="badge">الكل (أدمن)</span>` : ((u.visibleSections||[]).map(s=>`<span class="badge">${SECTION_LABELS[s]||esc(s)}</span>`).join(" ") || "لا شيء")}</td>
+        <td><div class="row" style="flex-wrap:nowrap">
+          <button class="ghost" onclick="editUser('${esc(u.id)}')">تعديل</button>
+          <button class="red" onclick="deleteUser('${esc(u.id)}')">حذف</button>
+        </div></td></tr>`).join("")
+    : `<tr><td colspan="5" class="muted">لا يوجد مستخدمون بعد.</td></tr>`;
+}
+async function saveUser(){
+  const username = document.getElementById("userName").value.trim();
+  const displayName = document.getElementById("userDisplay").value.trim();
+  const password = document.getElementById("userPassword").value;
+  const permissions = selectedPerms();
+  const visibleSections = selectedVisibleSections();
+  if (!username) { usersMsg("اكتب اسم المستخدم.", false); return; }
+  if (!/^[\u0600-\u06FFA-Za-z0-9._-]+$/.test(username)) { usersMsg("اسم المستخدم عربي أو إنجليزي وأرقام و . _ - بس، من غير مسافات.", false); return; }
+  if (!permissions.length) { usersMsg("اختار صلاحية واحدة على الأقل.", false); return; }
+  if (!editingUserId && !password) { usersMsg("اكتب كلمة السر للمستخدم الجديد.", false); return; }
+  const users = loadUsers();
+  const dup = users.find(u=>u.username.toLowerCase()===username.toLowerCase() && u.id!==editingUserId);
+  if (dup) { usersMsg("اسم المستخدم ده موجود بالفعل.", false); return; }
+  if (editingUserId) {
+    const u = users.find(u=>u.id===editingUserId);
+    if (!u) { usersMsg("المستخدم غير موجود.", false); return; }
+    // keep at least one admin
+    const adminsAfter = users.filter(x=> x.id===editingUserId ? permissions.includes("admin") : (x.permissions||[]).includes("admin")).length;
+    if (!adminsAfter) { usersMsg("لازم يفضل أدمن واحد على الأقل.", false); return; }
+    u.username = username; u.displayName = displayName; u.permissions = permissions; u.visibleSections = visibleSections;
+    if (password) u.passwordHash = await hashPassword(password);
+    saveUsers(users); cancelEditUser(); renderUsers();
+    usersMsg("تم حفظ تعديل المستخدم ✓", true);
+  } else {
+    users.push({ id: "u"+Date.now(), username, displayName, permissions, visibleSections, passwordHash: await hashPassword(password) });
+    saveUsers(users);
+    document.getElementById("userName").value = "";
+    document.getElementById("userDisplay").value = "";
+    document.getElementById("userPassword").value = "";
+    setSelectedPerms([]);
+  setVisibleSections(ALL_SECTIONS);
+    setVisibleSections(ALL_SECTIONS);
+    renderUsers();
+    usersMsg("تمت إضافة المستخدم ✓", true);
+  }
+}
+function editUser(id){
+  const u = loadUsers().find(u=>u.id===id);
+  if (!u) return;
+  editingUserId = id;
+  document.getElementById("userName").value = u.username;
+  document.getElementById("userDisplay").value = u.displayName||"";
+  document.getElementById("userPassword").value = "";
+  document.getElementById("userPassword").placeholder = "سيبها فاضية لو مش هتغيّرها";
+  setSelectedPerms(u.permissions||[]);
+  setVisibleSections((u.permissions||[]).includes("admin") ? ALL_SECTIONS : (u.visibleSections||ALL_SECTIONS));
+  document.getElementById("userSaveBtn").textContent = "حفظ التعديل";
+  document.getElementById("userCancelBtn").style.display = "";
+  document.getElementById("userName").focus();
+  usersMsg("بتعدّل المستخدم: " + u.username, true);
+}
+function cancelEditUser(){
+  editingUserId = null;
+  document.getElementById("userName").value = "";
+  document.getElementById("userDisplay").value = "";
+  document.getElementById("userPassword").value = "";
+  document.getElementById("userPassword").placeholder = "كلمة السر";
+  setSelectedPerms([]);
+  document.getElementById("userSaveBtn").textContent = "إضافة مستخدم";
+  document.getElementById("userCancelBtn").style.display = "none";
+}
+function deleteUser(id){
+  const users = loadUsers();
+  const u = users.find(u=>u.id===id);
+  if (!u) return;
+  if ((u.permissions||[]).includes("admin") && users.filter(x=>(x.permissions||[]).includes("admin")).length<=1) {
+    usersMsg("ما ينفعش تحذف آخر أدمن.", false); return;
+  }
+  if (!confirm("حذف المستخدم «"+u.username+"»؟")) return;
+  saveUsers(users.filter(x=>x.id!==id));
+  if (editingUserId===id) cancelEditUser();
+  renderUsers();
+  usersMsg("تم حذف المستخدم ✓", true);
+}
+renderUsers();
+
+
+/* ---- Locations: country / governorates / districts (localStorage: talqa_locations) ---- */
+const LOCATIONS_KEY = "talqa_locations";
+let editingGovId = null;
+let editingDistrictId = null;
+var countryDirty = false; // var (not let): set from inline oninput handler in HTML
+function seedLocations(){
+  const govs = [
+    ["g1","القاهرة"],["g2","الجيزة"],["g3","الإسكندرية"],
+    ["g4","القليوبية"],["g5","الدقهلية"],["g6","الغربية"],["g7","الشرقية"],
+    ["g8","المنوفية"],["g9","البحيرة"],["g10","كفر الشيخ"],["g11","دمياط"],
+    ["g12","بورسعيد"],["g13","الإسماعيلية"],["g14","السويس"],["g15","شمال سيناء"],
+    ["g16","جنوب سيناء"],["g17","الفيوم"],["g18","بني سويف"],["g19","المنيا"],
+    ["g20","أسيوط"],["g21","سوهاج"],["g22","قنا"],["g23","الأقصر"],
+    ["g24","أسوان"],["g25","البحر الأحمر"],["g26","الوادي الجديد"],["g27","مطروح"]
+  ].map(([id,name])=>({id,name}));
+  const dists = [
+    ["g1","مدينة نصر"], ["g1","مصر الجديدة"], ["g1","المعادي"], ["g1","حلوان"], ["g1","شبرا"], ["g1","عين شمس"], ["g1","المطرية"], ["g1","الزيتون"], ["g1","حدائق القبة"], ["g1","الساحل"], ["g1","روض الفرج"], ["g1","بولاق"], ["g1","عابدين"], ["g1","الزمالك"], ["g1","التجمع الخامس"], ["g1","الرحاب"], ["g1","الشروق"], ["g1","بدر"],
+    ["g2","المهندسين"], ["g2","الدقي"], ["g2","فيصل"], ["g2","الهرم"], ["g2","6 أكتوبر"], ["g2","العجوزة"], ["g2","إمبابة"], ["g2","بولاق الدكرور"], ["g2","العمرانية"], ["g2","الطالبية"], ["g2","حدائق الأهرام"], ["g2","الشيخ زايد"], ["g2","الحوامدية"], ["g2","البدرشين"], ["g2","العياط"], ["g2","الصف"], ["g2","أطفيح"], ["g2","كرداسة"], ["g2","أوسيم"], ["g2","منشأة القناطر"],
+    ["g3","سموحة"], ["g3","ميامي"], ["g3","المنتزه"], ["g3","سيدي بشر"], ["g3","العصافرة"], ["g3","محرم بك"], ["g3","كرموز"], ["g3","المنشية"], ["g3","العطارين"], ["g3","الجمرك"], ["g3","الدخيلة"], ["g3","العجمي"], ["g3","برج العرب"], ["g3","العامرية"], ["g3","أبو قير"],
+    ["g4","بنها"], ["g4","شبرا الخيمة"], ["g4","قليوب"], ["g4","القناطر الخيرية"], ["g4","طوخ"], ["g4","قها"], ["g4","كفر شكر"], ["g4","شبين القناطر"], ["g4","الخانكة"], ["g4","الخصوص"], ["g4","العبور"],
+    ["g5","المنصورة"], ["g5","طلخا"], ["g5","ميت غمر"], ["g5","دكرنس"], ["g5","أجا"], ["g5","السنبلاوين"], ["g5","بلقاس"], ["g5","شربين"], ["g5","المنزلة"], ["g5","المطرية"], ["g5","نبروه"], ["g5","جمصة"],
+    ["g6","طنطا"], ["g6","المحلة الكبرى"], ["g6","كفر الزيات"], ["g6","زفتى"], ["g6","السنطة"], ["g6","بسيون"], ["g6","قطور"], ["g6","سمنود"],
+    ["g7","الزقازيق"], ["g7","العاشر من رمضان"], ["g7","بلبيس"], ["g7","منيا القمح"], ["g7","ههيا"], ["g7","أبو كبير"], ["g7","فاقوس"], ["g7","الحسينية"], ["g7","ديرب نجم"], ["g7","الإبراهيمية"], ["g7","كفر صقر"], ["g7","أولاد صقر"], ["g7","القرين"], ["g7","القنايات"], ["g7","مشتول السوق"],
+    ["g8","شبين الكوم"], ["g8","منوف"], ["g8","أشمون"], ["g8","الباجور"], ["g8","قويسنا"], ["g8","بركة السبع"], ["g8","تلا"], ["g8","الشهداء"], ["g8","سرس الليان"], ["g8","مدينة السادات"],
+    ["g9","دمنهور"], ["g9","كفر الدوار"], ["g9","رشيد"], ["g9","إدكو"], ["g9","أبو حمص"], ["g9","حوش عيسى"], ["g9","الدلنجات"], ["g9","كوم حمادة"], ["g9","بدر"], ["g9","وادي النطرون"], ["g9","إيتاي البارود"], ["g9","شبراخيت"], ["g9","المحمودية"], ["g9","الرحمانية"], ["g9","أبو المطامير"], ["g9","النوبارية"],
+    ["g10","كفر الشيخ"], ["g10","دسوق"], ["g10","فوه"], ["g10","مطوبس"], ["g10","بلطيم"], ["g10","الحامول"], ["g10","بيلا"], ["g10","الرياض"], ["g10","سيدي سالم"], ["g10","قلين"],
+    ["g11","دمياط"], ["g11","دمياط الجديدة"], ["g11","رأس البر"], ["g11","فارسكور"], ["g11","الزرقا"], ["g11","كفر سعد"], ["g11","كفر البطيخ"], ["g11","عزبة البرج"], ["g11","السرو"], ["g11","ميت أبو غالب"],
+    ["g12","بورسعيد"], ["g12","بورفؤاد"], ["g12","حي الشرق"], ["g12","حي العرب"], ["g12","حي المناخ"], ["g12","حي الضواحي"], ["g12","حي الزهور"], ["g12","حي الجنوب"],
+    ["g13","الإسماعيلية"], ["g13","فايد"], ["g13","القنطرة شرق"], ["g13","القنطرة غرب"], ["g13","التل الكبير"], ["g13","أبو صوير"], ["g13","القصاصين"],
+    ["g14","حي السويس"], ["g14","حي الأربعين"], ["g14","حي عتاقة"], ["g14","حي الجناين"], ["g14","حي فيصل"],
+    ["g15","العريش"], ["g15","بئر العبد"], ["g15","الشيخ زويد"], ["g15","رفح"], ["g15","الحسنة"], ["g15","نخل"],
+    ["g16","شرم الشيخ"], ["g16","دهب"], ["g16","نويبع"], ["g16","طابا"], ["g16","الطور"], ["g16","رأس سدر"], ["g16","سانت كاترين"], ["g16","أبو رديس"], ["g16","أبو زنيمة"],
+    ["g17","الفيوم"], ["g17","سنورس"], ["g17","إطسا"], ["g17","طامية"], ["g17","أبشواي"], ["g17","يوسف الصديق"], ["g17","الفيوم الجديدة"],
+    ["g18","بني سويف"], ["g18","بني سويف الجديدة"], ["g18","الواسطى"], ["g18","ناصر"], ["g18","إهناسيا"], ["g18","ببا"], ["g18","سمسطا"], ["g18","الفشن"],
+    ["g19","المنيا"], ["g19","المنيا الجديدة"], ["g19","ملوي"], ["g19","بني مزار"], ["g19","مطاي"], ["g19","سمالوط"], ["g19","أبو قرقاص"], ["g19","دير مواس"], ["g19","مغاغة"], ["g19","العدوة"],
+    ["g20","أسيوط"], ["g20","أسيوط الجديدة"], ["g20","ديروط"], ["g20","منفلوط"], ["g20","القوصية"], ["g20","أبنوب"], ["g20","الفتح"], ["g20","ساحل سليم"], ["g20","البداري"], ["g20","صدفا"], ["g20","الغنايم"], ["g20","أبو تيج"],
+    ["g21","سوهاج"], ["g21","سوهاج الجديدة"], ["g21","أخميم"], ["g21","جرجا"], ["g21","طهطا"], ["g21","طما"], ["g21","المراغة"], ["g21","ساقلتة"], ["g21","المنشاة"], ["g21","دار السلام"], ["g21","البلينا"], ["g21","جهينة"],
+    ["g22","قنا"], ["g22","قنا الجديدة"], ["g22","نجع حمادي"], ["g22","دشنا"], ["g22","قوص"], ["g22","نقادة"], ["g22","فرشوط"], ["g22","أبو تشت"], ["g22","الوقف"],
+    ["g23","الأقصر"], ["g23","طيبة الجديدة"], ["g23","إسنا"], ["g23","أرمنت"], ["g23","القرنة"], ["g23","الزينية"], ["g23","البياضية"],
+    ["g24","أسوان"], ["g24","أسوان الجديدة"], ["g24","كوم أمبو"], ["g24","إدفو"], ["g24","دراو"], ["g24","نصر النوبة"], ["g24","أبو سمبل"],
+    ["g25","الغردقة"], ["g25","سفاجا"], ["g25","القصير"], ["g25","مرسى علم"], ["g25","رأس غارب"], ["g25","الشلاتين"], ["g25","حلايب"],
+    ["g26","الخارجة"], ["g26","الداخلة"], ["g26","الفرافرة"], ["g26","باريس"], ["g26","بلاط"],
+    ["g27","مرسى مطروح"], ["g27","الحمام"], ["g27","العلمين"], ["g27","الضبعة"], ["g27","النجيلة"], ["g27","سيدي براني"], ["g27","السلوم"], ["g27","سيوة"]
+  ].map(([governorateId,name],i)=>({id:"d"+(i+1),name,governorateId,distanceKm:10}));
+  return { country: "مصر", governorates: govs, districts: dists };
+}
+function loadLocations(){
+  let stored = null;
+  try {
+    const raw = localStorage.getItem(LOCATIONS_KEY);
+    if (raw) stored = JSON.parse(raw);
+  } catch(e) {}
+  if (stored && typeof stored === "object") {
+    // Merge with seed defaults instead of reseeding, so a saved
+    // country is never wiped just because another field is missing.
+    const seed = seedLocations();
+    // Merge in any of the 27 Egyptian governorates missing from stored
+    // data (by name, no duplicates), keeping existing governorates,
+    // districts and the saved country untouched.
+    const governorates = Array.isArray(stored.governorates) ? stored.governorates.slice() : seed.governorates.slice();
+    const existingNames = new Set(governorates.map(g=>String(g && g.name || "").trim()));
+    const existingIds = new Set(governorates.map(g=>g && g.id));
+    let addedGov = false;
+    seed.governorates.forEach(g=>{
+      if (!existingNames.has(g.name)) {
+        const id = existingIds.has(g.id) ? "g" + Date.now() + Math.floor(Math.random()*100000) : g.id;
+        governorates.push({ id, name: g.name });
+        existingNames.add(g.name); existingIds.add(id); addedGov = true;
+      }
+    });
+    const districts = (Array.isArray(stored.districts) ? stored.districts : []).map(d=>Object.assign({}, d, {distanceKm: (d && d.distanceKm!==null && d.distanceKm!=="" && isFinite(Number(d.distanceKm)) && Number(d.distanceKm)>0) ? Number(d.distanceKm) : 10}));
+    // Merge seed districts/cities under each governorate (by governorate
+    // name + district name, no duplicates); new ones default to 10 km circular radius.
+    const govIdByName = {};
+    governorates.forEach(g=>{ govIdByName[String(g.name||"").trim()] = g.id; });
+    const seedGovNameById = {};
+    seed.governorates.forEach(g=>{ seedGovNameById[g.id] = g.name; });
+    const existingDistricts = new Set(districts.map(d=>d.governorateId + "|" + String(d.name||"").trim()));
+    const existingDistrictIds = new Set(districts.map(d=>d.id));
+    let addedDistrict = false;
+    seed.districts.forEach(d=>{
+      const govId = govIdByName[seedGovNameById[d.governorateId]];
+      if (!govId) return;
+      const key = govId + "|" + d.name;
+      if (!existingDistricts.has(key)) {
+        const id = existingDistrictIds.has(d.id) ? "d" + Date.now() + Math.floor(Math.random()*100000) : d.id;
+        districts.push({ id, name: d.name, governorateId: govId, distanceKm: 10 });
+        existingDistricts.add(key); existingDistrictIds.add(id); addedDistrict = true;
+      }
+    });
+    const merged = {
+      country: (typeof stored.country === "string" && stored.country.trim()) ? stored.country : seed.country,
+      governorates,
+      districts
+    };
+    const defaultedDistance = Array.isArray(stored.districts) && stored.districts.some(d=>!(d && d.distanceKm!==null && d.distanceKm!=="" && isFinite(Number(d.distanceKm)) && Number(d.distanceKm)>0));
+    if (addedGov || addedDistrict || defaultedDistance) { try { localStorage.setItem(LOCATIONS_KEY, JSON.stringify(merged)); } catch(e) {} }
+    return merged;
+  }
+  const seed = seedLocations();
+  try { localStorage.setItem(LOCATIONS_KEY, JSON.stringify(seed)); } catch(e) {}
+  return seed;
+}
+function saveLocations(loc){
+  try {
+    localStorage.setItem(LOCATIONS_KEY, JSON.stringify(loc));
+    // Verify the write actually landed (preview/file origins can drop it).
+    const back = JSON.parse(localStorage.getItem(LOCATIONS_KEY) || "null");
+    return !!(back && back.country === loc.country);
+  } catch(e) { return false; }
+}
+// If the user typed a country but has not pressed save yet, fold it into
+// any other locations save so it is not lost/overwritten by render.
+function applyPendingCountry(loc){
+  const el = document.getElementById("locCountry");
+  const typed = el ? el.value.trim() : "";
+  if (countryDirty && typed) loc.country = typed;
+  return loc;
+}
+function locationsMsg(text, ok){
+  const m = document.getElementById("locationsMsg");
+  m.style.color = ok ? "#2b8a3e" : "#c92a2a";
+  m.textContent = text;
+}
+function govNameById(loc, id){
+  const g = loc.governorates.find(g=>g.id===id);
+  return g ? g.name : "—";
+}
+function showOnMap(query, label, govName){
+  if (!query) return;
+  const link = document.getElementById("districtMapLink");
+  if (link) link.href = "https://maps.google.com/maps?q=" + encodeURIComponent(query);
+  const title = document.getElementById("districtMapTitle");
+  if (title) title.textContent = label || query;
+  const el = document.getElementById("districtMapLabel");
+  if (el) el.textContent = "المكان المختار: " + (label || query) + " — اضغط الزر لفتحه على خريطة جوجل.";
+}
+function showDistrictOnMap(id){
+  const loc = loadLocations();
+  const d = loc.districts.find(d=>d.id===id);
+  if (!d) return;
+  const gov = govNameById(loc, d.governorateId);
+  const country = loc.country || "مصر";
+  const distLabel = " — نطاق التوصيل الدائري: " + Number(d.distanceKm || 10).toLocaleString("ar-EG") + " كم";
+  showOnMap([d.name, gov, country].filter(x=>x && x!=="—").join(", "), d.name + "، " + gov + "، " + country + distLabel, gov);
+}
+function showGovernorateOnMap(id){
+  const loc = loadLocations();
+  const g = loc.governorates.find(g=>g.id===id);
+  if (!g) return;
+  const country = loc.country || "مصر";
+  showOnMap(g.name + ", " + country, g.name + "، " + country, g.name);
+}
+function renderLocations(){
+  const loc = loadLocations();
+  const countryEl = document.getElementById("locCountry");
+  // Never overwrite what the user is typing / has not saved yet.
+  if (!countryDirty) countryEl.value = loc.country || "مصر";
+  const savedEl = document.getElementById("locCountrySaved");
+  if (savedEl) savedEl.textContent = "الدولة المحفوظة حاليًا: " + (loc.country || "مصر");
+
+  document.getElementById("govBody").innerHTML = loc.governorates.length
+    ? loc.governorates.map(g=>`<tr onclick="showGovernorateOnMap('${esc(g.id)}')" style="cursor:pointer" title="عرض على الخريطة">
+        <td><strong>${esc(g.name)}</strong></td>
+        <td>${loc.districts.filter(d=>d.governorateId===g.id).length}</td>
+        <td><div class="row" style="flex-wrap:nowrap">
+          <button class="ghost" onclick="event.stopPropagation();showGovernorateOnMap('${esc(g.id)}')">على الخريطة</button>
+          <button class="ghost" onclick="event.stopPropagation();editGovernorate('${esc(g.id)}')">تعديل</button>
+          <button class="red" onclick="event.stopPropagation();deleteGovernorate('${esc(g.id)}')">حذف</button>
+        </div></td></tr>`).join("")
+    : `<tr><td colspan="3" class="muted">لا توجد محافظات بعد.</td></tr>`;
+
+  const govOptions = loc.governorates.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+  const districtGov = document.getElementById("districtGov");
+  const prevGov = districtGov.value;
+  districtGov.innerHTML = govOptions || `<option value="">— أضف محافظة الأول —</option>`;
+  if (prevGov && loc.governorates.some(g=>g.id===prevGov)) districtGov.value = prevGov;
+
+  const filter = document.getElementById("districtFilter");
+  const prevFilter = filter.value;
+  filter.innerHTML = `<option value="">كل المحافظات</option>` + govOptions;
+  if (prevFilter && loc.governorates.some(g=>g.id===prevFilter)) filter.value = prevFilter;
+
+  const districts = loc.districts.filter(d=>!filter.value || d.governorateId===filter.value);
+  document.getElementById("districtBody").innerHTML = districts.length
+    ? districts.map(d=>`<tr onclick="showDistrictOnMap('${esc(d.id)}')" style="cursor:pointer" title="عرض على الخريطة">
+        <td><strong>${esc(d.name)}</strong></td>
+        <td>${esc(govNameById(loc, d.governorateId))}</td>
+        <td><span class="badge">${Number(d.distanceKm || 10).toLocaleString("ar-EG")} كم</span></td>
+        <td><div class="row" style="flex-wrap:nowrap">
+          <button class="ghost" onclick="event.stopPropagation();showDistrictOnMap('${esc(d.id)}')">على الخريطة</button>
+          <button class="ghost" onclick="event.stopPropagation();editDistrict('${esc(d.id)}')">تعديل</button>
+          <button class="red" onclick="event.stopPropagation();deleteDistrict('${esc(d.id)}')">حذف</button>
+        </div></td></tr>`).join("")
+    : `<tr><td colspan="4" class="muted">لا توجد أحياء${filter.value?" في المحافظة دي":" بعد"}.</td></tr>`;
+}
+function saveCountry(){
+  const el = document.getElementById("locCountry");
+  const country = el.value.trim();
+  if (!country) { locationsMsg("اكتب اسم الدولة.", false); return; }
+  const loc = loadLocations();
+  loc.country = country;
+  if (!saveLocations(loc)) {
+    locationsMsg("ما اتحفظتش الدولة — المتصفح مانع التخزين المحلي في الصفحة دي. افتحها من السيرفر المحلي وجرب تاني.", false);
+    return;
+  }
+  countryDirty = false;
+  el.value = loadLocations().country; // show exactly what was saved
+  renderLocations();
+  locationsMsg("تم حفظ الدولة: " + country + " ✓", true);
+}
+function saveGovernorate(){
+  const name = document.getElementById("govName").value.trim();
+  if (!name) { locationsMsg("اكتب اسم المحافظة.", false); return; }
+  const loc = loadLocations();
+  if (loc.governorates.some(g=>g.name===name && g.id!==editingGovId)) {
+    locationsMsg("المحافظة دي موجودة بالفعل.", false); return;
+  }
+  if (editingGovId) {
+    const g = loc.governorates.find(g=>g.id===editingGovId);
+    if (!g) { locationsMsg("المحافظة غير موجودة.", false); return; }
+    g.name = name;
+    applyPendingCountry(loc); saveLocations(loc); countryDirty = false; cancelEditGovernorate(); renderLocations();
+    locationsMsg("تم حفظ تعديل المحافظة ✓", true);
+  } else {
+    loc.governorates.push({ id: "g"+Date.now(), name });
+    applyPendingCountry(loc); saveLocations(loc); countryDirty = false;
+    document.getElementById("govName").value = "";
+    renderLocations();
+    locationsMsg("تمت إضافة المحافظة ✓", true);
+  }
+}
+function editGovernorate(id){
+  const g = loadLocations().governorates.find(g=>g.id===id);
+  if (!g) return;
+  editingGovId = id;
+  document.getElementById("govName").value = g.name;
+  document.getElementById("govSaveBtn").textContent = "حفظ التعديل";
+  document.getElementById("govCancelBtn").style.display = "";
+  document.getElementById("govName").focus();
+  locationsMsg("بتعدّل المحافظة: " + g.name, true);
+}
+function cancelEditGovernorate(){
+  editingGovId = null;
+  document.getElementById("govName").value = "";
+  document.getElementById("govSaveBtn").textContent = "إضافة محافظة";
+  document.getElementById("govCancelBtn").style.display = "none";
+}
+function deleteGovernorate(id){
+  const loc = loadLocations();
+  const g = loc.governorates.find(g=>g.id===id);
+  if (!g) return;
+  const count = loc.districts.filter(d=>d.governorateId===id).length;
+  const warn = count ? " وهيتحذف معاها " + count + " حي تابع ليها." : "";
+  if (!confirm("حذف المحافظة «"+g.name+"»؟"+warn)) return;
+  loc.governorates = loc.governorates.filter(g=>g.id!==id);
+  loc.districts = loc.districts.filter(d=>d.governorateId!==id);
+  applyPendingCountry(loc); saveLocations(loc); countryDirty = false;
+  if (editingGovId===id) cancelEditGovernorate();
+  if (editingDistrictId && !loc.districts.some(d=>d.id===editingDistrictId)) cancelEditDistrict();
+  renderLocations();
+  locationsMsg("تم حذف المحافظة ✓", true);
+}
+function saveDistrict(){
+  const governorateId = document.getElementById("districtGov").value;
+  const name = document.getElementById("districtName").value.trim();
+  const distanceKm = Number(document.getElementById("districtDistanceKm").value);
+  if (!governorateId) { locationsMsg("اختار المحافظة الأول.", false); return; }
+  if (!name) { locationsMsg("اكتب اسم الحي.", false); return; }
+  if (!isFinite(distanceKm) || distanceKm <= 0 || distanceKm > 200) { locationsMsg("اكتب مسافة / نطاق التوصيل الدائري بالكيلومتر (رقم أكبر من صفر).", false); document.getElementById("districtDistanceKm").focus(); return; }
+  const loc = loadLocations();
+  if (!loc.governorates.some(g=>g.id===governorateId)) { locationsMsg("المحافظة غير موجودة.", false); return; }
+  if (loc.districts.some(d=>d.name===name && d.governorateId===governorateId && d.id!==editingDistrictId)) {
+    locationsMsg("الحي ده موجود بالفعل في المحافظة دي.", false); return;
+  }
+  if (editingDistrictId) {
+    const d = loc.districts.find(d=>d.id===editingDistrictId);
+    if (!d) { locationsMsg("الحي غير موجود.", false); return; }
+    d.name = name; d.governorateId = governorateId; d.distanceKm = distanceKm;
+    applyPendingCountry(loc); saveLocations(loc); countryDirty = false; cancelEditDistrict(); renderLocations();
+    locationsMsg("تم حفظ تعديل الحي ✓", true);
+  } else {
+    loc.districts.push({ id: "d"+Date.now(), name, governorateId, distanceKm });
+    applyPendingCountry(loc); saveLocations(loc); countryDirty = false;
+    document.getElementById("districtName").value = "";
+    document.getElementById("districtDistanceKm").value = "10";
+    renderLocations();
+    locationsMsg("تمت إضافة الحي ✓", true);
+  }
+}
+function editDistrict(id){
+  const d = loadLocations().districts.find(d=>d.id===id);
+  if (!d) return;
+  editingDistrictId = id;
+  document.getElementById("districtGov").value = d.governorateId;
+  document.getElementById("districtName").value = d.name;
+  document.getElementById("districtDistanceKm").value = d.distanceKm ?? 10;
+  document.getElementById("districtSaveBtn").textContent = "حفظ التعديل";
+  document.getElementById("districtCancelBtn").style.display = "";
+  document.getElementById("districtName").focus();
+  locationsMsg("بتعدّل الحي: " + d.name, true);
+}
+function cancelEditDistrict(){
+  editingDistrictId = null;
+  document.getElementById("districtName").value = "";
+  document.getElementById("districtDistanceKm").value = "10";
+  document.getElementById("districtSaveBtn").textContent = "إضافة حي";
+  document.getElementById("districtCancelBtn").style.display = "none";
+}
+function deleteDistrict(id){
+  const loc = loadLocations();
+  const d = loc.districts.find(d=>d.id===id);
+  if (!d) return;
+  if (!confirm("حذف الحي «"+d.name+"»؟")) return;
+  loc.districts = loc.districts.filter(d=>d.id!==id);
+  applyPendingCountry(loc); saveLocations(loc); countryDirty = false;
+  if (editingDistrictId===id) cancelEditDistrict();
+  renderLocations();
+  locationsMsg("تم حذف الحي ✓", true);
+}
+renderLocations();
+
+function render(){ state = loadState(); renderStats(); renderCategories(); renderOrders(); renderItems(); }
+render();
+window.addEventListener("storage", function(e){ if(e.key===SETTINGS_KEY){ settings = loadSettings(); renderSettings(); } if(e.key===USERS_KEY){ renderUsers(); } if(e.key===LOCATIONS_KEY){ renderLocations(); } render(); }); // live updates
+</script>
+
+<script>
+function sidebarActivate(link){document.querySelectorAll(".sidebar a").forEach(function(a){a.classList.remove("active")});if(link)link.classList.add("active");}
+function sidebarGo(event,link,targetId){event.preventDefault();sidebarActivate(link);var el=document.getElementById(targetId);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+function sidebarPlaceholder(event,link,title){event.preventDefault();sidebarActivate(link);var sec=document.getElementById("placeholderSection");document.getElementById("placeholderTitle").textContent=title;sec.style.display="block";sec.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+</script>
+</body></html>

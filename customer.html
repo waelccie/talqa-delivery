@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلقة — تطبيق العميل</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff8f0;color:#212529;direction:rtl}
+header{background:linear-gradient(135deg,#e8590c,#f08c00);color:#fff;padding:18px 20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+header h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.92}
+nav{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.2);padding:6px 14px;border-radius:999px;font-weight:600}nav a.active{background:#fff;color:#e8590c}
+main{max-width:1100px;margin:0 auto;padding:20px}
+h2{margin:24px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #ffe8cc;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.tile{width:54px;height:54px;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;margin-bottom:10px}
+.price{color:#e8590c;font-weight:800;font-size:18px}.muted{color:#868e96;font-size:14px}
+button{background:#e8590c;color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:inherit}
+button:hover{background:#d9480f}button.ghost{background:#fff;color:#e8590c;border:1px solid #e8590c}button.green{background:#2b8a3e}button.red{background:#c92a2a}button:disabled{opacity:.5;cursor:default}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{background:#fff;border:1px solid #ffd8a8;border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:600}.chip.active{background:#e8590c;color:#fff}
+input,select,textarea{width:100%;padding:10px;border:1px solid #dee2e6;border-radius:10px;font-family:inherit;margin:4px 0 12px;background:#fff}
+label{font-weight:700;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.badge{display:inline-block;background:#fff4e6;color:#e8590c;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.badge.done{background:#ebfbee;color:#2b8a3e}.badge.bad{background:#fff5f5;color:#c92a2a}
+.cartbar{position:sticky;bottom:14px;background:#212529;color:#fff;border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+.empty{text-align:center;color:#868e96;padding:36px;background:#fff;border-radius:16px;border:1px dashed #ffd8a8}
+.order{border-inline-start:5px solid #f08c00}.order.delivered{border-inline-start-color:#2b8a3e}.order.rejected{border-inline-start-color:#c92a2a;opacity:.7}
+ul.items{margin:8px 0;padding-inline-start:18px}footer{text-align:center;color:#868e96;padding:24px;font-size:14px}
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.hub a{text-decoration:none;color:inherit}.hub .card{transition:transform .15s}.hub .card:hover{transform:translateY(-3px)}
+html,body{direction:rtl;text-align:right}
+</style></head>
+<body>
+<header><h1>طلقة — العميل</h1><p>اطلب من مطاعم وأسواق ومحلات منطقتك</p>
+<nav><a href="index.html">الرئيسية</a><a class="active" href="customer.html">العميل</a><a href="restaurant.html">المطاعم</a><a href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></nav></header>
+<main>
+  <h2>التصنيفات الأساسية</h2>
+  <div class="grid" id="cats"></div>
+
+  <h2>المطابخ</h2>
+  <div class="chips" id="cuisines"></div>
+
+  <h2 id="menuTitle">الأصناف</h2>
+  <div class="grid" id="items"></div>
+
+  <h2>سلة الطلب</h2>
+  <div class="card" id="cartBox"></div>
+  <div class="card" style="margin-top:14px">
+    <h3>بيانات التوصيل</h3>
+    <div class="row"><div><label>الاسم</label><input id="custName" placeholder="اسمك"></div>
+    <div><label>رقم الهاتف</label><input id="custPhone" placeholder="01xxxxxxxxx"></div></div>
+    <label>العنوان</label><input id="custAddr" placeholder="الشارع، المنطقة، علامة مميزة">
+    <label>ملاحظات</label><textarea id="custNotes" rows="2" placeholder="أي طلبات خاصة؟"></textarea>
+  </div>
+  <div class="cartbar"><span id="cartTotal">السلة فارغة</span><button id="placeBtn" onclick="placeOrder()">تأكيد الطلب</button></div>
+
+  <h2>طلباتي</h2>
+  <div id="myOrders"></div>
+</main>
+<footer>طلقة Talqa — تطبيق العميل</footer>
+<script>/* طلقة Talqa — shared state (localStorage)
+   All 3 apps read/write the same key when served from the same origin
+   (e.g. python3 -m http.server). Opening via file:// usually also
+   shares localStorage per directory in most browsers, but a local
+   server is the reliable way. */
+const TALQA_KEY = "talqa_state_v1";
+
+const CATEGORIES = [
+  { id: "restaurants", name: "مطاعم", icon: "م", color: "#e8590c" },
+  { id: "markets", name: "أسواق وخضار وفاكهة", icon: "س", color: "#2b8a3e" },
+  { id: "meat", name: "محلات لحوم", icon: "ل", color: "#c92a2a" },
+  { id: "fish", name: "محلات أسماك", icon: "أ", color: "#1971c2" },
+  { id: "sweets", name: "حلويات", icon: "ح", color: "#a61e4d" },
+  { id: "pharmacies", name: "صيدليات", icon: "ص", color: "#0b7285" },
+  { id: "homemade", name: "أكلات منزلية", icon: "ب", color: "#e67700" },
+];
+const CUISINES = ["الكل", "مصري", "يمني", "سوري", "صيني", "مغربي", "سوداني"];
+const STATUS = {
+  new: "جديد — بانتظار قبول المطعم",
+  accepted: "المطعم قبل الطلب",
+  preparing: "قيد التحضير",
+  ready: "جاهز — بانتظار مندوب",
+  assigned: "المندوب قبل التوصيل",
+  picked: "المندوب استلم وفي الطريق",
+  delivered: "تم التوصيل",
+  rejected: "مرفوض من المطعم",
+};
+
+function seedState() {
+  return {
+    items: [
+      { id: "i1", store: "مندي حضرموت", category: "restaurants", cuisine: "يمني", name: "مندي لحم", desc: "لحم مندي مع أرز بسمتي مدخن وصوص حار", price: 320, available: true },
+      { id: "i2", store: "مندي حضرموت", category: "restaurants", cuisine: "يمني", name: "فحسة يمنية", desc: "لحم بقري في حجر ساخن مع خبز ملوح", price: 280, available: true },
+      { id: "i3", store: "شاميات دمشق", category: "restaurants", cuisine: "سوري", name: "شاورما سوري كبير", desc: "دجاج متبل، ثومية، بطاطس، مخلل", price: 110, available: true },
+      { id: "i4", store: "شاميات دمشق", category: "restaurants", cuisine: "سوري", name: "فتة شاورما", desc: "أرز بسمتي وشاورما دجاج وصوص ثوم", price: 160, available: true },
+      { id: "i5", store: "بكين هاوس", category: "restaurants", cuisine: "صيني", name: "نودلز بالدجاج", desc: "نودلز صيني بالخضار وصوص الصويا", price: 140, available: true },
+      { id: "i6", store: "بكين هاوس", category: "restaurants", cuisine: "صيني", name: "سبرينج رولز (6 قطع)", desc: "خضار مقرمش مع صوص حلو حار", price: 85, available: true },
+      { id: "i7", store: "طاجين المغرب", category: "restaurants", cuisine: "مغربي", name: "طاجين لحم بالبرقوق", desc: "لحم مطهو ببطء مع برقوق ولوز محمص", price: 350, available: true },
+      { id: "i8", store: "طاجين المغرب", category: "restaurants", cuisine: "مغربي", name: "كسكس بالخضار", desc: "كسكس مغربي بالخضار والحمص", price: 180, available: true },
+      { id: "i9", store: "أم درمان", category: "restaurants", cuisine: "سوداني", name: "عصيدة بالتقلية", desc: "عصيدة ذرة مع ملاح تقلية سوداني", price: 120, available: true },
+      { id: "i10", store: "أم درمان", category: "restaurants", cuisine: "سوداني", name: "شية لحم سودانية", desc: "لحم مشوي على الفحم مع شطة", price: 260, available: true },
+      { id: "i11", store: "كشري التحرير ستايل", category: "restaurants", cuisine: "مصري", name: "كشري كبير", desc: "أرز وعدس ومكرونة وبصل مقرمش", price: 55, available: true },
+      { id: "i12", store: "سوق الخضار الطازج", category: "markets", cuisine: "", name: "طماطم بلدي (1 كجم)", desc: "طماطم طازجة يوم بيوم", price: 25, available: true },
+      { id: "i13", store: "سوق الخضار الطازج", category: "markets", cuisine: "", name: "مانجو عويس (1 كجم)", desc: "مانجو عويس فاخرة", price: 90, available: true },
+      { id: "i14", store: "جزارة الأمانة", category: "meat", cuisine: "", name: "لحم بقري بلدي (1 كجم)", desc: "قطعية موزة طازجة", price: 420, available: true },
+      { id: "i15", store: "أسماك النيل", category: "fish", cuisine: "", name: "بلطي مقلي (1 كجم)", desc: "بلطي طازج مقلي جاهز", price: 180, available: true },
+      { id: "i16", store: "حلواني الشرق", category: "sweets", cuisine: "", name: "كنافة نابلسية (نصف كجم)", desc: "جبنة عكاوي وقطر خفيف", price: 150, available: true },
+      { id: "i17", store: "صيدلية الشفاء", category: "pharmacies", cuisine: "", name: "فيتامين C فوار", desc: "20 قرص فوار", price: 95, available: true },
+      { id: "i18", store: "مطبخ أم أحمد", category: "homemade", cuisine: "مصري", name: "محشي مشكل بيتي", desc: "كرنب وورق عنب وفلفل — طعم البيت", price: 170, available: true },
+      { id: "i19", store: "مطبخ أم أحمد", category: "homemade", cuisine: "مصري", name: "ملوخية بالأرانب", desc: "ملوخية خضراء مع أرز وأرنب محمر", price: 290, available: true },
+    ],
+    orders: [],
+    seq: 1000,
+  };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(TALQA_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* fall through to seed */ }
+  const s = seedState();
+  saveState(s);
+  return s;
+}
+function saveState(s) { localStorage.setItem(TALQA_KEY, JSON.stringify(s)); }
+function money(n) { return Number(n).toLocaleString("ar-EG") + " ج.م"; }
+function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : id; }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function resetDemo() {
+  if (confirm("تصفير بيانات التجربة والرجوع للبيانات الافتراضية؟")) {
+    localStorage.removeItem(TALQA_KEY);
+    location.reload();
+  }
+}
+</script>
+<script>
+let state = loadState();
+let activeCat = "restaurants", activeCuisine = "الكل";
+let cart = {}; // itemId -> qty
+const DELIVERY_FEE = 25;
+
+function renderCats(){
+  document.getElementById("cats").innerHTML = CATEGORIES.map(c =>
+    `<div class="card" style="cursor:pointer;${activeCat===c.id?'outline:3px solid #e8590c':''}" onclick="setCat('${c.id}')">
+       <div class="tile" style="background:${c.color}">${c.icon}</div><strong>${c.name}</strong></div>`).join("");
+}
+function renderCuisines(){
+  document.getElementById("cuisines").innerHTML = CUISINES.map(c =>
+    `<span class="chip ${activeCuisine===c?'active':''}" onclick="setCuisine('${c}')">${c==="الكل"?"كل المطابخ":"المطبخ "+c}</span>`).join("");
+}
+function setCat(id){ activeCat=id; render(); }
+function setCuisine(c){ activeCuisine=c; render(); }
+
+function renderItems(){
+  state = loadState();
+  const list = state.items.filter(i => i.available && i.category===activeCat &&
+    (activeCuisine==="الكل" || !i.cuisine || i.cuisine===activeCuisine));
+  document.getElementById("menuTitle").textContent = "الأصناف — " + catName(activeCat);
+  document.getElementById("items").innerHTML = list.length ? list.map(i =>
+    `<div class="card"><span class="badge">${esc(i.store)}</span>
+     ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}
+     <h3>${esc(i.name)}</h3><p class="muted">${esc(i.desc)}</p>
+     <div class="row"><span class="price">${money(i.price)}</span>
+     <button onclick="addToCart('${i.id}')">أضف للسلة ${cart[i.id]?"("+cart[i.id]+")":""}</button></div></div>`).join("")
+    : `<div class="empty">لا توجد أصناف متاحة في هذا التصنيف حاليًا.</div>`;
+}
+function addToCart(id){ cart[id]=(cart[id]||0)+1; renderItems(); renderCart(); }
+function setQty(id,q){ if(q<=0) delete cart[id]; else cart[id]=q; renderItems(); renderCart(); }
+function cartLines(){
+  return Object.entries(cart).map(([id,qty])=>{
+    const item = state.items.find(i=>i.id===id); return item?{item,qty}:null;
+  }).filter(Boolean);
+}
+function renderCart(){
+  const lines = cartLines();
+  const subtotal = lines.reduce((s,l)=>s+l.item.price*l.qty,0);
+  document.getElementById("cartBox").innerHTML = lines.length
+    ? lines.map(l=>`<div class="row" style="align-items:center">
+        <span>${esc(l.item.name)} <span class="muted">(${esc(l.item.store)})</span></span>
+        <span><button class="ghost" onclick="setQty('${l.item.id}',${l.qty-1})">−</button>
+        <strong> ${l.qty} </strong>
+        <button class="ghost" onclick="setQty('${l.item.id}',${l.qty+1})">+</button></span>
+        <span class="price">${money(l.item.price*l.qty)}</span></div>`).join("<hr>")
+      + `<hr><p>المجموع: <strong>${money(subtotal)}</strong> + رسوم توصيل ${money(DELIVERY_FEE)} = <strong>${money(subtotal+DELIVERY_FEE)}</strong></p>`
+    : `<p class="muted">السلة فارغة — أضف أصنافًا من القائمة أعلاه.</p>`;
+  document.getElementById("cartTotal").textContent = lines.length
+    ? `الإجمالي شامل التوصيل: ${money(subtotal+DELIVERY_FEE)}` : "السلة فارغة";
+  document.getElementById("placeBtn").disabled = !lines.length;
+}
+function placeOrder(){
+  const name=document.getElementById("custName").value.trim(),
+        phone=document.getElementById("custPhone").value.trim(),
+        addr=document.getElementById("custAddr").value.trim();
+  if(!name||!phone||!addr){ alert("من فضلك أكمل الاسم ورقم الهاتف والعنوان."); return; }
+  state = loadState();
+  const lines = cartLines(); if(!lines.length) return;
+  const subtotal = lines.reduce((s,l)=>s+l.item.price*l.qty,0);
+  const order = {
+    id: "TQ-" + (++state.seq), createdAt: new Date().toISOString(), status: "new",
+    customer: { name, phone, address: addr, notes: document.getElementById("custNotes").value.trim() },
+    lines: lines.map(l=>({ itemId:l.item.id, name:l.item.name, store:l.item.store, price:l.item.price, qty:l.qty })),
+    subtotal, deliveryFee: DELIVERY_FEE, total: subtotal + DELIVERY_FEE, courier: "",
+  };
+  state.orders.unshift(order); saveState(state);
+  cart = {}; render();
+  alert("تم استلام طلبك رقم " + order.id + " — بانتظار قبول المطعم.");
+  document.getElementById("myOrders").scrollIntoView({behavior:"smooth"});
+}
+function renderOrders(){
+  state = loadState();
+  document.getElementById("myOrders").innerHTML = state.orders.length
+    ? state.orders.map(o=>`<div class="card order ${o.status}" style="margin-bottom:12px">
+        <div class="row"><strong>طلب ${o.id}</strong>
+        <span class="badge ${o.status==="delivered"?"done":o.status==="rejected"?"bad":""}">${STATUS[o.status]}</span>
+        <span class="price">${money(o.total)}</span></div>
+        <ul class="items">${o.lines.map(l=>`<li>${esc(l.name)} × ${l.qty} — ${esc(l.store)}</li>`).join("")}</ul>
+        <p class="muted">${esc(o.customer.name)} — ${esc(o.customer.address)}${o.courier?" — المندوب: "+esc(o.courier):""}</p></div>`).join("")
+    : `<div class="empty">لا توجد طلبات بعد.</div>`;
+}
+function render(){ renderCats(); renderCuisines(); renderItems(); renderCart(); renderOrders(); }
+render();
+window.addEventListener("storage", render); // live updates from other apps/tabs
+</script>
+</body></html>
