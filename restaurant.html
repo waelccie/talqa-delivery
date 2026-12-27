@@ -31,8 +31,36 @@ html,body{direction:rtl;text-align:right}
 </style></head>
 <body>
 <header><h1>طلقة — المطاعم والمحلات</h1><p>إضافة الأصناف والأسعار وقبول الطلبات</p>
-<nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a class="active" href="restaurant.html">المطاعم</a><a href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></nav></header>
+<nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a class="active" href="restaurant.html">المطاعم</a><a href="#sec-branches">فروع المطعم</a><a href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></nav></header>
 <main>
+  <h2 id="sec-branches">فروع المطعم</h2>
+  <div class="card" style="margin-bottom:14px">
+    <p class="muted" style="margin-top:0">المطعم الواحد ممكن يكون له أكثر من فرع — اختر المطعم وضيف كل فرع باسمه وعنوانه وحيّه وهاتفه وموقعه ومواعيده، والعميل هيختار الفرع وهو بيطلب.</p>
+    <label for="branchRestSelect">اختر المطعم</label>
+    <select id="branchRestSelect" onchange="onBranchRestaurantChange()"></select>
+    <h3 id="branchFormTitle">إضافة فرع جديد</h3>
+    <div class="row">
+      <div><label for="brName">اسم الفرع</label><input id="brName" placeholder="مثال: فرع مدينة نصر"></div>
+      <div><label for="brDistrict">الحي</label><input id="brDistrict" list="brDistrictList" placeholder="— اختار الحي —"><datalist id="brDistrictList"></datalist></div>
+      <div><label for="brPhone">هاتف الفرع</label><input id="brPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
+    </div>
+    <div class="row">
+      <div style="flex:2"><label for="brAddress">عنوان الفرع</label><input id="brAddress" placeholder="الشارع، علامة مميزة"></div>
+      <div style="flex:2"><label for="brMapsUrl">رابط موقع الفرع على خريطة جوجل (اختياري)</label><input id="brMapsUrl" type="url" dir="ltr" style="text-align:left" placeholder="https://maps.google.com/..."></div>
+    </div>
+    <div class="row">
+      <div><label for="brOpen">مواعيد فتح الفرع — من</label><input id="brOpen" type="time" value="09:00"></div>
+      <div><label for="brClose">إلى</label><input id="brClose" type="time" value="23:00"></div>
+      <div style="flex:0 0 auto"><label style="display:flex;gap:6px;align-items:center;padding:10px 0"><input type="checkbox" id="brActive" checked style="width:auto;margin:0"> الفرع مفعّل</label></div>
+    </div>
+    <div class="row">
+      <button type="button" id="branchSaveBtn" onclick="saveBranch()">+ إضافة فرع</button>
+      <button type="button" class="ghost" id="branchCancelBtn" onclick="cancelEditBranch()" style="display:none">إلغاء التعديل</button>
+    </div>
+    <p id="branchesMsg" role="status"></p>
+  </div>
+  <div class="grid" id="branchesList"></div>
+
   <h2 id="formTitle">إضافة صنف جديد</h2>
   <div class="card">
     <div class="row">
@@ -184,6 +212,202 @@ function loadRestaurants(){
   }catch(e){}
   return [];
 }
+
+/* ---- Branches management (same talqa_restaurants[].branches[] as admin) ---- */
+function normalizeBranchRaw(b, fallback){
+  if(!b || typeof b!=="object") return null;
+  const name=String(b.name||"").trim();
+  if(!name && !fallback) return null;
+  return Object.assign({}, b, {
+    id:String(b.id||("branch"+Date.now()+Math.random().toString(36).slice(2,8))),
+    name:name||"الفرع الرئيسي", address:String(b.address||""), district:String(b.district||""),
+    governorate:String(b.governorate||""), phone:String(b.phone||""), mapsUrl:String(b.mapsUrl||""),
+    openTime:String(b.openTime||""), closeTime:String(b.closeTime||""),
+    days:Array.isArray(b.days)?b.days.map(String):[], active:b.active!==false });
+}
+function mainBranchOf(r){
+  return normalizeBranchRaw({id:"main",name:"الفرع الرئيسي",address:r.address||"",district:r.district||"",
+    governorate:r.governorate||"",phone:r.phone||"",mapsUrl:r.mapsUrl||"",
+    openTime:r.openTime||"",closeTime:r.closeTime||"",days:Array.isArray(r.days)?r.days:[],active:true},true);
+}
+function loadAllRestaurants(){
+  try{
+    const raw=localStorage.getItem(RESTAURANTS_KEY);
+    if(raw){ const arr=JSON.parse(raw);
+      if(Array.isArray(arr)) return arr.filter(r=>r&&r.id&&r.name).map(r=>{
+        const branches=(Array.isArray(r.branches)&&r.branches.length)
+          ? r.branches.map(b=>normalizeBranchRaw(b)).filter(Boolean) : [];
+        return Object.assign({},r,{id:String(r.id),name:String(r.name),active:r.active!==false,
+          branches:branches.length?branches:[mainBranchOf(r)]});
+      });
+    }
+  }catch(e){}
+  const seen={}, seed=[];
+  (loadState().items||[]).forEach(i=>{
+    if(!i.store||seen[i.store]) return; seen[i.store]=true;
+    const r={id:"rest"+(seed.length+1),name:i.store,category:i.category||"restaurants",
+      cuisine:i.cuisine||"",governorate:"",district:"",phone:"",address:"",mapsUrl:"",
+      openTime:"",closeTime:"",days:[],active:true};
+    r.branches=[mainBranchOf(r)]; seed.push(r);
+  });
+  try{ localStorage.setItem(RESTAURANTS_KEY,JSON.stringify(seed)); }catch(e){}
+  return seed;
+}
+function saveAllRestaurants(list){
+  try{ localStorage.setItem(RESTAURANTS_KEY,JSON.stringify(list)); return true; }
+  catch(e){ branchesMsg("مساحة التخزين مليانة — جرّب تقلل الصور أو البيانات.",false); return false; }
+}
+function branchesMsg(text,ok){
+  const el=document.getElementById("branchesMsg"); if(!el) return;
+  el.style.color=ok?"#2b8a3e":"#c92a2a"; el.textContent=text;
+}
+function branchRestaurant(){
+  const id=document.getElementById("branchRestSelect").value;
+  return loadAllRestaurants().find(r=>r.id===id)||null;
+}
+function branchDistrictNames(){
+  const names=new Set();
+  try{
+    const loc=JSON.parse(localStorage.getItem("talqa_locations")||"null");
+    (loc&&Array.isArray(loc.districts)?loc.districts:[]).forEach(d=>{ if(d&&d.name) names.add(String(d.name)); });
+  }catch(e){}
+  loadAllRestaurants().forEach(r=>{ if(r.district) names.add(r.district);
+    (r.branches||[]).forEach(b=>{ if(b.district) names.add(b.district); }); });
+  return [...names];
+}
+let editingBranchId=null;
+function resetBranchForm(){
+  editingBranchId=null;
+  document.getElementById("branchFormTitle").textContent="إضافة فرع جديد";
+  document.getElementById("branchSaveBtn").textContent="+ إضافة فرع";
+  document.getElementById("branchCancelBtn").style.display="none";
+  ["brName","brDistrict","brPhone","brAddress","brMapsUrl"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("brOpen").value="09:00";
+  document.getElementById("brClose").value="23:00";
+  document.getElementById("brActive").checked=true;
+}
+function cancelEditBranch(){ resetBranchForm(); branchesMsg("",true); renderBranchesList(); }
+function renderBranchManagement(preferredId){
+  const sel=document.getElementById("branchRestSelect"); if(!sel) return;
+  const list=loadAllRestaurants(), cur=preferredId||sel.value;
+  sel.innerHTML=list.length
+    ? list.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}${r.district?" — "+esc(r.district):""}${r.active===false?" (موقوف)":""}</option>`).join("")
+    : `<option value="">لا توجد مطاعم بعد — أضف مطعمًا من لوحة الأدمن</option>`;
+  if(list.some(r=>r.id===cur)) sel.value=cur;
+  else if(list.length) sel.value=list[0].id;
+  document.getElementById("brDistrictList").innerHTML=
+    branchDistrictNames().map(n=>`<option value="${esc(n)}">`).join("");
+  renderBranchesList();
+}
+function onBranchRestaurantChange(){
+  resetBranchForm(); branchesMsg("",true); renderBranchesList();
+  const r=branchRestaurant(), storeSel=document.getElementById("fStoreSelect");
+  if(r && [...storeSel.options].some(o=>o.value===r.id)){ storeSel.value=r.id; onStoreChange(); }
+}
+function branchMapsHref(r,b){
+  if(b.mapsUrl && /^https?:\/\//i.test(b.mapsUrl)) return b.mapsUrl;
+  const q=[r.name,b.name,b.address,b.district,b.governorate||r.governorate,"مصر"].filter(Boolean).join("، ");
+  return "https://maps.google.com/maps?q="+encodeURIComponent(q);
+}
+function renderBranchesList(){
+  const wrap=document.getElementById("branchesList"); if(!wrap) return;
+  const r=branchRestaurant();
+  if(!r){ wrap.innerHTML=`<div class="empty">لا توجد مطاعم بعد — أضف مطعمًا من لوحة الأدمن أولًا.</div>`; return; }
+  wrap.innerHTML=(r.branches||[]).map(b=>`<div class="card" style="${b.active?"":"opacity:.65"}">
+    <span class="badge">${b.active?"الفرع مفعّل":"الفرع موقوف"}</span>
+    ${editingBranchId===b.id?'<span class="badge">جارٍ تعديله الآن</span>':""}
+    <h3>${esc(b.name)}</h3>
+    ${b.district?`<p class="muted">الحي: ${esc(b.district)}</p>`:""}
+    ${b.address?`<p class="muted">العنوان: ${esc(b.address)}</p>`:""}
+    ${b.phone?`<p class="muted">الهاتف: <span dir="ltr">${esc(b.phone)}</span></p>`:""}
+    ${(b.openTime||b.closeTime)?`<p class="muted">مواعيد الفتح: ${esc(b.openTime||"")} – ${esc(b.closeTime||"")}</p>`:""}
+    <div class="row">
+      <button type="button" onclick="editBranch('${esc(b.id)}')">تعديل</button>
+      <button type="button" class="${b.active?"ghost":"green"}" onclick="toggleBranch('${esc(b.id)}')">${b.active?"إيقاف":"تفعيل"}</button>
+      <button type="button" class="red" onclick="deleteBranch('${esc(b.id)}')">حذف الفرع</button>
+    </div>
+    <p><a href="${esc(branchMapsHref(r,b))}" target="_blank" rel="noopener">فتح موقع الفرع على خريطة جوجل</a></p>
+  </div>`).join("") || `<div class="empty">لا توجد فروع بعد.</div>`;
+}
+function editBranch(id){
+  const r=branchRestaurant(); if(!r) return;
+  const b=(r.branches||[]).find(x=>x.id===id);
+  if(!b){ branchesMsg("الفرع غير موجود.",false); return; }
+  editingBranchId=b.id;
+  document.getElementById("brName").value=b.name||"";
+  document.getElementById("brDistrict").value=b.district||"";
+  document.getElementById("brPhone").value=b.phone||"";
+  document.getElementById("brAddress").value=b.address||"";
+  document.getElementById("brMapsUrl").value=b.mapsUrl||"";
+  document.getElementById("brOpen").value=b.openTime||"09:00";
+  document.getElementById("brClose").value=b.closeTime||"23:00";
+  document.getElementById("brActive").checked=b.active!==false;
+  document.getElementById("branchFormTitle").textContent="تعديل فرع: "+b.name;
+  document.getElementById("branchSaveBtn").textContent="حفظ تعديل الفرع";
+  document.getElementById("branchCancelBtn").style.display="";
+  document.getElementById("sec-branches").scrollIntoView({behavior:"smooth",block:"start"});
+  document.getElementById("brName").focus();
+  renderBranchesList();
+}
+function afterBranchesSaved(restId,msg){
+  resetBranchForm();
+  renderBranchManagement(restId);
+  renderStoreOptions();
+  const storeSel=document.getElementById("fStoreSelect");
+  if([...storeSel.options].some(o=>o.value===restId)){ storeSel.value=restId; onStoreChange(); }
+  branchesMsg(msg,true);
+}
+function saveBranch(){
+  const list=loadAllRestaurants();
+  const restId=document.getElementById("branchRestSelect").value;
+  const r=list.find(x=>x.id===restId);
+  if(!r){ branchesMsg("اختر المطعم أولًا.",false); return; }
+  const name=document.getElementById("brName").value.trim(),
+        district=document.getElementById("brDistrict").value.trim(),
+        phone=document.getElementById("brPhone").value.trim(),
+        address=document.getElementById("brAddress").value.trim(),
+        mapsUrl=document.getElementById("brMapsUrl").value.trim();
+  if(!name){ branchesMsg("اكتب اسم الفرع.",false); document.getElementById("brName").focus(); return; }
+  if((r.branches||[]).some(b=>b.id!==editingBranchId && b.name.toLowerCase()===name.toLowerCase())){
+    branchesMsg("في فرع بنفس الاسم «"+name+"» في المطعم ده — غيّر الاسم.",false); return; }
+  if(phone && !/^[0-9+\s-]{7,20}$/.test(phone)){ branchesMsg("اكتب رقم هاتف صحيح للفرع.",false); return; }
+  if(mapsUrl && !/^https?:\/\//i.test(mapsUrl)){ branchesMsg("رابط خريطة الفرع لازم يبدأ بـ https://",false); return; }
+  const fields={name,district,phone,address,mapsUrl,
+    openTime:document.getElementById("brOpen").value||"",
+    closeTime:document.getElementById("brClose").value||"",
+    active:document.getElementById("brActive").checked};
+  if(editingBranchId){
+    const b=(r.branches||[]).find(x=>x.id===editingBranchId);
+    if(!b){ branchesMsg("الفرع غير موجود — ربما تم حذفه.",false); resetBranchForm(); renderBranchesList(); return; }
+    Object.assign(b,fields);
+    if(!saveAllRestaurants(list)) return;
+    afterBranchesSaved(restId,"تم حفظ تعديل الفرع ✓");
+  }else{
+    r.branches=(r.branches||[]).concat([Object.assign(
+      {id:"branch"+Date.now()+Math.random().toString(36).slice(2,8),governorate:r.governorate||"",days:[]},fields)]);
+    if(!saveAllRestaurants(list)) return;
+    afterBranchesSaved(restId,"تمت إضافة الفرع ✓");
+  }
+}
+function toggleBranch(id){
+  const list=loadAllRestaurants(), restId=document.getElementById("branchRestSelect").value;
+  const r=list.find(x=>x.id===restId); if(!r) return;
+  const b=(r.branches||[]).find(x=>x.id===id); if(!b) return;
+  b.active=b.active===false;
+  if(!saveAllRestaurants(list)) return;
+  afterBranchesSaved(restId,(b.active?"تم تفعيل فرع «":"تم إيقاف فرع «")+b.name+"» ✓");
+}
+function deleteBranch(id){
+  const list=loadAllRestaurants(), restId=document.getElementById("branchRestSelect").value;
+  const r=list.find(x=>x.id===restId); if(!r) return;
+  const b=(r.branches||[]).find(x=>x.id===id); if(!b) return;
+  if(!confirm("حذف فرع «"+b.name+"» نهائيًا؟")) return;
+  r.branches=(r.branches||[]).filter(x=>x.id!==id);
+  if(!r.branches.length) r.branches=[mainBranchOf(r)];
+  if(!saveAllRestaurants(list)) return;
+  afterBranchesSaved(restId,"تم حذف الفرع ✓");
+}
+
 function renderCategoryOptions(){
   const sel=document.getElementById("fCat"), cur=sel.value;
   sel.innerHTML=CATEGORIES.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
@@ -235,6 +459,10 @@ function onStoreChange(){
   }
   manual.style.display="none";
   renderBranchOptions();
+  const brSel=document.getElementById("branchRestSelect");
+  if(brSel && [...brSel.options].some(o=>o.value===r.id) && brSel.value!==r.id){
+    brSel.value=r.id; resetBranchForm(); renderBranchesList();
+  }
   hint.textContent=[r.district,r.governorate].filter(Boolean).join(" — ");
   if(r.category) ensureOption(document.getElementById("fCat"),r.category,catName(r.category));
   if(r.cuisine) ensureOption(document.getElementById("fCuisine"),r.cuisine,"المطبخ "+r.cuisine);
@@ -252,6 +480,7 @@ function renderStoreOptions(){
 renderCategoryOptions();
 renderCuisineOptions();
 renderStoreOptions();
+renderBranchManagement(document.getElementById("fStoreSelect").value);
 
 const CAT_EMOJI = { restaurants:"🍽️", markets:"🥬", meat:"🥩", fish:"🐟", sweets:"🍰", pharmacies:"💊", homemade:"🏠" };
 function itemVisual(i){
@@ -466,7 +695,7 @@ function render(){
 addExtraRow();
 render();
 window.addEventListener("storage", function(e){
-  if(e.key===RESTAURANTS_KEY) renderStoreOptions();
+  if(e.key===RESTAURANTS_KEY){ renderStoreOptions(); renderBranchManagement(); }
   if(e.key==="talqa_categories"){ CATEGORIES=loadCategories(); renderCategoryOptions(); onStoreChange(); }
   render();
 });
