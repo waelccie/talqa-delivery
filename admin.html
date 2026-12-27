@@ -186,7 +186,7 @@ body.locked #loginScreen{display:flex}
   <div style="margin:0 0 14px"><button type="button" id="addRestaurantBtn" class="add-category-btn" onclick="openAddRestaurantForm()">+ إضافة مطعم</button></div>
   <div class="card" id="addRestaurantForm" style="margin-bottom:14px">
     <h3 style="margin-top:0">إضافة / تعديل مطعم</h3>
-    <p class="muted">ضيف المطاعم بنفسك: اسم المطعم وعنوانه وموقعه على الخريطة واللوجو ومواعيد الفتح.</p>
+    <p class="muted">ضيف المطاعم بنفسك: اسم المطعم وإيميله وعنوانه وموقعه على الخريطة واللوجو ومواعيد الفتح.</p>
     <div class="row">
       <div><label for="restName">اسم المطعم</label><input id="restName" placeholder="مثال: مندي حضرموت" oninput="updateRestaurantMapPreview()"></div>
       <div><label for="restCategory">التصنيف</label><select id="restCategory"></select></div>
@@ -196,6 +196,7 @@ body.locked #loginScreen{display:flex}
       <div><label for="restGovernorate">المحافظة</label><select id="restGovernorate" onchange="renderRestaurantDistrictOptions()"></select></div>
       <div><label for="restDistrict">الحي</label><select id="restDistrict"></select></div>
       <div><label for="restPhone">رقم الهاتف</label><input id="restPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
+      <div><label for="restEmail">إيميل المطعم (اختياري)</label><input id="restEmail" type="email" dir="ltr" style="text-align:left" placeholder="name@example.com" autocomplete="email"></div>
     </div>
     <div class="row">
       <div style="flex:2"><label for="restAddress">عنوان المطعم</label><input id="restAddress" placeholder="مثال: 12 شارع التحرير — أو كود عنوان جوجل: 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214" oninput="updateRestaurantMapPreview()"></div>
@@ -237,7 +238,7 @@ body.locked #loginScreen{display:flex}
     <p id="restaurantsMsg" role="status"></p>
   </div>
   <div class="row">
-    <div><label for="restSearch">بحث في المطاعم</label><input id="restSearch" placeholder="ابحث باسم المطعم أو الهاتف أو الحي" oninput="renderRestaurants()"></div>
+    <div><label for="restSearch">بحث في المطاعم</label><input id="restSearch" placeholder="ابحث باسم المطعم أو الهاتف أو الإيميل أو الحي" oninput="renderRestaurants()"></div>
     <div><label for="restActiveFilter">الحالة</label><select id="restActiveFilter" onchange="renderRestaurants()"><option value="">كل المطاعم</option><option value="active">المفعّلة بس</option><option value="inactive">الموقوفة بس</option></select></div>
   </div>
   <div class="grid" id="restaurants"></div>
@@ -1315,6 +1316,7 @@ function normalizeRestaurant(r){
     governorate: String(r.governorate || ""),
     district: String(r.district || ""),
     phone: String(r.phone || ""),
+    email: String(r.email || "").trim(),
     address: String(r.address || ""),
     mapsUrl: String(r.mapsUrl || ""),
     lat: (r.lat===""||r.lat==null||isNaN(Number(r.lat))) ? "" : Number(r.lat),
@@ -1351,7 +1353,7 @@ function loadRestaurants(){
       id: "rest" + (seed.length + 1), name: i.store,
       category: i.category || "restaurants", cuisine: i.cuisine || "",
       governorateId: "", districtId: "", governorate: "", district: "",
-      phone: "", address: "", mapsUrl: "", lat: "", lng: "", logo: "", image: "", openTime: "", closeTime: "", days: [], active: true
+      phone: "", email: "", address: "", mapsUrl: "", lat: "", lng: "", logo: "", image: "", openTime: "", closeTime: "", days: [], active: true
     }));
   });
   try { localStorage.setItem(RESTAURANTS_KEY, JSON.stringify(seed)); } catch(e) {}
@@ -1567,7 +1569,7 @@ function renderRestaurants(){
     if (f==="inactive" && r.active) return false;
     if (!q) return true;
     const names = restaurantLocationNames(r, loc);
-    return r.name.includes(q) || (r.address||"").includes(q) || r.phone.includes(q) || names.district.includes(q) || names.governorate.includes(q)
+    return r.name.includes(q) || (r.address||"").includes(q) || r.phone.includes(q) || (r.email||"").toLowerCase().includes(q.toLowerCase()) || names.district.includes(q) || names.governorate.includes(q)
       || (r.branches||[]).some(b=>b.name.includes(q)||(b.address||"").includes(q)||(b.district||"").includes(q)||(b.phone||"").includes(q));
   });
   wrap.innerHTML = list.length ? list.map(r=>{
@@ -1585,6 +1587,7 @@ function renderRestaurants(){
       ${r.address?`<p class="muted" style="margin:4px 0">🏠 ${esc(r.address)}</p>`:""}
       ${restaurantHoursText(r)?`<p class="muted" style="margin:4px 0">🕐 مواعيد الفتح: ${esc(restaurantHoursText(r))}</p>`:""}
       ${r.phone?`<p class="muted" style="margin:4px 0">📞 <a href="tel:${esc(r.phone)}" dir="ltr">${esc(r.phone)}</a></p>`:""}
+      ${r.email?`<p class="muted" style="margin:4px 0">📧 <a href="mailto:${esc(r.email)}" dir="ltr">${esc(r.email)}</a></p>`:""}
       <p style="margin:8px 0"><a href="${esc(restaurantMapsUrl(Object.assign({}, r, {district:names.district, governorate:names.governorate})))}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:9px 14px;border-radius:10px;background:#0f4c4c;color:#fff;text-decoration:none;font-weight:800">فتح موقع المطعم</a></p>
       <div style="border-top:1px dashed #ffe8cc;padding-top:8px;margin-top:8px">
         <strong>الفروع (${(r.branches||[]).length})</strong>
@@ -1615,6 +1618,7 @@ function saveRestaurant(){
   const governorateId = document.getElementById("restGovernorate").value || "";
   const districtId = document.getElementById("restDistrict").value || "";
   const phone = document.getElementById("restPhone").value.trim();
+  const email = document.getElementById("restEmail").value.trim();
   const address = document.getElementById("restAddress").value.trim();
   const mapsUrl = document.getElementById("restMapsUrl").value.trim();
   const latRaw = document.getElementById("restLat").value.trim();
@@ -1625,6 +1629,7 @@ function saveRestaurant(){
   const active = document.getElementById("restActive").checked;
   if (!name) { restaurantsMsg("اكتب اسم المطعم.", false); document.getElementById("restName").focus(); return; }
   if (phone && !/^[0-9+\s-]{7,20}$/.test(phone)) { restaurantsMsg("اكتب رقم هاتف صحيح (أرقام بس).", false); document.getElementById("restPhone").focus(); return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { restaurantsMsg("اكتب إيميل مطعم صحيح، أو سيبه فاضي.", false); document.getElementById("restEmail").focus(); return; }
   if ((latRaw && !lngRaw) || (!latRaw && lngRaw)) { restaurantsMsg("اكتب خط العرض وخط الطول مع بعض، أو سيبهم فاضيين.", false); return; }
   const lat = latRaw==="" ? "" : Number(latRaw), lng = lngRaw==="" ? "" : Number(lngRaw);
   if (lat!=="" && (isNaN(lat) || lat<-90 || lat>90 || isNaN(lng) || lng<-180 || lng>180)) { restaurantsMsg("إحداثيات الموقع غير صحيحة.", false); return; }
@@ -1639,7 +1644,7 @@ function saveRestaurant(){
   if (branches === null) return;
   const data = { name, category, cuisine, governorateId, districtId, branches,
     governorate: names.governorate, district: names.district,
-    phone, address, mapsUrl, lat, lng, logo: pendingRestaurantImage || "", image: pendingRestaurantImage || "", openTime, closeTime, days, active };
+    phone, email, address, mapsUrl, lat, lng, logo: pendingRestaurantImage || "", image: pendingRestaurantImage || "", openTime, closeTime, days, active };
   if (editingRestaurantId) {
     const r = list.find(r=>r.id===editingRestaurantId);
     if (!r) { restaurantsMsg("المطعم غير موجود.", false); return; }
@@ -1667,6 +1672,7 @@ function editRestaurant(id){
   renderRestaurantDistrictOptions();
   document.getElementById("restDistrict").value = r.districtId || "";
   document.getElementById("restPhone").value = r.phone || "";
+  document.getElementById("restEmail").value = r.email || "";
   document.getElementById("restAddress").value = r.address || "";
   document.getElementById("restMapsUrl").value = r.mapsUrl || "";
   document.getElementById("restLat").value = r.lat===""||r.lat==null ? "" : r.lat;
@@ -1695,6 +1701,7 @@ function cancelEditRestaurant(){
   document.getElementById("restGovernorate").value = "";
   renderRestaurantDistrictOptions();
   document.getElementById("restPhone").value = "";
+  document.getElementById("restEmail").value = "";
   document.getElementById("restAddress").value = "";
   document.getElementById("restMapsUrl").value = "";
   document.getElementById("restLat").value = "";

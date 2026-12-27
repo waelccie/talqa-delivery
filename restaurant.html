@@ -71,6 +71,10 @@ th,td{border-bottom:1px solid #ffe8cc;padding:10px;text-align:right;vertical-ali
     <p class="muted" style="margin-top:0">المطعم الواحد ممكن يكون له أكثر من فرع — اختر المطعم وضيف كل فرع باسمه وعنوانه وحيّه وهاتفه وموقعه ومواعيده، والعميل هيختار الفرع وهو بيطلب.</p>
     <label for="branchRestSelect">اختر المطعم</label>
     <select id="branchRestSelect" onchange="onBranchRestaurantChange()"></select>
+    <div class="row" style="align-items:end">
+      <div style="flex:2"><label for="restEmail">إيميل المطعم (اختياري)</label><input id="restEmail" type="email" dir="ltr" style="text-align:left" placeholder="name@example.com" autocomplete="email"></div>
+      <div style="flex:0 0 auto"><button type="button" class="ghost" onclick="saveRestaurantEmail()" style="margin-bottom:12px">حفظ إيميل المطعم</button></div>
+    </div>
     <h3 id="branchFormTitle">إضافة فرع جديد</h3>
     <div class="row">
       <div><label for="brName">اسم الفرع</label><input id="brName" placeholder="مثال: فرع مدينة نصر"></div>
@@ -304,7 +308,7 @@ function loadRestaurants(){
       if(Array.isArray(arr)) return arr.filter(r=>r&&r.id&&r.name&&r.active!==false)
         .map(r=>({id:String(r.id),name:String(r.name),category:String(r.category||""),
           cuisine:String(r.cuisine||""),district:String(r.district||""),
-          governorate:String(r.governorate||""),
+          governorate:String(r.governorate||""),email:String(r.email||"").trim(),
           branches:(Array.isArray(r.branches)&&r.branches.length?r.branches:[{id:"main",name:"الفرع الرئيسي",district:r.district||"",active:true}])
             .filter(b=>b&&b.name&&b.active!==false)
             .map(b=>({id:String(b.id||"main"),name:String(b.name),district:String(b.district||"")}))}));
@@ -337,7 +341,7 @@ function loadAllRestaurants(){
       if(Array.isArray(arr)) return arr.filter(r=>r&&r.id&&r.name).map(r=>{
         const branches=(Array.isArray(r.branches)&&r.branches.length)
           ? r.branches.map(b=>normalizeBranchRaw(b)).filter(Boolean) : [];
-        return Object.assign({},r,{id:String(r.id),name:String(r.name),active:r.active!==false,
+        return Object.assign({},r,{id:String(r.id),name:String(r.name),email:String(r.email||"").trim(),active:r.active!==false,
           branches:branches.length?branches:[mainBranchOf(r)]});
       });
     }
@@ -346,7 +350,7 @@ function loadAllRestaurants(){
   (loadState().items||[]).forEach(i=>{
     if(!i.store||seen[i.store]) return; seen[i.store]=true;
     const r={id:"rest"+(seed.length+1),name:i.store,category:i.category||"restaurants",
-      cuisine:i.cuisine||"",governorate:"",district:"",phone:"",address:"",mapsUrl:"",
+      cuisine:i.cuisine||"",governorate:"",district:"",phone:"",email:"",address:"",mapsUrl:"",
       openTime:"",closeTime:"",days:[],active:true};
     r.branches=[mainBranchOf(r)]; seed.push(r);
   });
@@ -391,16 +395,39 @@ function renderBranchManagement(preferredId){
   const sel=document.getElementById("branchRestSelect"); if(!sel) return;
   const list=loadAllRestaurants(), cur=preferredId||sel.value;
   sel.innerHTML=list.length
-    ? list.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}${r.district?" — "+esc(r.district):""}${r.active===false?" (موقوف)":""}</option>`).join("")
+    ? list.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}${r.district?" — "+esc(r.district):""}${r.email?" — "+esc(r.email):""}${r.active===false?" (موقوف)":""}</option>`).join("")
     : `<option value="">لا توجد مطاعم بعد — أضف مطعمًا من لوحة الأدمن</option>`;
   if(list.some(r=>r.id===cur)) sel.value=cur;
   else if(list.length) sel.value=list[0].id;
+  syncRestaurantEmailField();
   document.getElementById("brDistrictList").innerHTML=
     branchDistrictNames().map(n=>`<option value="${esc(n)}">`).join("");
   renderBranchesList();
 }
+function syncRestaurantEmailField(){
+  const input=document.getElementById("restEmail"); if(!input) return;
+  const r=branchRestaurant();
+  input.value=r?(r.email||""):"";
+  input.disabled=!r;
+}
+function saveRestaurantEmail(){
+  const list=loadAllRestaurants();
+  const restId=document.getElementById("branchRestSelect").value;
+  const r=list.find(x=>x.id===restId);
+  if(!r){ branchesMsg("اختر المطعم أولًا.",false); return; }
+  const email=document.getElementById("restEmail").value.trim();
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    branchesMsg("اكتب إيميل مطعم صحيح، أو سيبه فاضي.",false);
+    document.getElementById("restEmail").focus(); return;
+  }
+  r.email=email;
+  if(!saveAllRestaurants(list)) return;
+  renderBranchManagement(restId);
+  renderStoreOptions();
+  branchesMsg(email?"تم حفظ إيميل المطعم ✓":"تم حذف إيميل المطعم ✓",true);
+}
 function onBranchRestaurantChange(){
-  resetBranchForm(); branchesMsg("",true); renderBranchesList();
+  resetBranchForm(); branchesMsg("",true); syncRestaurantEmailField(); renderBranchesList();
   const r=branchRestaurant(), storeSel=document.getElementById("fStoreSelect");
   if(r) syncReportRestaurant(r.id);
   if(r && [...storeSel.options].some(o=>o.value===r.id)){ storeSel.value=r.id; onStoreChange(); }
@@ -432,6 +459,7 @@ function renderBranchesList(){
     ${b.district?`<p class="muted">الحي: ${esc(b.district)}</p>`:""}
     ${b.address?`<p class="muted">العنوان: ${esc(b.address)}</p>`:""}
     ${b.phone?`<p class="muted">الهاتف: <span dir="ltr">${esc(b.phone)}</span></p>`:""}
+    ${r.email?`<p class="muted">📧 إيميل المطعم: <a href="mailto:${esc(r.email)}" dir="ltr">${esc(r.email)}</a></p>`:""}
     ${(b.openTime||b.closeTime)?`<p class="muted">مواعيد الفتح: ${esc(b.openTime||"")} – ${esc(b.closeTime||"")}</p>`:""}
     <div class="row">
       <button type="button" onclick="editBranch('${esc(b.id)}')">تعديل</button>
