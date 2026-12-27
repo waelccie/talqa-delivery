@@ -60,9 +60,9 @@ table{width:100%;border-collapse:collapse;min-width:640px}
 th,td{border-bottom:1px solid #ffe8cc;padding:10px;text-align:right;vertical-align:top}
 </style></head>
 <body>
-<aside class="sidebar"><p class="side-title">طلقة</p><p class="side-sub">المطاعم والمحلات</p><nav aria-label="قائمة المطاعم"><a href="#sec-branches" data-panel-link="branches" onclick="return showPanel('branches',this)">فروع المطعم</a><a href="#sec-items" data-panel-link="items" onclick="return showPanel('items',this)">الأصناف</a><a href="#sec-settings" data-panel-link="settings" onclick="return showPanel('settings',this)">الإعدادات</a></nav>
+<aside class="sidebar"><p class="side-title">طلقة</p><p class="side-sub">المطاعم والمحلات</p><nav aria-label="قائمة المطاعم"><a href="#sec-branches" data-panel-link="branches" onclick="return showPanel('branches',this)">فروع المطعم</a><a href="#sec-items" data-panel-link="items" onclick="return showPanel('items',this)">الأصناف</a><a href="#sec-reports" data-panel-link="reports" onclick="return showPanel('reports',this)">البرنامج الحسابي — التقارير والمبيعات</a><a href="#sec-settings" data-panel-link="settings" onclick="return showPanel('settings',this)">الإعدادات</a></nav>
 <div class="subnav"><a href="#formTitle" onclick="return showPanel('items',null,'formTitle')">إضافة صنف جديد</a><a href="#sec-myitems" onclick="return showPanel('items',null,'sec-myitems')">أصنافي</a><a href="#sec-orders" onclick="return showPanel('items',null,'sec-orders')">الطلبات الواردة</a><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></div></aside>
-<header><h1>طلقة — المطاعم والمحلات</h1><p>فروع المطعم — الأصناف — الإعدادات</p>
+<header><h1>طلقة — المطاعم والمحلات</h1><p>فروع المطعم — الأصناف — البرنامج الحسابي — الإعدادات</p>
 </header>
 <main>
   <section data-panel="branches">
@@ -142,6 +142,37 @@ th,td{border-bottom:1px solid #ffe8cc;padding:10px;text-align:right;vertical-ali
   <h2 id="sec-orders">الطلبات الواردة</h2>
   <div id="orders"></div>
 
+  </section>
+  <section data-panel="reports" hidden>
+  <h2 id="sec-reports">البرنامج الحسابي — التقارير والمبيعات</h2>
+  <div class="card" style="margin-bottom:14px">
+    <div class="row">
+      <div><label for="rReportRest">المطعم</label>
+        <select id="rReportRest" onchange="renderReportsRest()"></select></div>
+      <div><label for="rReportBasis">حساب المبيعات على أساس</label>
+        <select id="rReportBasis" onchange="renderReportsRest()">
+          <option value="delivered" selected>الطلبات المسلّمة بس (مبيعات فعلية)</option>
+          <option value="all">كل الطلبات عدا المرفوضة</option>
+        </select></div>
+      <div><label for="rReportPeriod">فترة التفاصيل (الأكثر/الأقل مبيعًا والفروع)</label>
+        <select id="rReportPeriod" onchange="renderReportsRest()">
+          <option value="all" selected>كل الوقت</option>
+          <option value="today">اليوم</option>
+          <option value="week">الأسبوع الحالي (من السبت)</option>
+          <option value="month">الشهر الحالي</option>
+          <option value="custom">فترة مخصصة (من — إلى)</option>
+        </select></div>
+      <div><label for="rReportFrom">من تاريخ</label><input id="rReportFrom" type="date" onchange="renderReportsRest()"></div>
+      <div><label for="rReportTo">إلى تاريخ</label><input id="rReportTo" type="date" onchange="renderReportsRest()"></div>
+    </div>
+    <p class="muted" style="margin:0" id="rReportNote">التقارير مفلترة على المطعم المختار — مبيعات أصنافه وفروعه بس، ورسوم التوصيل مش بتتنسب لمطعم أو فرع معين. اختر «كل المطاعم» عشان الإجمالي يبقى شامل رسوم التوصيل زي لوحة الأدمن.</p>
+  </div>
+  <div class="grid" id="rReportSummary" style="margin-bottom:14px"></div>
+  <div class="row" style="align-items:start">
+    <div class="card"><h3 style="margin-top:0">🏆 أكثر صنف مبيعًا</h3><div id="rReportBest"></div></div>
+    <div class="card"><h3 style="margin-top:0">📉 أقل صنف مبيعًا / غير مبيع</h3><div id="rReportLeast"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">مبيعات كل مطعم وفرع</h3><div id="rReportByBranch"></div></div>
   </section>
   <section data-panel="settings" hidden>
   <h2 id="sec-settings">الإعدادات</h2>
@@ -371,6 +402,7 @@ function renderBranchManagement(preferredId){
 function onBranchRestaurantChange(){
   resetBranchForm(); branchesMsg("",true); renderBranchesList();
   const r=branchRestaurant(), storeSel=document.getElementById("fStoreSelect");
+  if(r) syncReportRestaurant(r.id);
   if(r && [...storeSel.options].some(o=>o.value===r.id)){ storeSel.value=r.id; onStoreChange(); }
 }
 function googleMapsHref(value){
@@ -542,6 +574,7 @@ function onStoreChange(){
   if(brSel && [...brSel.options].some(o=>o.value===r.id) && brSel.value!==r.id){
     brSel.value=r.id; resetBranchForm(); renderBranchesList();
   }
+  syncReportRestaurant(r.id);
   hint.textContent=[r.district,r.governorate].filter(Boolean).join(" — ");
   if(r.category) ensureOption(document.getElementById("fCat"),r.category,catName(r.category));
   if(r.cuisine) ensureOption(document.getElementById("fCuisine"),r.cuisine,"المطبخ "+r.cuisine);
@@ -770,6 +803,129 @@ function render(){
           `<button class="${cls}" onclick="setOrderStatus('${o.id}','${s}')">${label}</button>`).join("")}</div>
       </div>`).join("")
     : `<div class="empty">لا توجد طلبات واردة بعد.</div>`;
+  renderReportsRest();
+}
+
+
+/* ---- Accounting / reports (same calculations as admin, filtered to selected restaurant) ---- */
+const REPORT_ALL_RESTS = "__all__";
+function syncReportRestaurant(id){
+  const sel=document.getElementById("rReportRest"); if(!sel||!id) return;
+  renderReportRestOptions();
+  if([...sel.options].some(o=>o.value===id)) sel.value=id;
+  renderReportsRest();
+}
+function renderReportRestOptions(){
+  const sel=document.getElementById("rReportRest"); if(!sel) return null;
+  const list=loadAllRestaurants(), cur=sel.value;
+  sel.innerHTML=`<option value="${REPORT_ALL_RESTS}">كل المطاعم</option>`
+    + list.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}${r.district?" — "+esc(r.district):""}${r.active===false?" (موقوف)":""}</option>`).join("");
+  if(cur===REPORT_ALL_RESTS || list.some(r=>r.id===cur)) sel.value=cur;
+  else {
+    const br=document.getElementById("branchRestSelect");
+    const preferred=(br&&list.some(r=>r.id===br.value)) ? br.value : (list.length?list[0].id:REPORT_ALL_RESTS);
+    sel.value=preferred;
+  }
+  return list.find(r=>r.id===sel.value)||null;
+}
+function reportLineMatches(l,rest){
+  if(!rest) return true;
+  return (l.restaurantId && l.restaurantId===rest.id) || l.store===rest.name;
+}
+function startOfDayR(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
+function reportRangesR(){
+  const now=new Date(), today=startOfDayR(now);
+  const weekStart=new Date(today); weekStart.setDate(today.getDate()-((today.getDay()+1)%7)); // Saturday
+  const monthStart=new Date(now.getFullYear(), now.getMonth(), 1);
+  const fromEl=document.getElementById("rReportFrom"), toEl=document.getElementById("rReportTo");
+  let custom=null;
+  if(fromEl && toEl && fromEl.value && toEl.value){
+    const f=startOfDayR(new Date(fromEl.value+"T00:00:00"));
+    const t=startOfDayR(new Date(toEl.value+"T00:00:00")); t.setDate(t.getDate()+1);
+    if(f<t) custom={from:f,to:t};
+  }
+  return { today:{from:today,to:new Date(today.getTime()+864e5)},
+           week:{from:weekStart,to:new Date(weekStart.getTime()+7*864e5)},
+           month:{from:monthStart,to:new Date(now.getFullYear(),now.getMonth()+1,1)},
+           custom };
+}
+function reportOrdersR(rest){
+  const basis=(document.getElementById("rReportBasis")||{}).value||"delivered";
+  return (state.orders||[])
+    .filter(o=>basis==="all" ? o.status!=="rejected" : o.status==="delivered")
+    .map(o=>({order:o, lines:(o.lines||[]).filter(l=>reportLineMatches(l,rest))}))
+    .filter(x=>x.lines.length);
+}
+function ordersInRangeR(entries, range){
+  if(!range) return [];
+  return entries.filter(x=>{ const t=new Date(x.order.createdAt||0).getTime();
+    return t>=range.from.getTime() && t<range.to.getTime(); });
+}
+function salesTotalsR(entries, rest){
+  const items=entries.reduce((s,x)=>s+x.lines.reduce((a,l)=>a+Number(l.price||0)*Number(l.qty||0),0),0);
+  if(rest) return {count:entries.length,total:items,items:items,delivery:0};
+  return { count:entries.length,
+    total:entries.reduce((s,x)=>s+Number(x.order.total||0),0),
+    items:entries.reduce((s,x)=>s+Number(x.order.subtotal!=null?x.order.subtotal:(Number(x.order.total||0)-Number(x.order.deliveryFee||0))),0),
+    delivery:entries.reduce((s,x)=>s+Number(x.order.deliveryFee||0),0) };
+}
+function renderReportsRest(){
+  const sumEl=document.getElementById("rReportSummary"); if(!sumEl) return;
+  const rest=renderReportRestOptions();
+  const entries=reportOrdersR(rest), ranges=reportRangesR();
+  const card=(label,range,color)=>{
+    if(!range) return `<div class="card"><div class="tile" style="background:${color}">—</div><h3 style="margin:0">حدد التاريخين</h3><p class="muted" style="margin:4px 0 0">${label}</p></div>`;
+    const t=salesTotalsR(ordersInRangeR(entries,range),rest);
+    return `<div class="card"><div class="tile" style="background:${color}">ج.م</div>
+      <h3 style="margin:0">${money(t.total)}</h3>
+      <p class="muted" style="margin:4px 0 0">${label} — ${t.count} طلب<br>${rest?"مبيعات أصناف "+esc(rest.name)+" (بدون توصيل)":"أصناف "+money(t.items)+" + توصيل "+money(t.delivery)}</p></div>`;
+  };
+  sumEl.innerHTML = card("إجمالي مبيعات اليوم",ranges.today,"#e8590c")
+    + card("إجمالي مبيعات الأسبوع الحالي",ranges.week,"#f08c00")
+    + card("إجمالي مبيعات الشهر الحالي",ranges.month,"#2b8a3e")
+    + card("إجمالي مبيعات الفترة المخصصة",ranges.custom,"#1971c2");
+  const period=(document.getElementById("rReportPeriod")||{}).value||"all";
+  const detail = period==="all" ? entries : ordersInRangeR(entries, ranges[period]);
+  const sold={};
+  detail.forEach(x=>x.lines.forEach(l=>{
+    const k=l.itemId||l.name;
+    if(!sold[k]) sold[k]={name:l.name||"",store:l.store||"",qty:0,revenue:0};
+    sold[k].qty+=Number(l.qty||0); sold[k].revenue+=Number(l.price||0)*Number(l.qty||0);
+  }));
+  const soldList=Object.values(sold).sort((x,y)=>y.qty-x.qty||y.revenue-x.revenue);
+  const table=(rows,empty)=>rows.length
+    ? `<div class="tablewrap"><table><thead><tr><th>الصنف</th><th>المطعم</th><th>الكمية المباعة</th><th>الإيراد</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : `<p class="muted">${empty}</p>`;
+  document.getElementById("rReportBest").innerHTML = table(
+    soldList.slice(0,10).map((x,i)=>`<tr><td>${i===0?"🏆 ":""}${esc(x.name)}</td><td>${esc(x.store)}</td><td><strong>${x.qty}</strong></td><td>${money(x.revenue)}</td></tr>`).join(""),
+    "لا توجد مبيعات في الفترة دي بعد.");
+  const catalog=(state.items||[])
+    .filter(i=>!rest || (i.restaurantId && i.restaurantId===rest.id) || i.store===rest.name)
+    .map(i=>{
+      const s=sold[i.id]||soldList.find(x=>x.name===i.name&&x.store===i.store);
+      return {name:i.name,store:i.store,qty:s?s.qty:0,revenue:s?s.revenue:0};
+    }).sort((x,y)=>x.qty-y.qty||x.revenue-y.revenue||String(x.name).localeCompare(String(y.name),"ar"));
+  document.getElementById("rReportLeast").innerHTML = table(
+    catalog.slice(0,10).map(x=>`<tr><td>${esc(x.name)}${x.qty===0?' <span class="badge bad">غير مبيع</span>':""}</td><td>${esc(x.store)}</td><td><strong>${x.qty}</strong></td><td>${money(x.revenue)}</td></tr>`).join(""),
+    "لا توجد أصناف بعد.");
+  const byBranch={};
+  detail.forEach(x=>{
+    const seen=new Set();
+    x.lines.forEach(l=>{
+      const store=l.store||"بدون مطعم", branch=l.branchName||x.order.branchName||"بدون فرع محدد";
+      const k=store+"|"+branch;
+      if(!byBranch[k]) byBranch[k]={store,branch,qty:0,revenue:0,orders:new Set()};
+      byBranch[k].qty+=Number(l.qty||0);
+      byBranch[k].revenue+=Number(l.price||0)*Number(l.qty||0);
+      if(!seen.has(k)){ byBranch[k].orders.add(x.order.id); seen.add(k); }
+    });
+  });
+  const branchList=Object.values(byBranch).sort((x,y)=>y.revenue-x.revenue);
+  document.getElementById("rReportByBranch").innerHTML = branchList.length
+    ? `<div class="tablewrap"><table><thead><tr><th>المطعم</th><th>الفرع</th><th>الطلبات</th><th>الأصناف المباعة</th><th>مبيعات الأصناف</th></tr></thead><tbody>${
+        branchList.map(x=>`<tr><td>${esc(x.store)}</td><td>${esc(x.branch)}</td><td>${x.orders.size}</td><td>${x.qty}</td><td><strong>${money(x.revenue)}</strong></td></tr>`).join("")
+      }</tbody></table></div><p class="muted">مبيعات الأصناف هنا بدون رسوم التوصيل (التوصيل مش بيتنسب لفرع معين).</p>`
+    : `<p class="muted">لا توجد مبيعات في الفترة دي بعد.</p>`;
 }
 
 /* ---- Settings: users & permissions (same localStorage: talqa_users as admin) ---- */
@@ -941,6 +1097,7 @@ function showPanel(name, link, targetId){
 (function(){
   const h=(location.hash||"").replace("#","");
   if(h==="sec-items"||h==="formTitle"||h==="sec-myitems"||h==="sec-orders") showPanel("items",null,h);
+  else if(h==="sec-reports") showPanel("reports",null,h);
   else if(h==="sec-settings") showPanel("settings",null,h);
   else showPanel("branches",null,"sec-branches");
 })();
