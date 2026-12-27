@@ -156,6 +156,7 @@ function resetDemo() {
   }
 }
 </script>
+<script src="assets/hadramawt-seed.js"></script>
 <script>
 let state = loadState();
 let activeCat = "restaurants", activeCuisine = "الكل";
@@ -247,7 +248,7 @@ function renderItems(){
   document.getElementById("menuTitle").textContent = "الأصناف — " + catName(activeCat);
   document.getElementById("items").innerHTML = list.length ? list.map(i => {
     const ex=itemExtras(i), cnt=cartCountFor(i.id);
-    return `<div class="card">${itemVisual(i)}<span class="badge">${esc(i.store)}</span>
+    return `<div class="card">${itemVisual(i)}<span class="badge">${esc(i.store)}</span>${i.menuCategory?`<span class="badge">${esc(i.menuCategory)}</span>`:""}${i.code?`<span class="badge">${esc(i.code)}</span>`:""}
      ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}
      <h3>${esc(i.name)}</h3><p class="muted">${esc(i.desc)}</p>
      ${branchSelectorHtml(i)}

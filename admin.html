@@ -526,6 +526,7 @@ function resetDemo() {
   }
 }
 </script>
+<script src="assets/hadramawt-seed.js"></script>
 <script>
 let state = loadState();
 
@@ -771,16 +772,16 @@ function renderItems(){
   const q = document.getElementById("itemSearch").value.trim();
   const f = document.getElementById("itemFilter").value;
   const items = state.items.filter(i=>
-    (!f || i.category===f) && (!q || i.name.includes(q) || i.store.includes(q)));
+    (!f || i.category===f) && (!q || i.name.includes(q) || i.store.includes(q) || (i.code||"").includes(q) || (i.menuCategory||"").includes(q)));
   document.getElementById("items").innerHTML = items.length
     ? items.map(i=>`<div class="card">
         ${itemVisual(i)}
         <div class="row"><strong>${esc(i.name)}</strong>
         <span class="badge ${i.available?"done":"bad"}">${i.available?"مفعّل":"موقوف"}</span></div>
-        <p class="muted">${esc(i.store)} — ${catName(i.category)}${i.cuisine?" — المطبخ "+esc(i.cuisine):""}</p>
+        <p class="muted">${esc(i.store)} — ${catName(i.category)}${i.menuCategory?" — "+esc(i.menuCategory):""}${i.code?" — "+esc(i.code):""}${i.cuisine?" — المطبخ "+esc(i.cuisine):""}</p>
         <p class="muted">${esc(i.desc||"")}</p>
         ${extrasHtml(i)}
-        <p class="price">${money(i.price)}</p>
+        <p class="price">${i.priceNote?esc(i.priceNote):money(i.price)}</p>
         <div class="row">
           <button class="${i.available?"ghost":"green"}" onclick="toggleItem('${esc(i.id)}')">${i.available?"إيقاف":"تفعيل"}</button>
           <button class="red" onclick="deleteItem('${esc(i.id)}')">حذف</button>

@@ -302,6 +302,7 @@ function resetDemo() {
   }
 }
 </script>
+<script src="assets/hadramawt-seed.js"></script>
 <script>
 let state = loadState();
 const RESTAURANTS_KEY = "talqa_restaurants";
@@ -876,12 +877,12 @@ function render(){
   document.getElementById("items").innerHTML = state.items.length
     ? state.items.map(i=>`<div class="card">
         ${itemVisual(i)}
-        <span class="badge">${esc(i.store)}</span> <span class="badge">${catName(i.category)}</span>
+        <span class="badge">${esc(i.store)}</span> <span class="badge">${catName(i.category)}</span>${i.menuCategory?` <span class="badge">${esc(i.menuCategory)}</span>`:""}${i.code?` <span class="badge">${esc(i.code)}</span>`:""}
         ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}
         ${i.branchName?`<span class="badge">فرع ${esc(i.branchName)}</span>`:""}
         <h3>${esc(i.name)}</h3><p class="muted">${esc(i.desc)}</p>
         ${extrasHtml(i)}
-        <p class="price">${money(i.price)}</p>
+        <p class="price">${i.priceNote?esc(i.priceNote):money(i.price)}</p>
         ${editingItemId===i.id?'<p><span class="badge">جارٍ تعديله الآن</span></p>':""}
         <div class="row">
           <button onclick="editItem('${i.id}')">تعديل</button>
