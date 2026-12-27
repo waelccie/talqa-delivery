@@ -43,6 +43,10 @@ html,body{direction:rtl;text-align:right}
           <input id="fStore" placeholder="مثال: مندي حضرموت">
         </div>
         <p class="muted" id="fStoreHint" style="margin:-6px 0 12px"></p>
+        <div id="fBranchWrap" style="display:none">
+          <label for="fBranchSelect">اختر الفرع</label>
+          <select id="fBranchSelect"></select>
+        </div>
       </div>
       <div><label>اسم الصنف</label><input id="fName" placeholder="مثال: مندي لحم"></div>
     </div>
@@ -172,7 +176,10 @@ function loadRestaurants(){
       if(Array.isArray(arr)) return arr.filter(r=>r&&r.id&&r.name&&r.active!==false)
         .map(r=>({id:String(r.id),name:String(r.name),category:String(r.category||""),
           cuisine:String(r.cuisine||""),district:String(r.district||""),
-          governorate:String(r.governorate||"")}));
+          governorate:String(r.governorate||""),
+          branches:(Array.isArray(r.branches)&&r.branches.length?r.branches:[{id:"main",name:"الفرع الرئيسي",district:r.district||"",active:true}])
+            .filter(b=>b&&b.name&&b.active!==false)
+            .map(b=>({id:String(b.id||"main"),name:String(b.name),district:String(b.district||"")}))}));
     }
   }catch(e){}
   return [];
@@ -199,12 +206,27 @@ function selectedRestaurant(){
   const id=document.getElementById("fStoreSelect").value;
   return loadRestaurants().find(r=>r.id===id)||null;
 }
+function renderBranchOptions(selectedId){
+  const wrap=document.getElementById("fBranchWrap"), sel=document.getElementById("fBranchSelect");
+  const rest=selectedRestaurant();
+  if(!rest || !rest.branches.length){ wrap.style.display="none"; sel.innerHTML=""; return; }
+  wrap.style.display="block";
+  const cur=selectedId||sel.value;
+  sel.innerHTML=rest.branches.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}${b.district?" — "+esc(b.district):""}</option>`).join("");
+  if(rest.branches.some(b=>b.id===cur)) sel.value=cur;
+}
+function selectedBranch(){
+  const rest=selectedRestaurant(); if(!rest) return null;
+  const id=document.getElementById("fBranchSelect").value;
+  return rest.branches.find(b=>b.id===id) || rest.branches[0] || null;
+}
 function onStoreChange(){
   const sel=document.getElementById("fStoreSelect");
   const manual=document.getElementById("fStoreManualWrap");
   const hint=document.getElementById("fStoreHint");
   const r=selectedRestaurant();
   if(sel.value===NEW_STORE || !r){
+    renderBranchOptions();
     manual.style.display="block";
     hint.textContent=loadRestaurants().length
       ? "اكتب اسم المطعم الجديد باليد."
@@ -212,6 +234,7 @@ function onStoreChange(){
     return;
   }
   manual.style.display="none";
+  renderBranchOptions();
   hint.textContent=[r.district,r.governorate].filter(Boolean).join(" — ");
   if(r.category) ensureOption(document.getElementById("fCat"),r.category,catName(r.category));
   if(r.cuisine) ensureOption(document.getElementById("fCuisine"),r.cuisine,"المطبخ "+r.cuisine);
@@ -330,6 +353,7 @@ function editItem(id){
     if(byName){ sel.value = byName.id; onStoreChange(); }
     else { sel.value = NEW_STORE; onStoreChange(); document.getElementById("fStore").value = it.store || ""; }
   }
+  if(it.branchId) renderBranchOptions(it.branchId);
   document.getElementById("fName").value = it.name || "";
   ensureOption(document.getElementById("fCat"), it.category, catName(it.category));
   if(it.cuisine) ensureOption(document.getElementById("fCuisine"), it.cuisine, "المطبخ " + it.cuisine);
@@ -359,8 +383,9 @@ function saveItem(){
   const extras=collectExtras();
   if(extras===null){ alert("أكمل كل إضافة باسم وسعر صحيح، أو احذف الخانة الفاضية."); return; }
   state = loadState();
+  const branch = selectedBranch();
   const fields = {
-    store, restaurantId: rest?rest.id:"", name, price,
+    store, restaurantId: rest?rest.id:"", branchId: branch?branch.id:"", branchName: branch?branch.name:"", name, price,
     category: document.getElementById("fCat").value,
     cuisine: document.getElementById("fCuisine").value,
     desc: document.getElementById("fDesc").value.trim(),
@@ -409,6 +434,7 @@ function render(){
         ${itemVisual(i)}
         <span class="badge">${esc(i.store)}</span> <span class="badge">${catName(i.category)}</span>
         ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}
+        ${i.branchName?`<span class="badge">فرع ${esc(i.branchName)}</span>`:""}
         <h3>${esc(i.name)}</h3><p class="muted">${esc(i.desc)}</p>
         ${extrasHtml(i)}
         <p class="price">${money(i.price)}</p>
@@ -429,7 +455,7 @@ function render(){
         <div class="row"><strong>طلب ${o.id}</strong>
         <span class="badge ${o.status==="delivered"?"done":o.status==="rejected"?"bad":""}">${STATUS[o.status]}</span>
         <span class="price">${money(o.total)}</span></div>
-        <ul class="items">${o.lines.map(l=>`<li>${esc(l.name)} × ${l.qty} — ${money(l.price*l.qty)} (${esc(l.store)})</li>`).join("")}</ul>
+        <ul class="items">${o.lines.map(l=>`<li>${esc(l.name)} × ${l.qty} — ${money(l.price*l.qty)} (${esc(l.store)}${l.branchName?" — فرع "+esc(l.branchName):""})</li>`).join("")}</ul>
         <p class="muted">العميل: ${esc(o.customer.name)} — ${esc(o.customer.phone)} — ${esc(o.customer.address)}
         ${o.customer.notes?"<br>ملاحظات: "+esc(o.customer.notes):""}</p>
         <div class="row">${(actionable[o.status]||[]).map(([s,label,cls])=>

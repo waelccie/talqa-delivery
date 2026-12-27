@@ -107,7 +107,7 @@ body.locked #loginScreen{display:flex}
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-items')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l1.2-5h13.6L20 10"/><path d="M4 10a2.6 2.6 0 0 0 5.3 0 2.6 2.6 0 0 0 5.4 0 2.6 2.6 0 0 0 5.3 0"/><path d="M5.5 13.5V20h13v-6.5"/><path d="M9.5 20v-4h5v4"/></svg></span><span class="lbl">الملاك / البائعون</span><span class="chev">›</span></a></li>
 <li><a href="#" onclick="return sidebarGoRestaurants(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 12v9"/><path d="M17 3c-1.8 1.5-2.5 4-2.5 6.5 0 2 .8 3 2.5 3V21M17 3v18"/></svg></span><span class="lbl">المطاعم</span></a></li>
 <li><a href="#" onclick="return sidebarPlaceholder(event,this,'السائقون')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3.4"/><circle cx="18" cy="17" r="3.4"/><path d="M6 17l3.5-7h4L18 17M9.5 10H7M13.5 10L12 6H9.5"/></svg></span><span class="lbl">السائقون</span><span class="chev">›</span></a></li>
-<li><a href="#" onclick="return sidebarGo(event,this,'sec-stats')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg></span><span class="lbl">التقارير</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-reports')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg></span><span class="lbl">التقارير والحسابات</span></a></li>
 <li><a href="#" onclick="return sidebarGoCategories(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span class="lbl">التصنيفات</span></a></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-items')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 10V8M10 8h4"/><path d="M3 20h18"/></svg></span><span class="lbl">الأطعمة</span></a></li>
 <li><a href="#" onclick="return sidebarPlaceholder(event,this,'السمات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></span><span class="lbl">السمات</span><span class="chev">›</span></a></li>
@@ -122,6 +122,34 @@ body.locked #loginScreen{display:flex}
 <main>
   <h2 id="sec-stats">الإحصائيات</h2>
   <div class="grid" id="stats"></div>
+
+  <h2 id="sec-reports">البرنامج الحسابي — التقارير والمبيعات</h2>
+  <div class="card" style="margin-bottom:14px">
+    <div class="row">
+      <div><label for="reportBasis">حساب المبيعات على أساس</label>
+        <select id="reportBasis" onchange="renderReports()">
+          <option value="delivered" selected>الطلبات المسلّمة بس (مبيعات فعلية)</option>
+          <option value="all">كل الطلبات عدا المرفوضة</option>
+        </select></div>
+      <div><label for="reportPeriod">فترة التفاصيل (الأكثر/الأقل مبيعًا والمطاعم والفروع)</label>
+        <select id="reportPeriod" onchange="renderReports()">
+          <option value="all" selected>كل الوقت</option>
+          <option value="today">اليوم</option>
+          <option value="week">الأسبوع الحالي (من السبت)</option>
+          <option value="month">الشهر الحالي</option>
+          <option value="custom">فترة مخصصة (من — إلى)</option>
+        </select></div>
+      <div><label for="reportFrom">من تاريخ</label><input id="reportFrom" type="date" onchange="renderReports()"></div>
+      <div><label for="reportTo">إلى تاريخ</label><input id="reportTo" type="date" onchange="renderReports()"></div>
+    </div>
+    <p class="muted" style="margin:0">إجمالي المبيعات = مجموع الطلبات شامل رسوم التوصيل، وبجانبه مبيعات الأصناف بدون التوصيل. اختر «فترة مخصصة» وحدد التاريخين عشان التفاصيل والكارت المخصص يتحسبوا عليها.</p>
+  </div>
+  <div class="grid" id="reportSummary" style="margin-bottom:14px"></div>
+  <div class="row" style="align-items:start">
+    <div class="card"><h3 style="margin-top:0">🏆 أكثر صنف مبيعًا</h3><div id="reportBest"></div></div>
+    <div class="card"><h3 style="margin-top:0">📉 أقل صنف مبيعًا / غير مبيع</h3><div id="reportLeast"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">مبيعات كل مطعم وفرع</h3><div id="reportByBranch"></div></div>
 
   <h2 id="sec-categories">التصنيفات</h2>
   <div style="margin:0 0 14px"><button type="button" id="addCategoryBtn" class="add-category-btn" onclick="openAddCategoryForm()">+ إضافة تصنيف</button></div>
@@ -190,6 +218,12 @@ body.locked #loginScreen{display:flex}
           <strong id="restActiveLabel">المطعم مفعّل</strong>
         </div>
       </div>
+    </div>
+    <div style="border:1px solid #ffe8cc;border-radius:14px;padding:14px;margin:6px 0 14px;background:#fff8f0">
+      <h4 style="margin:0 0 4px">فروع المطعم</h4>
+      <p class="muted" style="margin:0 0 10px">المطعم الواحد ممكن يكون له أكثر من فرع — ضيف كل فرع باسمه وعنوانه وحيّه وهاتفه وموقعه ومواعيده، والعميل هيختار الفرع وهو بيطلب. سيب الخانة فاضية لو المطعم له فرع واحد بس (الفرع الرئيسي).</p>
+      <div id="branchRows"></div>
+      <button type="button" class="ghost" onclick="addBranchRow()">+ إضافة فرع</button>
     </div>
     <div class="row">
       <button id="restSaveBtn" onclick="saveRestaurant()">إضافة مطعم</button>
@@ -631,7 +665,7 @@ function renderOrders(){
         <div class="row"><strong>طلب ${esc(o.id)}</strong>
         <span class="badge ${o.status==="delivered"?"done":o.status==="rejected"?"bad":""}">${STATUS[o.status]||esc(o.status)}</span>
         <span class="price">${money(o.total)}</span></div>
-        <ul class="items">${(o.lines||[]).map(l=>`<li>${esc(l.name)} × ${l.qty} — ${esc(l.store)} — ${money(l.price*l.qty)}</li>`).join("")}</ul>
+        <ul class="items">${(o.lines||[]).map(l=>`<li>${esc(l.name)} × ${l.qty} — ${esc(l.store)}${l.branchName?` — فرع ${esc(l.branchName)}`:""} — ${money(l.price*l.qty)}</li>`).join("")}</ul>
         <p class="muted">${esc(o.customer?.name||"")} — ${esc(o.customer?.phone||"")} — ${esc(o.customer?.address||"")}${o.customer?.notes?" — ملاحظات: "+esc(o.customer.notes):""}${o.courier?" — المندوب: "+esc(o.courier):""}</p>
         <p class="muted">المجموع ${money(o.subtotal)} + توصيل ${money(o.deliveryFee)} — ${o.createdAt?new Date(o.createdAt).toLocaleString("ar-EG"):""}</p>
         <div class="row"><div><label>تغيير الحالة</label>
@@ -1246,6 +1280,24 @@ function deleteDistrict(id){
 const RESTAURANTS_KEY = "talqa_restaurants";
 let editingRestaurantId = null;
 let pendingRestaurantImage = "";
+function normalizeBranch(b, fallback){
+  if (!b || typeof b!=="object") return null;
+  const name = String(b.name||"").trim();
+  if (!name && !fallback) return null;
+  return {
+    id: String(b.id || ("branch"+Math.random().toString(36).slice(2,9))),
+    name: name || "الفرع الرئيسي",
+    address: String(b.address||""),
+    district: String(b.district||""),
+    governorate: String(b.governorate||""),
+    phone: String(b.phone||""),
+    mapsUrl: String(b.mapsUrl||""),
+    openTime: String(b.openTime||""),
+    closeTime: String(b.closeTime||""),
+    days: Array.isArray(b.days) ? b.days.map(String) : [],
+    active: b.active !== false
+  };
+}
 function normalizeRestaurant(r){
   if (!r || !r.id || !r.name) return null;
   return {
@@ -1266,7 +1318,12 @@ function normalizeRestaurant(r){
     openTime: String(r.openTime || ""),
     closeTime: String(r.closeTime || ""),
     days: Array.isArray(r.days) ? r.days.map(String) : [],
-    active: r.active !== false
+    active: r.active !== false,
+    branches: (Array.isArray(r.branches) && r.branches.length)
+      ? r.branches.map(b=>normalizeBranch(b)).filter(Boolean)
+      : [normalizeBranch({ id:"main", name:"الفرع الرئيسي", address:r.address||"", district:r.district||"",
+          governorate:r.governorate||"", phone:r.phone||"", mapsUrl:r.mapsUrl||"",
+          openTime:r.openTime||"", closeTime:r.closeTime||"", days:Array.isArray(r.days)?r.days:[], active:true }, true)]
   };
 }
 function loadRestaurants(){
@@ -1407,6 +1464,78 @@ function restaurantHoursText(r){
   const days = (r.days && r.days.length===7) ? "كل أيام الأسبوع" : ((r.days||[]).join("، "));
   return [days, time].filter(Boolean).join(" • ");
 }
+function branchDistrictOptions(selected){
+  let names=[];
+  try { names = loadLocations().districts.map(d=>d.name); } catch(e) {}
+  if (selected && !names.includes(selected)) names.unshift(selected);
+  return `<option value="">— اختار الحي —</option>` +
+    names.map(n=>`<option value="${esc(n)}" ${n===selected?"selected":""}>${esc(n)}</option>`).join("");
+}
+function addBranchRow(branch){
+  const b = branch || {};
+  const row=document.createElement("div");
+  row.className="branch-row";
+  row.dataset.branchId = b.id || ("branch"+Date.now()+Math.random().toString(36).slice(2,6));
+  row.style.cssText="border:1px solid #ffe8cc;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff";
+  row.innerHTML=`
+    <div class="row">
+      <div><label>اسم الفرع</label><input class="brName" placeholder="مثال: فرع مدينة نصر" value="${esc(b.name||"")}"></div>
+      <div><label>الحي</label><select class="brDistrict">${branchDistrictOptions(b.district||"")}</select></div>
+      <div><label>هاتف الفرع</label><input class="brPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx" value="${esc(b.phone||"")}"></div>
+    </div>
+    <div class="row">
+      <div style="flex:2"><label>عنوان الفرع</label><input class="brAddress" placeholder="الشارع، علامة مميزة" value="${esc(b.address||"")}"></div>
+      <div style="flex:2"><label>رابط موقع الفرع على خريطة جوجل (اختياري)</label><input class="brMapsUrl" type="url" dir="ltr" style="text-align:left" placeholder="https://maps.google.com/..." value="${esc(b.mapsUrl||"")}"></div>
+    </div>
+    <div class="row">
+      <div><label>مواعيد فتح الفرع — من</label><input class="brOpen" type="time" value="${esc(b.openTime||"09:00")}"></div>
+      <div><label>إلى</label><input class="brClose" type="time" value="${esc(b.closeTime||"23:00")}"></div>
+      <div style="flex:0 0 auto"><label style="display:flex;gap:6px;align-items:center;padding:10px 0"><input type="checkbox" class="brActive" ${b.active===false?"":"checked"} style="width:auto;margin:0"> الفرع مفعّل</label></div>
+      <div style="flex:0 0 auto"><button type="button" class="red" onclick="this.closest('.branch-row').remove()">حذف الفرع</button></div>
+    </div>`;
+  document.getElementById("branchRows").appendChild(row);
+  return row;
+}
+function setBranchRows(branches){
+  const wrap=document.getElementById("branchRows");
+  if(!wrap) return;
+  wrap.innerHTML="";
+  const list=(branches||[]).filter(b=>b && !(b.id==="main" && b.name==="الفرع الرئيسي" && !b.address && !b.district && !b.phone));
+  if(list.length) list.forEach(b=>addBranchRow(b)); else addBranchRow();
+}
+function collectBranches(){
+  const branches=[], seen=new Set();
+  for(const row of document.querySelectorAll("#branchRows .branch-row")){
+    const name=row.querySelector(".brName").value.trim();
+    const address=row.querySelector(".brAddress").value.trim();
+    const district=row.querySelector(".brDistrict").value||"";
+    const phone=row.querySelector(".brPhone").value.trim();
+    const mapsUrl=row.querySelector(".brMapsUrl").value.trim();
+    if(!name && !address && !district && !phone && !mapsUrl) continue;
+    if(!name){ restaurantsMsg("اكتب اسم الفرع، أو احذف خانة الفرع الفاضية.", false); row.querySelector(".brName").focus(); return null; }
+    if(seen.has(name.toLowerCase())){ restaurantsMsg("في فرعين بنفس الاسم «"+name+"» — غيّر اسم واحد منهم.", false); return null; }
+    seen.add(name.toLowerCase());
+    if(phone && !/^[0-9+\s-]{7,20}$/.test(phone)){ restaurantsMsg("اكتب رقم هاتف صحيح لفرع «"+name+"».", false); return null; }
+    if(mapsUrl && !/^https?:\/\//i.test(mapsUrl)){ restaurantsMsg("رابط خريطة فرع «"+name+"» لازم يبدأ بـ https://", false); return null; }
+    branches.push({ id: row.dataset.branchId, name, address, district, governorate:"", phone, mapsUrl,
+      openTime: row.querySelector(".brOpen").value||"", closeTime: row.querySelector(".brClose").value||"",
+      days: [], active: row.querySelector(".brActive").checked });
+  }
+  return branches;
+}
+function branchMapsUrl(r,b){
+  if(b.mapsUrl && /^https?:\/\//i.test(b.mapsUrl)) return b.mapsUrl;
+  const q=[r.name,b.name,b.address,b.district,b.governorate||r.governorate,"مصر"].filter(Boolean).join("، ");
+  return "https://maps.google.com/maps?q="+encodeURIComponent(q);
+}
+function toggleBranchActive(restId, branchId, active){
+  const list=loadRestaurants(); const r=list.find(x=>x.id===restId); if(!r) return;
+  const b=(r.branches||[]).find(x=>x.id===branchId); if(!b) return;
+  b.active=!!active;
+  if(!saveRestaurants(list)){ renderRestaurants(); return; }
+  renderRestaurants();
+  restaurantsMsg((active?"تم تفعيل فرع «":"تم إيقاف فرع «")+b.name+"» ✓", true);
+}
 function renderRestaurants(){
   const wrap = document.getElementById("restaurants");
   if (!wrap) return;
@@ -1420,7 +1549,8 @@ function renderRestaurants(){
     if (f==="inactive" && r.active) return false;
     if (!q) return true;
     const names = restaurantLocationNames(r, loc);
-    return r.name.includes(q) || (r.address||"").includes(q) || r.phone.includes(q) || names.district.includes(q) || names.governorate.includes(q);
+    return r.name.includes(q) || (r.address||"").includes(q) || r.phone.includes(q) || names.district.includes(q) || names.governorate.includes(q)
+      || (r.branches||[]).some(b=>b.name.includes(q)||(b.address||"").includes(q)||(b.district||"").includes(q)||(b.phone||"").includes(q));
   });
   wrap.innerHTML = list.length ? list.map(r=>{
     const names = restaurantLocationNames(r, loc);
@@ -1438,6 +1568,18 @@ function renderRestaurants(){
       ${restaurantHoursText(r)?`<p class="muted" style="margin:4px 0">🕐 مواعيد الفتح: ${esc(restaurantHoursText(r))}</p>`:""}
       ${r.phone?`<p class="muted" style="margin:4px 0">📞 <a href="tel:${esc(r.phone)}" dir="ltr">${esc(r.phone)}</a></p>`:""}
       <p style="margin:8px 0"><a href="${esc(restaurantMapsUrl(Object.assign({}, r, {district:names.district, governorate:names.governorate})))}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:9px 14px;border-radius:10px;background:#0f4c4c;color:#fff;text-decoration:none;font-weight:800">فتح موقع المطعم</a></p>
+      <div style="border-top:1px dashed #ffe8cc;padding-top:8px;margin-top:8px">
+        <strong>الفروع (${(r.branches||[]).length})</strong>
+        ${(r.branches||[]).map(b=>`<div style="margin:8px 0;${b.active?"":"opacity:.6"}">
+          <span class="badge ${b.active?"done":"bad"}">${esc(b.name)}${b.active?"":" — موقوف"}</span>
+          ${b.district?`<span class="muted">📍 ${esc(b.district)}</span>`:""}
+          ${b.address?`<div class="muted">🏠 ${esc(b.address)}</div>`:""}
+          ${(b.openTime||b.closeTime)?`<div class="muted">🕐 ${esc(b.openTime||"")} – ${esc(b.closeTime||"")}</div>`:""}
+          ${b.phone?`<div class="muted">📞 <a href="tel:${esc(b.phone)}" dir="ltr">${esc(b.phone)}</a></div>`:""}
+          <div style="margin-top:4px"><a href="${esc(branchMapsUrl(r,b))}" target="_blank" rel="noopener noreferrer">فتح موقع الفرع</a>
+          <label style="display:inline-flex;gap:4px;align-items:center;margin-inline-start:12px;font-weight:600"><input type="checkbox" ${b.active?"checked":""} onchange="toggleBranchActive('${esc(r.id)}','${esc(b.id)}',this.checked)" style="width:auto;margin:0"> مفعّل</label></div>
+        </div>`).join("")}
+      </div>
       <div class="row" style="margin:10px 0">
         <span style="flex:0 0 auto"><label class="switch"><input type="checkbox" ${r.active?"checked":""} onchange="toggleRestaurantActive('${esc(r.id)}', this.checked)"><span class="slider"></span></label></span>
         <strong>${r.active?"مفعّل":"موقوف"}</strong>
@@ -1476,7 +1618,9 @@ function saveRestaurant(){
   if (list.some(r=>r.name.trim().toLowerCase()===name.toLowerCase() && (r.districtId||"")===districtId && r.id!==editingRestaurantId)) {
     restaurantsMsg("المطعم ده موجود بالفعل في نفس الحي.", false); return;
   }
-  const data = { name, category, cuisine, governorateId, districtId,
+  const branches = collectBranches();
+  if (branches === null) return;
+  const data = { name, category, cuisine, governorateId, districtId, branches,
     governorate: names.governorate, district: names.district,
     phone, address, mapsUrl, lat, lng, logo: pendingRestaurantImage || "", image: pendingRestaurantImage || "", openTime, closeTime, days, active };
   if (editingRestaurantId) {
@@ -1516,6 +1660,7 @@ function editRestaurant(id){
   updateRestaurantMapPreview();
   document.getElementById("restActive").checked = !!r.active;
   document.getElementById("restActiveLabel").textContent = r.active ? "المطعم مفعّل" : "المطعم موقوف";
+  setBranchRows(r.branches||[]);
   pendingRestaurantImage = r.logo || r.image || "";
   const imgInput = document.getElementById("restImage"); if (imgInput) imgInput.value = "";
   updateRestaurantImagePreview();
@@ -1527,6 +1672,7 @@ function editRestaurant(id){
 }
 function cancelEditRestaurant(){
   editingRestaurantId = null;
+  setBranchRows([]);
   document.getElementById("restName").value = "";
   document.getElementById("restCuisine").value = "";
   document.getElementById("restGovernorate").value = "";
@@ -1567,8 +1713,99 @@ function toggleRestaurantActive(id, active){
 }
 
 renderLocations();
+setBranchRows([]);
 
-function render(){ state = loadState(); renderCategoryOptions(); renderStats(); renderCategories(); renderRestaurants(); renderOrders(); renderItems(); }
+/* ---- Accounting / reports ---- */
+function startOfDay(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
+function reportRanges(){
+  const now=new Date(), today=startOfDay(now);
+  const weekStart=new Date(today); weekStart.setDate(today.getDate()-((today.getDay()+1)%7)); // Saturday
+  const monthStart=new Date(now.getFullYear(), now.getMonth(), 1);
+  const fromEl=document.getElementById("reportFrom"), toEl=document.getElementById("reportTo");
+  let custom=null;
+  if(fromEl && toEl && fromEl.value && toEl.value){
+    const f=startOfDay(new Date(fromEl.value+"T00:00:00"));
+    const t=startOfDay(new Date(toEl.value+"T00:00:00")); t.setDate(t.getDate()+1);
+    if(f<t) custom={from:f,to:t};
+  }
+  return { today:{from:today,to:new Date(today.getTime()+864e5)},
+           week:{from:weekStart,to:new Date(weekStart.getTime()+7*864e5)},
+           month:{from:monthStart,to:new Date(now.getFullYear(),now.getMonth()+1,1)},
+           custom };
+}
+function reportOrders(){
+  const basis=(document.getElementById("reportBasis")||{}).value||"delivered";
+  return (state.orders||[]).filter(o=>basis==="all" ? o.status!=="rejected" : o.status==="delivered");
+}
+function ordersInRange(orders, range){
+  if(!range) return [];
+  return orders.filter(o=>{ const t=new Date(o.createdAt||0).getTime();
+    return t>=range.from.getTime() && t<range.to.getTime(); });
+}
+function salesTotals(orders){
+  return { count:orders.length,
+    total:orders.reduce((s,o)=>s+Number(o.total||0),0),
+    items:orders.reduce((s,o)=>s+Number(o.subtotal!=null?o.subtotal:(Number(o.total||0)-Number(o.deliveryFee||0))),0),
+    delivery:orders.reduce((s,o)=>s+Number(o.deliveryFee||0),0) };
+}
+function renderReports(){
+  const sumEl=document.getElementById("reportSummary"); if(!sumEl) return;
+  const orders=reportOrders(), ranges=reportRanges();
+  const card=(label,range,color)=>{
+    if(!range) return `<div class="card"><div class="tile" style="background:${color}">—</div><h3 style="margin:0">حدد التاريخين</h3><p class="muted" style="margin:4px 0 0">${label}</p></div>`;
+    const t=salesTotals(ordersInRange(orders,range));
+    return `<div class="card"><div class="tile" style="background:${color}">ج.م</div>
+      <h3 style="margin:0">${money(t.total)}</h3>
+      <p class="muted" style="margin:4px 0 0">${label} — ${t.count} طلب<br>أصناف ${money(t.items)} + توصيل ${money(t.delivery)}</p></div>`;
+  };
+  sumEl.innerHTML = card("إجمالي مبيعات اليوم",ranges.today,"#e8590c")
+    + card("إجمالي مبيعات الأسبوع الحالي",ranges.week,"#f08c00")
+    + card("إجمالي مبيعات الشهر الحالي",ranges.month,"#2b8a3e")
+    + card("إجمالي مبيعات الفترة المخصصة",ranges.custom,"#1971c2");
+  const period=(document.getElementById("reportPeriod")||{}).value||"all";
+  const detail = period==="all" ? orders : ordersInRange(orders, ranges[period]);
+  // item sales
+  const sold={};
+  detail.forEach(o=>(o.lines||[]).forEach(l=>{
+    const k=l.itemId||l.name;
+    if(!sold[k]) sold[k]={name:l.name||"",store:l.store||"",qty:0,revenue:0};
+    sold[k].qty+=Number(l.qty||0); sold[k].revenue+=Number(l.price||0)*Number(l.qty||0);
+  }));
+  const soldList=Object.values(sold).sort((x,y)=>y.qty-x.qty||y.revenue-x.revenue);
+  const table=(rows,empty)=>rows.length
+    ? `<div class="tablewrap"><table><thead><tr><th>الصنف</th><th>المطعم</th><th>الكمية المباعة</th><th>الإيراد</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : `<p class="muted">${empty}</p>`;
+  document.getElementById("reportBest").innerHTML = table(
+    soldList.slice(0,10).map((x,i)=>`<tr><td>${i===0?"🏆 ":""}${esc(x.name)}</td><td>${esc(x.store)}</td><td><strong>${x.qty}</strong></td><td>${money(x.revenue)}</td></tr>`).join(""),
+    "لا توجد مبيعات في الفترة دي بعد.");
+  const catalog=(state.items||[]).map(i=>{
+    const s=sold[i.id]||soldList.find(x=>x.name===i.name&&x.store===i.store);
+    return {name:i.name,store:i.store,qty:s?s.qty:0,revenue:s?s.revenue:0};
+  }).sort((x,y)=>x.qty-y.qty||x.revenue-y.revenue||String(x.name).localeCompare(String(y.name),"ar"));
+  document.getElementById("reportLeast").innerHTML = table(
+    catalog.slice(0,10).map(x=>`<tr><td>${esc(x.name)}${x.qty===0?' <span class="badge bad">غير مبيع</span>':""}</td><td>${esc(x.store)}</td><td><strong>${x.qty}</strong></td><td>${money(x.revenue)}</td></tr>`).join(""),
+    "لا توجد أصناف بعد.");
+  // per restaurant / branch
+  const byBranch={};
+  detail.forEach(o=>{
+    const seen=new Set();
+    (o.lines||[]).forEach(l=>{
+      const store=l.store||"بدون مطعم", branch=l.branchName||o.branchName||"بدون فرع محدد";
+      const k=store+"|"+branch;
+      if(!byBranch[k]) byBranch[k]={store,branch,qty:0,revenue:0,orders:new Set()};
+      byBranch[k].qty+=Number(l.qty||0);
+      byBranch[k].revenue+=Number(l.price||0)*Number(l.qty||0);
+      if(!seen.has(k)){ byBranch[k].orders.add(o.id); seen.add(k); }
+    });
+  });
+  const branchList=Object.values(byBranch).sort((x,y)=>y.revenue-x.revenue);
+  document.getElementById("reportByBranch").innerHTML = branchList.length
+    ? `<div class="tablewrap"><table><thead><tr><th>المطعم</th><th>الفرع</th><th>الطلبات</th><th>الأصناف المباعة</th><th>مبيعات الأصناف</th></tr></thead><tbody>${
+        branchList.map(x=>`<tr><td>${esc(x.store)}</td><td>${esc(x.branch)}</td><td>${x.orders.size}</td><td>${x.qty}</td><td><strong>${money(x.revenue)}</strong></td></tr>`).join("")
+      }</tbody></table></div><p class="muted">مبيعات الأصناف هنا بدون رسوم التوصيل (التوصيل مش بيتنسب لفرع معين).</p>`
+    : `<p class="muted">لا توجد مبيعات في الفترة دي بعد.</p>`;
+}
+function render(){ state = loadState(); renderCategoryOptions(); renderStats(); renderReports(); renderCategories(); renderRestaurants(); renderOrders(); renderItems(); }
 render();
 window.addEventListener("storage", function(e){ if(e.key===SETTINGS_KEY){ settings = loadSettings(); renderSettings(); } if(e.key===USERS_KEY){ renderUsers(); } if(e.key===LOCATIONS_KEY){ renderLocations(); renderRestaurantLocationOptions(); } if(e.key===RESTAURANTS_KEY){ renderRestaurants(); } if(e.key===CATEGORIES_KEY){ CATEGORIES = loadCategories(); } render(); }); // live updates
 </script>
@@ -1593,10 +1830,10 @@ let countdownTimer = null;
 let lastActivityAt = 0;
 let lastSessionWrite = 0;
 
-const SECTION_HEADINGS = { stats:"sec-stats", categories:"sec-categories", orders:"sec-orders",
+const SECTION_HEADINGS = { stats:"sec-stats", reports:"sec-reports", categories:"sec-categories", orders:"sec-orders",
   items:"sec-items", restaurants:"sec-restaurants", settings:"sec-settings", users:"sec-users", locations:"sec-locations", zone:"sec-locations" };
 const SIDEBAR_SECTION_BY_LABEL = { "المنطقة":"zone", "التحكم في الوصول":"users", "المستخدمون / العملاء":"users",
-  "الملاك / البائعون":"items", "المطاعم":"restaurants", "السائقون":"drivers", "التقارير":"reports",
+  "الملاك / البائعون":"items", "المطاعم":"restaurants", "السائقون":"drivers", "التقارير":"reports", "التقارير والحسابات":"reports",
   "التصنيفات":"categories", "الأطعمة":"items", "السمات":"items", "الطلبات":"orders",
   "بطاقات الهدايا":"coupons", "الكوبونات":"coupons", "المستندات":"reports", "الإشعارات":"notifications" };
 const PLACEHOLDER_SECTION_BY_TITLE = { "السائقون":"drivers", "السمات":"items", "بطاقات الهدايا":"coupons",

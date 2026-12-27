@@ -164,6 +164,39 @@ let cartMeta = {}; // key -> {itemId, extras:[{name,price}]}
 const DELIVERY_FEE = 25;
 
 const CAT_EMOJI = { restaurants:"🍽️", markets:"🥬", meat:"🥩", fish:"🐟", sweets:"🍰", pharmacies:"💊", homemade:"🏠" };
+function loadRestaurants(){
+  try{
+    const raw=localStorage.getItem("talqa_restaurants");
+    if(raw){ const arr=JSON.parse(raw);
+      if(Array.isArray(arr)) return arr.filter(r=>r&&r.id&&r.name&&r.active!==false).map(r=>({
+        id:String(r.id), name:String(r.name),
+        branches:(Array.isArray(r.branches)&&r.branches.length?r.branches:[{id:"main",name:"الفرع الرئيسي",district:r.district||"",address:r.address||"",active:true}])
+          .filter(b=>b&&b.name&&b.active!==false)
+          .map(b=>({id:String(b.id||"main"),name:String(b.name),district:String(b.district||""),address:String(b.address||"")}))
+      }));
+    }
+  }catch(e){}
+  return [];
+}
+function restaurantForItem(i){
+  const list=loadRestaurants();
+  return list.find(r=>i.restaurantId&&r.id===i.restaurantId) || list.find(r=>r.name===i.store) || null;
+}
+function branchSelectorHtml(i){
+  const r=restaurantForItem(i);
+  if(!r || !r.branches.length) return "";
+  if(r.branches.length===1)
+    return `<p class="muted" style="margin:6px 0">🏪 الفرع: <strong>${esc(r.branches[0].name)}</strong>${r.branches[0].district?" — "+esc(r.branches[0].district):""}</p>
+      <input type="hidden" class="branch-select" data-item="${esc(i.id)}" value="${esc(r.branches[0].id)}">`;
+  return `<div><label>اختر الفرع</label><select class="branch-select" data-item="${esc(i.id)}">${
+    r.branches.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}${b.district?" — "+esc(b.district):""}</option>`).join("")
+  }</select></div>`;
+}
+function selectedBranch(i){
+  const r=restaurantForItem(i); if(!r||!r.branches.length) return null;
+  const el=document.querySelector(`.branch-select[data-item="${i.id}"]`);
+  return r.branches.find(b=>el&&b.id===el.value) || r.branches[0];
+}
 function catIcon(c){ return (c.icon && c.icon.length > 1) ? c.icon : (CAT_EMOJI[c.id] || c.icon || "🛒"); }
 function renderCats(){
   CATEGORIES = loadCategories();
@@ -217,6 +250,7 @@ function renderItems(){
     return `<div class="card">${itemVisual(i)}<span class="badge">${esc(i.store)}</span>
      ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}
      <h3>${esc(i.name)}</h3><p class="muted">${esc(i.desc)}</p>
+     ${branchSelectorHtml(i)}
      ${ex.length?`<div class="extras"><strong>الإضافات:</strong>${ex.map((x,idx)=>
        `<label><input type="checkbox" class="extra-check" data-item="${esc(i.id)}" data-idx="${idx}" onchange="onExtraChange('${esc(i.id)}')"> ${esc(x.name)} <span class="price">+ ${money(x.price)}</span></label>`).join("")}</div>`:""}
      <div class="row"><span class="price" id="price-${esc(i.id)}">${money(i.price)}</span>
@@ -230,9 +264,12 @@ function addToCart(id){
   document.querySelectorAll(`.extra-check[data-item="${id}"]:checked`)
     .forEach(cb=>idx.push(Number(cb.dataset.idx)));
   idx.sort((a,b)=>a-b);
-  const key=id+"|"+idx.join(",");
+  const branch=selectedBranch(item), rest=restaurantForItem(item);
+  const key=id+"|"+idx.join(",")+"|"+(branch?branch.id:"");
   cart[key]=(cart[key]||0)+1;
-  cartMeta[key]={itemId:id, extras:idx.map(n=>ex[n]).filter(Boolean)};
+  cartMeta[key]={itemId:id, extras:idx.map(n=>ex[n]).filter(Boolean),
+    restaurantId:rest?rest.id:(item.restaurantId||""), branchId:branch?branch.id:"",
+    branchName:branch?branch.name:""};
   renderItems(); renderCart();
 }
 function setQty(key,q){
@@ -245,7 +282,7 @@ function cartLines(){
     const item = state.items.find(i=>i.id===meta.itemId); if(!item) return null;
     const extras=meta.extras||[];
     const unitPrice=item.price+extras.reduce((s,x)=>s+x.price,0);
-    return {key,item,qty,extras,unitPrice};
+    return {key,item,qty,extras,unitPrice,branchId:meta.branchId||"",branchName:meta.branchName||"",restaurantId:meta.restaurantId||""};
   }).filter(Boolean);
 }
 function renderCart(){
@@ -253,7 +290,7 @@ function renderCart(){
   const subtotal = lines.reduce((s,l)=>s+l.unitPrice*l.qty,0);
   document.getElementById("cartBox").innerHTML = lines.length
     ? lines.map(l=>`<div class="row" style="align-items:center">
-        <span>${esc(l.item.name)} <span class="muted">(${esc(l.item.store)})</span>
+        <span>${esc(l.item.name)} <span class="muted">(${esc(l.item.store)}${l.branchName?" — فرع "+esc(l.branchName):""})</span>
         ${l.extras.length?`<br><span class="muted">+ ${l.extras.map(x=>esc(x.name)).join("، ")}</span>`:""}</span>
         <span><button class="ghost" onclick="setQty('${l.key}',${l.qty-1})">−</button>
         <strong> ${l.qty} </strong>
@@ -276,7 +313,8 @@ function placeOrder(){
   const order = {
     id: "TQ-" + (++state.seq), createdAt: new Date().toISOString(), status: "new",
     customer: { name, phone, address: addr, notes: document.getElementById("custNotes").value.trim() },
-    lines: lines.map(l=>({ itemId:l.item.id, name:l.item.name, store:l.item.store, price:l.unitPrice, basePrice:l.item.price, extras:l.extras, qty:l.qty })),
+    lines: lines.map(l=>({ itemId:l.item.id, name:l.item.name, store:l.item.store, restaurantId:l.restaurantId||l.item.restaurantId||"", branchId:l.branchId||"", branchName:l.branchName||"", price:l.unitPrice, basePrice:l.item.price, extras:l.extras, qty:l.qty })),
+    branchName: (new Set(lines.map(l=>l.branchName).filter(Boolean)).size===1) ? lines.find(l=>l.branchName).branchName : "",
     subtotal, deliveryFee: DELIVERY_FEE, total: subtotal + DELIVERY_FEE, courier: "",
   };
   state.orders.unshift(order); saveState(state);
@@ -291,7 +329,7 @@ function renderOrders(){
         <div class="row"><strong>طلب ${o.id}</strong>
         <span class="badge ${o.status==="delivered"?"done":o.status==="rejected"?"bad":""}">${STATUS[o.status]}</span>
         <span class="price">${money(o.total)}</span></div>
-        <ul class="items">${o.lines.map(l=>`<li>${esc(l.name)} × ${l.qty} — ${esc(l.store)}${(l.extras&&l.extras.length)?` <span class="muted">(+ ${l.extras.map(x=>esc(x.name)).join("، ")})</span>`:""}</li>`).join("")}</ul>
+        <ul class="items">${o.lines.map(l=>`<li>${esc(l.name)} × ${l.qty} — ${esc(l.store)}${l.branchName?` — فرع ${esc(l.branchName)}`:""}${(l.extras&&l.extras.length)?` <span class="muted">(+ ${l.extras.map(x=>esc(x.name)).join("، ")})</span>`:""}</li>`).join("")}</ul>
         <p class="muted">${esc(o.customer.name)} — ${esc(o.customer.address)}${o.courier?" — المندوب: "+esc(o.courier):""}</p></div>`).join("")
     : `<div class="empty">لا توجد طلبات بعد.</div>`;
 }
