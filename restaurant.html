@@ -306,6 +306,7 @@ function resetDemo() {
 let state = loadState();
 const RESTAURANTS_KEY = "talqa_restaurants";
 const NEW_STORE = "__new__";
+const REPORT_ALL_RESTS = "__all__";
 function loadRestaurants(){
   try{
     const raw=localStorage.getItem(RESTAURANTS_KEY);
@@ -901,7 +902,6 @@ function render(){
 
 
 /* ---- Accounting / reports (same calculations as admin, filtered to selected restaurant) ---- */
-const REPORT_ALL_RESTS = "__all__";
 function syncReportRestaurant(id){
   const sel=document.getElementById("rReportRest"); if(!sel||!id) return;
   renderReportRestOptions();
