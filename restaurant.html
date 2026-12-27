@@ -662,10 +662,30 @@ function renderStoreOptions(){
   else sel.value=list.length?list[0].id:NEW_STORE;
   onStoreChange();
 }
+function restaurantFromUrlParam(){
+  let q = "";
+  try { q = (new URLSearchParams(location.search).get("r") || "").trim(); } catch(e) {}
+  if (!q) return { param:"", restaurant:null };
+  const lower = q.toLowerCase();
+  const restaurant = loadAllRestaurants().find(r=>r.id===q || r.name===q || r.name.toLowerCase()===lower) || null;
+  return { param:q, restaurant };
+}
 renderCategoryOptions();
 renderCuisineOptions();
 renderStoreOptions();
-renderBranchManagement(document.getElementById("fStoreSelect").value);
+const urlRestaurant = restaurantFromUrlParam();
+if (urlRestaurant.restaurant) {
+  const storeSel = document.getElementById("fStoreSelect");
+  if ([...storeSel.options].some(o=>o.value===urlRestaurant.restaurant.id)) {
+    storeSel.value = urlRestaurant.restaurant.id;
+    onStoreChange();
+  }
+  renderBranchManagement(urlRestaurant.restaurant.id);
+  branchesMsg("تم فتح صفحة مطعم «"+urlRestaurant.restaurant.name+"» ✓", true);
+} else {
+  renderBranchManagement(document.getElementById("fStoreSelect").value);
+  if (urlRestaurant.param) branchesMsg("المطعم اللي في الرابط مش موجود في القائمة — اختر المطعم من القائمة.", false);
+}
 
 const CAT_EMOJI = { restaurants:"🍽️", markets:"🥬", meat:"🥩", fish:"🐟", sweets:"🍰", pharmacies:"💊", homemade:"🏠" };
 function itemVisual(i){
