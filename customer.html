@@ -24,6 +24,11 @@ ul.items{margin:8px 0;padding-inline-start:18px}footer{text-align:center;color:#
 .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
 .hub a{text-decoration:none;color:inherit}.hub .card{transition:transform .15s}.hub .card:hover{transform:translateY(-3px)}
 html,body{direction:rtl;text-align:right}
+.catcard{cursor:pointer;padding:0;overflow:hidden;text-align:center}
+.catcard.active{outline:3px solid #e8590c;outline-offset:-3px}
+.catcard img{width:100%;height:120px;object-fit:cover;display:block}
+.catcard .catname{display:block;padding:12px 10px 14px;font-size:17px}
+.catcard .tile{margin:16px auto 0}
 </style></head>
 <body>
 <header><h1>طلقة — العميل</h1><p>اطلب من مطاعم وأسواق ومحلات منطقتك</p>
@@ -60,15 +65,34 @@ html,body{direction:rtl;text-align:right}
    server is the reliable way. */
 const TALQA_KEY = "talqa_state_v1";
 
-const CATEGORIES = [
-  { id: "restaurants", name: "مطاعم", icon: "م", color: "#e8590c" },
-  { id: "markets", name: "أسواق وخضار وفاكهة", icon: "س", color: "#2b8a3e" },
-  { id: "meat", name: "محلات لحوم", icon: "ل", color: "#c92a2a" },
-  { id: "fish", name: "محلات أسماك", icon: "أ", color: "#1971c2" },
-  { id: "sweets", name: "حلويات", icon: "ح", color: "#a61e4d" },
-  { id: "pharmacies", name: "صيدليات", icon: "ص", color: "#0b7285" },
-  { id: "homemade", name: "أكلات منزلية", icon: "ب", color: "#e67700" },
+const CATEGORIES_KEY = "talqa_categories";
+const DEFAULT_CATEGORIES = [
+  { id: "restaurants", name: "مطاعم", icon: "🍽️", color: "#e8590c", image: "" },
+  { id: "markets", name: "أسواق وخضار وفاكهة", icon: "🥬", color: "#2b8a3e", image: "" },
+  { id: "meat", name: "محلات لحوم", icon: "🥩", color: "#c92a2a", image: "" },
+  { id: "fish", name: "محلات أسماك", icon: "🐟", color: "#1971c2", image: "" },
+  { id: "sweets", name: "حلويات", icon: "🍰", color: "#a61e4d", image: "" },
+  { id: "pharmacies", name: "صيدليات", icon: "💊", color: "#0b7285", image: "" },
+  { id: "homemade", name: "أكلات منزلية", icon: "🏠", color: "#e67700", image: "" },
 ];
+function loadCategories() {
+  try {
+    const raw = localStorage.getItem(CATEGORIES_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return arr.filter(c => c && c.id && c.name).map(c => ({
+        id: String(c.id), name: String(c.name),
+        icon: String(c.icon || String(c.name).trim().charAt(0) || "؟"),
+        color: /^#[0-9a-fA-F]{6}$/.test(c.color || "") ? c.color : "#e8590c",
+        image: (typeof c.image === "string" && c.image.startsWith("data:image/")) ? c.image : ""
+      }));
+    }
+  } catch (e) { /* fall through to seed */ }
+  const seed = DEFAULT_CATEGORIES.map(c => Object.assign({}, c));
+  try { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(seed)); } catch (e) {}
+  return seed;
+}
+let CATEGORIES = loadCategories();
 const CUISINES = ["الكل", "مصري", "يمني", "سوري", "صيني", "مغربي", "سوداني"];
 const STATUS = {
   new: "جديد — بانتظار قبول المطعم",
@@ -119,7 +143,7 @@ function loadState() {
 }
 function saveState(s) { localStorage.setItem(TALQA_KEY, JSON.stringify(s)); }
 function money(n) { return Number(n).toLocaleString("ar-EG") + " ج.م"; }
-function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : id; }
+function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : "بدون تصنيف"; }
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function resetDemo() {
   if (confirm("تصفير بيانات التجربة والرجوع للبيانات الافتراضية؟")) {
@@ -134,10 +158,17 @@ let activeCat = "restaurants", activeCuisine = "الكل";
 let cart = {}; // itemId -> qty
 const DELIVERY_FEE = 25;
 
+const CAT_EMOJI = { restaurants:"🍽️", markets:"🥬", meat:"🥩", fish:"🐟", sweets:"🍰", pharmacies:"💊", homemade:"🏠" };
+function catIcon(c){ return (c.icon && c.icon.length > 1) ? c.icon : (CAT_EMOJI[c.id] || c.icon || "🛒"); }
 function renderCats(){
-  document.getElementById("cats").innerHTML = CATEGORIES.map(c =>
-    `<div class="card" style="cursor:pointer;${activeCat===c.id?'outline:3px solid #e8590c':''}" onclick="setCat('${c.id}')">
-       <div class="tile" style="background:${c.color}">${c.icon}</div><strong>${c.name}</strong></div>`).join("");
+  CATEGORIES = loadCategories();
+  if (!CATEGORIES.some(c => c.id === activeCat)) activeCat = CATEGORIES.length ? CATEGORIES[0].id : "";
+  document.getElementById("cats").innerHTML = CATEGORIES.length ? CATEGORIES.map(c =>
+    `<div class="card catcard ${activeCat===c.id?'active':''}" data-id="${esc(c.id)}" onclick="setCat(this.dataset.id)" role="button" tabindex="0" aria-label="${esc(c.name)}">
+       ${c.image ? `<img src="${c.image}" alt="${esc(c.name)}">`
+                 : `<div class="tile" style="background:${c.color}">${esc(catIcon(c))}</div>`}
+       <strong class="catname">${esc(c.name)}</strong></div>`).join("")
+    : `<div class="empty">لا توجد تصنيفات بعد.</div>`;
 }
 function renderCuisines(){
   document.getElementById("cuisines").innerHTML = CUISINES.map(c =>
