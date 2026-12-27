@@ -117,6 +117,20 @@ body.locked #loginScreen{display:flex}
   <div class="grid" id="stats"></div>
 
   <h2 id="sec-categories">التصنيفات</h2>
+  <div class="card" style="margin-bottom:14px">
+    <h3 style="margin-top:0">إضافة / تعديل تصنيف</h3>
+    <p class="muted">ضيف التصنيفات بنفسك: اكتب الاسم، والأيقونة أو الإيموجي اختياري.</p>
+    <div class="row">
+      <div><label for="newCatName">اسم التصنيف</label><input id="newCatName" placeholder="مثال: مخبوزات"></div>
+      <div><label for="newCatIcon">أيقونة / إيموجي (اختياري)</label><input id="newCatIcon" placeholder="مثال: 🥐" maxlength="4"></div>
+      <div><label for="newCatColor">اللون</label><input id="newCatColor" type="color" value="#e8590c"></div>
+    </div>
+    <div class="row">
+      <button id="catSaveBtn" onclick="saveCategory()">إضافة تصنيف</button>
+      <button class="ghost" id="catCancelBtn" onclick="cancelEditCategory()" style="display:none">إلغاء التعديل</button>
+    </div>
+    <p id="categoriesMsg" role="status"></p>
+  </div>
   <div class="grid" id="categories"></div>
 
   <h2 id="sec-orders">كل الطلبات</h2>
@@ -278,7 +292,7 @@ body.locked #loginScreen{display:flex}
    server is the reliable way. */
 const TALQA_KEY = "talqa_state_v1";
 
-const CATEGORIES = [
+let CATEGORIES = [
   { id: "restaurants", name: "مطاعم", icon: "م", color: "#e8590c" },
   { id: "markets", name: "أسواق وخضار وفاكهة", icon: "س", color: "#2b8a3e" },
   { id: "meat", name: "محلات لحوم", icon: "ل", color: "#c92a2a" },
@@ -337,7 +351,7 @@ function loadState() {
 }
 function saveState(s) { localStorage.setItem(TALQA_KEY, JSON.stringify(s)); }
 function money(n) { return Number(n).toLocaleString("ar-EG") + " ج.م"; }
-function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : id; }
+function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : "بدون تصنيف"; }
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function resetDemo() {
   if (confirm("تصفير بيانات التجربة والرجوع للبيانات الافتراضية؟")) {
@@ -349,12 +363,101 @@ function resetDemo() {
 <script>
 let state = loadState();
 
+/* ---- Categories management (localStorage: talqa_categories) ---- */
+const CATEGORIES_KEY = "talqa_categories";
+const DEFAULT_CATEGORIES = CATEGORIES.map(c=>Object.assign({}, c));
+let editingCategoryId = null;
+function loadCategories(){
+  try {
+    const raw = localStorage.getItem(CATEGORIES_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return arr.filter(c=>c && c.id && c.name).map(c=>({
+        id: String(c.id), name: String(c.name),
+        icon: String(c.icon || String(c.name).trim().charAt(0) || "؟"),
+        color: /^#[0-9a-fA-F]{6}$/.test(c.color||"") ? c.color : "#e8590c"
+      }));
+    }
+  } catch(e) {}
+  const seed = DEFAULT_CATEGORIES.map(c=>Object.assign({}, c));
+  try { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(seed)); } catch(e) {}
+  return seed;
+}
+function saveCategories(){ try { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(CATEGORIES)); } catch(e) {} }
+CATEGORIES = loadCategories();
+function categoriesMsg(text, ok){
+  const el = document.getElementById("categoriesMsg");
+  el.style.color = ok ? "#2b8a3e" : "#c92a2a";
+  el.textContent = text;
+}
+function renderCategoryOptions(){
+  const sel = document.getElementById("itemFilter");
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">كل التصنيفات</option>` +
+    CATEGORIES.map(c=>`<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`).join("");
+  if (CATEGORIES.some(c=>c.id===cur)) sel.value = cur;
+}
+function saveCategory(){
+  const name = document.getElementById("newCatName").value.trim();
+  const icon = document.getElementById("newCatIcon").value.trim() || name.charAt(0);
+  const color = document.getElementById("newCatColor").value || "#e8590c";
+  if (!name) { categoriesMsg("اكتب اسم التصنيف.", false); document.getElementById("newCatName").focus(); return; }
+  if (CATEGORIES.some(c=>c.name.trim().toLowerCase()===name.toLowerCase() && c.id!==editingCategoryId)) {
+    categoriesMsg("التصنيف ده موجود بالفعل.", false); return;
+  }
+  if (editingCategoryId) {
+    const c = CATEGORIES.find(c=>c.id===editingCategoryId);
+    if (!c) { categoriesMsg("التصنيف غير موجود.", false); return; }
+    c.name = name; c.icon = icon; c.color = color;
+    saveCategories(); cancelEditCategory(); render();
+    categoriesMsg("تم حفظ تعديل التصنيف ✓", true);
+  } else {
+    CATEGORIES.push({ id: "cat"+Date.now(), name, icon, color });
+    saveCategories();
+    document.getElementById("newCatName").value = "";
+    document.getElementById("newCatIcon").value = "";
+    render();
+    categoriesMsg("تمت إضافة التصنيف ✓", true);
+  }
+}
+function editCategory(id){
+  const c = CATEGORIES.find(c=>c.id===id);
+  if (!c) return;
+  editingCategoryId = id;
+  document.getElementById("newCatName").value = c.name;
+  document.getElementById("newCatIcon").value = c.icon;
+  document.getElementById("newCatColor").value = /^#[0-9a-fA-F]{6}$/.test(c.color||"") ? c.color : "#e8590c";
+  document.getElementById("catSaveBtn").textContent = "حفظ التعديل";
+  document.getElementById("catCancelBtn").style.display = "";
+  document.getElementById("newCatName").focus();
+  document.getElementById("sec-categories").scrollIntoView({behavior:"smooth", block:"start"});
+  categoriesMsg("بتعدّل التصنيف: " + c.name, true);
+}
+function cancelEditCategory(){
+  editingCategoryId = null;
+  document.getElementById("newCatName").value = "";
+  document.getElementById("newCatIcon").value = "";
+  document.getElementById("newCatColor").value = "#e8590c";
+  document.getElementById("catSaveBtn").textContent = "إضافة تصنيف";
+  document.getElementById("catCancelBtn").style.display = "none";
+}
+function deleteCategory(id){
+  const c = CATEGORIES.find(c=>c.id===id);
+  if (!c) return;
+  const used = loadState().items.filter(i=>i.category===id).length;
+  const warn = used ? `\nفيه ${used} صنف تحت التصنيف ده، هيبقوا «بدون تصنيف».` : "";
+  if (!confirm("حذف التصنيف «"+c.name+"»؟"+warn)) return;
+  CATEGORIES = CATEGORIES.filter(c=>c.id!==id);
+  saveCategories();
+  if (editingCategoryId===id) cancelEditCategory();
+  render();
+  categoriesMsg("تم حذف التصنيف ✓", true);
+}
+
 document.getElementById("orderFilter").innerHTML =
   `<option value="">كل الحالات</option>` +
   Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
-document.getElementById("itemFilter").innerHTML =
-  `<option value="">كل التصنيفات</option>` +
-  CATEGORIES.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
+renderCategoryOptions();
 
 function statCard(label, value, color){
   return `<div class="card"><div class="tile" style="background:${color}">${esc(String(value).slice(0,2))}</div>
@@ -377,13 +480,17 @@ function renderStats(){
     statCard("عدد التصنيفات", CATEGORIES.length, "#6741d9");
 }
 function renderCategories(){
-  document.getElementById("categories").innerHTML = CATEGORIES.map(c=>{
+  document.getElementById("categories").innerHTML = CATEGORIES.length ? CATEGORIES.map(c=>{
     const items = state.items.filter(i=>i.category===c.id);
     const shops = new Set(items.map(i=>i.store)).size;
-    return `<div class="card"><div class="tile" style="background:${c.color}">${c.icon}</div>
-      <h3 style="margin:0">${c.name}</h3>
-      <p class="muted">${items.length} صنف — ${shops} محل</p></div>`;
-  }).join("");
+    return `<div class="card"><div class="tile" style="background:${esc(c.color)}">${esc(c.icon)}</div>
+      <h3 style="margin:0">${esc(c.name)}</h3>
+      <p class="muted">${items.length} صنف — ${shops} محل</p>
+      <div class="row">
+        <button class="ghost" onclick="editCategory('${esc(c.id)}')">تعديل</button>
+        <button class="red" onclick="deleteCategory('${esc(c.id)}')">حذف</button>
+      </div></div>`;
+  }).join("") : `<div class="empty">لا توجد تصنيفات بعد — ضيف أول تصنيف من النموذج اللي فوق.</div>`;
 }
 function setOrderStatus(id, status){
   state = loadState();
@@ -993,9 +1100,9 @@ function deleteDistrict(id){
 }
 renderLocations();
 
-function render(){ state = loadState(); renderStats(); renderCategories(); renderOrders(); renderItems(); }
+function render(){ state = loadState(); renderCategoryOptions(); renderStats(); renderCategories(); renderOrders(); renderItems(); }
 render();
-window.addEventListener("storage", function(e){ if(e.key===SETTINGS_KEY){ settings = loadSettings(); renderSettings(); } if(e.key===USERS_KEY){ renderUsers(); } if(e.key===LOCATIONS_KEY){ renderLocations(); } render(); }); // live updates
+window.addEventListener("storage", function(e){ if(e.key===SETTINGS_KEY){ settings = loadSettings(); renderSettings(); } if(e.key===USERS_KEY){ renderUsers(); } if(e.key===LOCATIONS_KEY){ renderLocations(); } if(e.key===CATEGORIES_KEY){ CATEGORIES = loadCategories(); } render(); }); // live updates
 </script>
 
 <script>
