@@ -12,6 +12,8 @@ h2{margin:24px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,
 .price{color:#e8590c;font-weight:800;font-size:18px}.muted{color:#868e96;font-size:14px}
 button{background:#e8590c;color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:inherit}
 button:hover{background:#d9480f}button.ghost{background:#fff;color:#e8590c;border:1px solid #e8590c}button.green{background:#2b8a3e}button.red{background:#c92a2a}button:disabled{opacity:.5;cursor:default}
+.add-category-btn{display:inline-block;font-size:18px;padding:14px 30px;border-radius:14px;box-shadow:0 6px 16px rgba(232,89,12,.35)}
+.add-category-btn.flash{outline:4px solid #ffd8a8;outline-offset:2px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{background:#fff;border:1px solid #ffd8a8;border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:600}.chip.active{background:#e8590c;color:#fff}
 input,select,textarea{width:100%;padding:10px;border:1px solid #dee2e6;border-radius:10px;font-family:inherit;margin:4px 0 12px;background:#fff}
 label{font-weight:700;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
@@ -101,7 +103,7 @@ body.locked #loginScreen{display:flex}
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-categories')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 12v9"/><path d="M17 3c-1.8 1.5-2.5 4-2.5 6.5 0 2 .8 3 2.5 3V21M17 3v18"/></svg></span><span class="lbl">المطاعم</span></a></li>
 <li><a href="#" onclick="return sidebarPlaceholder(event,this,'السائقون')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3.4"/><circle cx="18" cy="17" r="3.4"/><path d="M6 17l3.5-7h4L18 17M9.5 10H7M13.5 10L12 6H9.5"/></svg></span><span class="lbl">السائقون</span><span class="chev">›</span></a></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-stats')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg></span><span class="lbl">التقارير</span></a></li>
-<li><a href="#" onclick="return sidebarGo(event,this,'sec-categories')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span class="lbl">التصنيفات</span></a></li>
+<li><a href="#" onclick="return sidebarGoCategories(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span class="lbl">التصنيفات</span></a></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-items')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 10V8M10 8h4"/><path d="M3 20h18"/></svg></span><span class="lbl">الأطعمة</span></a></li>
 <li><a href="#" onclick="return sidebarPlaceholder(event,this,'السمات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></span><span class="lbl">السمات</span><span class="chev">›</span></a></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-orders')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg></span><span class="lbl">الطلبات</span></a></li>
@@ -117,7 +119,8 @@ body.locked #loginScreen{display:flex}
   <div class="grid" id="stats"></div>
 
   <h2 id="sec-categories">التصنيفات</h2>
-  <div class="card" style="margin-bottom:14px">
+  <div style="margin:0 0 14px"><button type="button" id="addCategoryBtn" class="add-category-btn" onclick="openAddCategoryForm()">+ إضافة تصنيف</button></div>
+  <div class="card" id="addCategoryForm" style="margin-bottom:14px">
     <h3 style="margin-top:0">إضافة / تعديل تصنيف</h3>
     <p class="muted">ضيف التصنيفات بنفسك: اكتب الاسم، والأيقونة أو الإيموجي اختياري.</p>
     <div class="row">
@@ -1108,6 +1111,8 @@ window.addEventListener("storage", function(e){ if(e.key===SETTINGS_KEY){ settin
 <script>
 function sidebarActivate(link){document.querySelectorAll(".sidebar a").forEach(function(a){a.classList.remove("active")});if(link)link.classList.add("active");}
 function sidebarGo(event,link,targetId){event.preventDefault();sidebarActivate(link);var el=document.getElementById(targetId);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+function openAddCategoryForm(){var form=document.getElementById("addCategoryForm");if(form){form.style.display="block";form.scrollIntoView({behavior:"smooth",block:"start"});}setTimeout(function(){var input=document.getElementById("newCatName");if(input)input.focus({preventScroll:true});},400);}
+function sidebarGoCategories(event,link){event.preventDefault();sidebarActivate(link);var btn=document.getElementById("addCategoryBtn");var form=document.getElementById("addCategoryForm");if(btn)btn.parentElement.style.display="block";if(form)form.style.display="block";var el=document.getElementById("sec-categories");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});if(btn){btn.classList.add("flash");setTimeout(function(){btn.classList.remove("flash");},1600);}return false;}
 function sidebarPlaceholder(event,link,title){event.preventDefault();if(window.talqaCanSeePlaceholder&&!window.talqaCanSeePlaceholder(title))return false;sidebarActivate(link);var sec=document.getElementById("placeholderSection");document.getElementById("placeholderTitle").textContent=title;sec.style.display="block";sec.scrollIntoView({behavior:"smooth",block:"start"});return false;}
 </script>
 
