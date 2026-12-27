@@ -216,9 +216,20 @@ function renderCuisines(){
 function setCat(id){ activeCat=id; render(); }
 function setCuisine(c){ activeCuisine=c; render(); }
 
+function isDrinkItem(i){
+  return !!i && (i.extraOnly===true || /مشروب/.test(String(i.menuCategory||"")));
+}
+function drinkExtrasFor(i){
+  if(isDrinkItem(i)) return [];
+  return (state.items||[]).filter(d=>d && d.id!==i.id && d.available && isDrinkItem(d) &&
+      ((i.restaurantId && d.restaurantId) ? d.restaurantId===i.restaurantId : d.store===i.store))
+    .map(d=>({name:String(d.name),price:Math.max(0,Number(d.price)||0),code:d.code||"",group:"مشروبات"}));
+}
 function itemExtras(i){
-  return (Array.isArray(i.extras)?i.extras:[]).filter(x=>x&&x.name)
+  const own=(Array.isArray(i.extras)?i.extras:[]).filter(x=>x&&x.name)
     .map(x=>({name:String(x.name),price:Math.max(0,Number(x.price)||0)}));
+  const seen=new Set(own.map(x=>x.name.trim()));
+  return own.concat(drinkExtrasFor(i).filter(x=>!seen.has(x.name.trim())));
 }
 function itemVisual(i){
   if (typeof i.image==="string" && i.image.startsWith("data:image/"))
@@ -243,7 +254,7 @@ function cartCountFor(id){
 }
 function renderItems(){
   state = loadState();
-  const list = state.items.filter(i => i.available && i.category===activeCat &&
+  const list = state.items.filter(i => i.available && !isDrinkItem(i) && i.category===activeCat &&
     (activeCuisine==="الكل" || !i.cuisine || i.cuisine===activeCuisine));
   document.getElementById("menuTitle").textContent = "الأصناف — " + catName(activeCat);
   document.getElementById("items").innerHTML = list.length ? list.map(i => {
@@ -252,8 +263,11 @@ function renderItems(){
      ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}
      <h3>${esc(i.name)}</h3><p class="muted">${esc(i.desc)}</p>
      ${branchSelectorHtml(i)}
-     ${ex.length?`<div class="extras"><strong>الإضافات:</strong>${ex.map((x,idx)=>
-       `<label><input type="checkbox" class="extra-check" data-item="${esc(i.id)}" data-idx="${idx}" onchange="onExtraChange('${esc(i.id)}')"> ${esc(x.name)} <span class="price">+ ${money(x.price)}</span></label>`).join("")}</div>`:""}
+     ${ex.length?`<div class="extras">${ex.map((x,idx)=>{
+       const head=(idx===0||ex[idx-1].group!==x.group)
+         ? `<strong>${x.group==="مشروبات"?"المشروبات — إضافات:":"الإضافات:"}</strong>` : "";
+       return head+`<label><input type="checkbox" class="extra-check" data-item="${esc(i.id)}" data-idx="${idx}" onchange="onExtraChange('${esc(i.id)}')"> ${esc(x.name)} <span class="price">+ ${money(x.price)}</span></label>`;
+     }).join("")}</div>`:""}
      <div class="row"><span class="price" id="price-${esc(i.id)}">${money(i.price)}</span>
      <button onclick="addToCart('${i.id}')">أضف للسلة ${cnt?"("+cnt+")":""}</button></div></div>`;
   }).join("")
@@ -292,7 +306,7 @@ function renderCart(){
   document.getElementById("cartBox").innerHTML = lines.length
     ? lines.map(l=>`<div class="row" style="align-items:center">
         <span>${esc(l.item.name)} <span class="muted">(${esc(l.item.store)}${l.branchName?" — فرع "+esc(l.branchName):""})</span>
-        ${l.extras.length?`<br><span class="muted">+ ${l.extras.map(x=>esc(x.name)).join("، ")}</span>`:""}</span>
+        ${l.extras.length?`<br><span class="muted">+ ${l.extras.map(x=>esc(x.name)+(x.group==="مشروبات"?" (مشروب)":"")).join("، ")}</span>`:""}</span>
         <span><button class="ghost" onclick="setQty('${l.key}',${l.qty-1})">−</button>
         <strong> ${l.qty} </strong>
         <button class="ghost" onclick="setQty('${l.key}',${l.qty+1})">+</button></span>
@@ -330,7 +344,7 @@ function renderOrders(){
         <div class="row"><strong>طلب ${o.id}</strong>
         <span class="badge ${o.status==="delivered"?"done":o.status==="rejected"?"bad":""}">${STATUS[o.status]}</span>
         <span class="price">${money(o.total)}</span></div>
-        <ul class="items">${o.lines.map(l=>`<li>${esc(l.name)} × ${l.qty} — ${esc(l.store)}${l.branchName?` — فرع ${esc(l.branchName)}`:""}${(l.extras&&l.extras.length)?` <span class="muted">(+ ${l.extras.map(x=>esc(x.name)).join("، ")})</span>`:""}</li>`).join("")}</ul>
+        <ul class="items">${o.lines.map(l=>`<li>${esc(l.name)} × ${l.qty} — ${esc(l.store)}${l.branchName?` — فرع ${esc(l.branchName)}`:""}${(l.extras&&l.extras.length)?` <span class="muted">(+ ${l.extras.map(x=>esc(x.name)+(x.group==="مشروبات"?" (مشروب)":"")).join("، ")})</span>`:""}</li>`).join("")}</ul>
         <p class="muted">${esc(o.customer.name)} — ${esc(o.customer.address)}${o.courier?" — المندوب: "+esc(o.courier):""}</p></div>`).join("")
     : `<div class="empty">لا توجد طلبات بعد.</div>`;
 }

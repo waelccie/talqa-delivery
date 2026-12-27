@@ -763,7 +763,12 @@ function itemExtras(i){
   return (Array.isArray(i.extras)?i.extras:[]).filter(x=>x&&x.name)
     .map(x=>({name:String(x.name),price:Math.max(0,Number(x.price)||0)}));
 }
+function isDrinkItem(i){
+  return !!i && (i.extraOnly===true || /مشروب/.test(String(i.menuCategory||"")));
+}
 function extrasHtml(i){
+  if(isDrinkItem(i))
+    return `<div class="extras"><strong>مشروبات — إضافة:</strong> يظهر للعميل كإضافة مع الأصناف، مش صنف لوحده.</div>`;
   const ex=itemExtras(i); if(!ex.length) return "";
   return `<div class="extras"><strong>الإضافات:</strong>`+
     ex.map(x=>`<div class="row"><span>${esc(x.name)}</span><span class="price">+ ${money(x.price)}</span></div>`).join("")+`</div>`;
@@ -777,7 +782,7 @@ function renderItems(){
     ? items.map(i=>`<div class="card">
         ${itemVisual(i)}
         <div class="row"><strong>${esc(i.name)}</strong>
-        <span class="badge ${i.available?"done":"bad"}">${i.available?"مفعّل":"موقوف"}</span></div>
+        <span class="badge ${i.available?"done":"bad"}">${i.available?"مفعّل":"موقوف"}</span>${isDrinkItem(i)?`<span class="badge">مشروبات — إضافة</span>`:""}</div>
         <p class="muted">${esc(i.store)} — ${catName(i.category)}${i.menuCategory?" — "+esc(i.menuCategory):""}${i.code?" — "+esc(i.code):""}${i.cuisine?" — المطبخ "+esc(i.cuisine):""}</p>
         <p class="muted">${esc(i.desc||"")}</p>
         ${extrasHtml(i)}

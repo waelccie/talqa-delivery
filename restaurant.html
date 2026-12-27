@@ -709,7 +709,12 @@ function itemExtras(i){
   return (Array.isArray(i.extras)?i.extras:[]).filter(x=>x&&x.name)
     .map(x=>({name:String(x.name),price:Math.max(0,Number(x.price)||0)}));
 }
+function isDrinkItem(i){
+  return !!i && (i.extraOnly===true || /مشروب/.test(String(i.menuCategory||"")));
+}
 function extrasHtml(i){
+  if(isDrinkItem(i))
+    return `<div class="extras"><strong>مشروبات — إضافة:</strong> يظهر للعميل كإضافة مع الأصناف، مش صنف لوحده.</div>`;
   const ex=itemExtras(i); if(!ex.length) return "";
   return `<div class="extras"><strong>الإضافات:</strong>`+
     ex.map(x=>`<div class="row"><span>${esc(x.name)}</span><span class="price">+ ${money(x.price)}</span></div>`).join("")+`</div>`;
@@ -879,7 +884,7 @@ function render(){
         ${itemVisual(i)}
         <span class="badge">${esc(i.store)}</span> <span class="badge">${catName(i.category)}</span>${i.menuCategory?` <span class="badge">${esc(i.menuCategory)}</span>`:""}${i.code?` <span class="badge">${esc(i.code)}</span>`:""}
         ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}
-        ${i.branchName?`<span class="badge">فرع ${esc(i.branchName)}</span>`:""}
+        ${i.branchName?`<span class="badge">فرع ${esc(i.branchName)}</span>`:""}${isDrinkItem(i)?`<span class="badge">مشروبات — إضافة</span>`:""}
         <h3>${esc(i.name)}</h3><p class="muted">${esc(i.desc)}</p>
         ${extrasHtml(i)}
         <p class="price">${i.priceNote?esc(i.priceNote):money(i.price)}</p>
@@ -889,7 +894,7 @@ function render(){
           <button class="${i.available?'ghost':'green'}" onclick="toggleItem('${i.id}')">${i.available?"إيقاف مؤقت":"تفعيل"}</button>
           <button class="red" onclick="deleteItem('${i.id}')">حذف</button>
         </div>
-        <p class="muted">${i.available?"متاح للعملاء":"غير متاح حاليًا"}</p></div>`).join("")
+        <p class="muted">${i.available?(isDrinkItem(i)?"متاح كإضافة مع الأصناف":"متاح للعملاء"):"غير متاح حاليًا"}</p></div>`).join("")
     : `<div class="empty">لا توجد أصناف بعد — أضف أول صنف من الأعلى.</div>`;
 
   const actionable = { new:[["accepted","قبول الطلب","green"],["rejected","رفض","red"]],
