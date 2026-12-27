@@ -3,7 +3,7 @@
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>طلقة — تطبيق المطاعم</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff8f0;color:#212529;direction:rtl}
 header{background:linear-gradient(135deg,#e8590c,#f08c00);color:#fff;padding:18px 20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.15)}
-header h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.92}
+header h1{margin:2px 0 0;font-size:clamp(32px,5vw,44px);line-height:1.2;overflow-wrap:anywhere}header p{margin:4px 0 0;opacity:.92}header .header-kicker{margin:0;font-size:15px;font-weight:800;opacity:.95}
 nav{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.2);padding:6px 14px;border-radius:999px;font-weight:600}nav a.active{background:#fff;color:#e8590c}
 main{max-width:1100px;margin:0 auto;padding:20px}
 h2{margin:24px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
@@ -62,7 +62,7 @@ th,td{border-bottom:1px solid #ffe8cc;padding:10px;text-align:right;vertical-ali
 <body>
 <aside class="sidebar"><p class="side-title">طلقة</p><p class="side-sub">المطاعم والمحلات</p><nav aria-label="قائمة المطاعم"><a href="#sec-branches" data-panel-link="branches" onclick="return showPanel('branches',this)">فروع المطعم</a><a href="#sec-items" data-panel-link="items" onclick="return showPanel('items',this)">الأصناف</a><a href="#sec-reports" data-panel-link="reports" onclick="return showPanel('reports',this)">البرنامج الحسابي — التقارير والمبيعات</a><a href="#sec-settings" data-panel-link="settings" onclick="return showPanel('settings',this)">الإعدادات</a></nav>
 <div class="subnav"><a href="#formTitle" onclick="return showPanel('items',null,'formTitle')">إضافة صنف جديد</a><a href="#sec-myitems" onclick="return showPanel('items',null,'sec-myitems')">أصنافي</a><a href="#sec-orders" onclick="return showPanel('items',null,'sec-orders')">الطلبات الواردة</a><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></div></aside>
-<header><h1>طلقة — المطاعم والمحلات</h1><p>فروع المطعم — الأصناف — البرنامج الحسابي — الإعدادات</p>
+<header><p class="header-kicker">طلقة — المطاعم والمحلات</p><h1 id="restaurantHeaderName">المطاعم والمحلات</h1><p>فروع المطعم — الأصناف — البرنامج الحسابي — الإعدادات</p>
 </header>
 <main>
   <section data-panel="branches">
@@ -378,6 +378,12 @@ function branchRestaurant(){
   const id=document.getElementById("branchRestSelect").value;
   return loadAllRestaurants().find(r=>r.id===id)||null;
 }
+function updateRestaurantHeader(restaurant){
+  const el=document.getElementById("restaurantHeaderName"); if(!el) return;
+  const name=restaurant&&restaurant.name?String(restaurant.name).trim():"";
+  el.textContent=name||"المطاعم والمحلات";
+  document.title=name?name+" — طلقة":"طلقة — تطبيق المطاعم";
+}
 function branchDistrictNames(){
   const names=new Set();
   try{
@@ -408,6 +414,7 @@ function renderBranchManagement(preferredId){
     : `<option value="">لا توجد مطاعم بعد — أضف مطعمًا من لوحة الأدمن</option>`;
   if(list.some(r=>r.id===cur)) sel.value=cur;
   else if(list.length) sel.value=list[0].id;
+  updateRestaurantHeader(branchRestaurant());
   syncRestaurantEmailField();
   document.getElementById("brDistrictList").innerHTML=
     branchDistrictNames().map(n=>`<option value="${esc(n)}">`).join("");
@@ -474,6 +481,7 @@ function saveRestaurantEmail(){
 function onBranchRestaurantChange(){
   resetBranchForm(); branchesMsg("",true); syncRestaurantEmailField(); renderBranchesList();
   const r=branchRestaurant(), storeSel=document.getElementById("fStoreSelect");
+  updateRestaurantHeader(r);
   if(r) syncReportRestaurant(r.id);
   if(r && [...storeSel.options].some(o=>o.value===r.id)){ storeSel.value=r.id; onStoreChange(); }
 }
@@ -634,6 +642,7 @@ function onStoreChange(){
   const manual=document.getElementById("fStoreManualWrap");
   const hint=document.getElementById("fStoreHint");
   const r=selectedRestaurant();
+  updateRestaurantHeader(r);
   if(sel.value===NEW_STORE || !r){
     renderBranchOptions();
     manual.style.display="block";
