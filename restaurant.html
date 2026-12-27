@@ -33,7 +33,7 @@ html,body{direction:rtl;text-align:right}
 <header><h1>طلقة — المطاعم والمحلات</h1><p>إضافة الأصناف والأسعار وقبول الطلبات</p>
 <nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a class="active" href="restaurant.html">المطاعم</a><a href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></nav></header>
 <main>
-  <h2>إضافة صنف جديد</h2>
+  <h2 id="formTitle">إضافة صنف جديد</h2>
   <div class="card">
     <div class="row">
       <div><label for="fStoreSelect">اختر المحل / المطعم</label>
@@ -65,7 +65,7 @@ html,body{direction:rtl;text-align:right}
     <p class="muted">مثال: جبنة زيادة، صوص حار، بطاطس — كل إضافة باسمها وسعرها.</p>
     <div id="extrasRows"></div>
     <button type="button" class="ghost" onclick="addExtraRow()">+ إضافة إضافة</button>
-    <div style="margin-top:14px"><button onclick="addItem()">إضافة الصنف</button></div>
+    <div class="row" style="margin-top:14px"><button id="saveItemBtn" onclick="saveItem()">إضافة الصنف</button><button type="button" class="ghost" id="cancelEditBtn" onclick="cancelEdit()" style="display:none">إلغاء التعديل</button></div>
   </div>
 
   <h2>أصنافي</h2>
@@ -303,7 +303,54 @@ function collectExtras(){
   }
   return extras;
 }
-function addItem(){
+let editingItemId = null;
+function resetItemForm(){
+  editingItemId = null;
+  document.getElementById("formTitle").textContent = "إضافة صنف جديد";
+  document.getElementById("saveItemBtn").textContent = "إضافة الصنف";
+  document.getElementById("cancelEditBtn").style.display = "none";
+  document.getElementById("fName").value = "";
+  document.getElementById("fPrice").value = "";
+  document.getElementById("fDesc").value = "";
+  removeItemImage();
+  document.getElementById("extrasRows").innerHTML = ""; addExtraRow();
+}
+function cancelEdit(){ resetItemForm(); }
+function editItem(id){
+  state = loadState();
+  const it = state.items.find(i=>i.id===id);
+  if(!it){ alert("الصنف غير موجود."); return; }
+  editingItemId = it.id;
+  const sel = document.getElementById("fStoreSelect");
+  const list = loadRestaurants();
+  if(it.restaurantId && list.some(r=>r.id===it.restaurantId)){
+    sel.value = it.restaurantId; onStoreChange();
+  } else {
+    const byName = list.find(r=>r.name===it.store);
+    if(byName){ sel.value = byName.id; onStoreChange(); }
+    else { sel.value = NEW_STORE; onStoreChange(); document.getElementById("fStore").value = it.store || ""; }
+  }
+  document.getElementById("fName").value = it.name || "";
+  ensureOption(document.getElementById("fCat"), it.category, catName(it.category));
+  if(it.cuisine) ensureOption(document.getElementById("fCuisine"), it.cuisine, "المطبخ " + it.cuisine);
+  else document.getElementById("fCuisine").value = "";
+  document.getElementById("fPrice").value = it.price != null ? it.price : "";
+  document.getElementById("fDesc").value = it.desc || "";
+  pendingItemImage = (typeof it.image==="string" && it.image.startsWith("data:image/")) ? it.image : "";
+  const imgInput = document.getElementById("fImage"); if(imgInput) imgInput.value = "";
+  document.getElementById("fImageMsg").textContent = pendingItemImage ? "الصورة الحالية للصنف — اختر صورة جديدة لاستبدالها." : "";
+  updateItemImagePreview();
+  document.getElementById("extrasRows").innerHTML = "";
+  const ex = itemExtras(it);
+  if(ex.length) ex.forEach(x=>addExtraRow(x.name, x.price)); else addExtraRow();
+  document.getElementById("formTitle").textContent = "تعديل صنف: " + (it.name || "");
+  document.getElementById("saveItemBtn").textContent = "حفظ التعديل";
+  document.getElementById("cancelEditBtn").style.display = "";
+  document.getElementById("formTitle").scrollIntoView({behavior:"smooth", block:"start"});
+  document.getElementById("fName").focus();
+  render();
+}
+function saveItem(){
   const rest=selectedRestaurant();
   const store=rest?rest.name:document.getElementById("fStore").value.trim(),
         name=document.getElementById("fName").value.trim(),
@@ -312,22 +359,31 @@ function addItem(){
   const extras=collectExtras();
   if(extras===null){ alert("أكمل كل إضافة باسم وسعر صحيح، أو احذف الخانة الفاضية."); return; }
   state = loadState();
-  state.items.unshift({
-    id: "i" + Date.now(), store, restaurantId: rest?rest.id:"", name, price,
+  const fields = {
+    store, restaurantId: rest?rest.id:"", name, price,
     category: document.getElementById("fCat").value,
     cuisine: document.getElementById("fCuisine").value,
-    desc: document.getElementById("fDesc").value.trim(), available: true,
+    desc: document.getElementById("fDesc").value.trim(),
     image: pendingItemImage || "", extras,
-  });
+  };
+  if(editingItemId){
+    const it = state.items.find(i=>i.id===editingItemId);
+    if(!it){ alert("الصنف غير موجود — ربما تم حذفه."); resetItemForm(); render(); return; }
+    const backup = JSON.parse(JSON.stringify(it));
+    Object.assign(it, fields);
+    try { saveState(state); }
+    catch(e){ Object.assign(it, backup); alert("مساحة التخزين مليانة — جرّب صورة أصغر."); return; }
+    resetItemForm(); render();
+    alert("تم حفظ تعديل الصنف ✓");
+    return;
+  }
+  state.items.unshift(Object.assign({ id: "i" + Date.now(), available: true }, fields));
   try { saveState(state); }
   catch(e){ state.items.shift(); alert("مساحة التخزين مليانة — جرّب صورة أصغر."); return; }
-  document.getElementById("fName").value=""; document.getElementById("fPrice").value="";
-  document.getElementById("fDesc").value="";
-  removeItemImage();
-  document.getElementById("extrasRows").innerHTML=""; addExtraRow();
-  render();
+  resetItemForm(); render();
   alert("تمت إضافة الصنف — سيظهر فورًا في تطبيق العميل.");
 }
+function addItem(){ saveItem(); }
 function toggleItem(id){
   state = loadState();
   const it = state.items.find(i=>i.id===id); if(it) it.available=!it.available;
@@ -337,7 +393,9 @@ function deleteItem(id){
   if(!confirm("حذف هذا الصنف نهائيًا؟")) return;
   state = loadState();
   state.items = state.items.filter(i=>i.id!==id);
-  saveState(state); render();
+  saveState(state);
+  if(editingItemId===id) resetItemForm();
+  render();
 }
 function setOrderStatus(id, status){
   state = loadState();
@@ -354,7 +412,9 @@ function render(){
         <h3>${esc(i.name)}</h3><p class="muted">${esc(i.desc)}</p>
         ${extrasHtml(i)}
         <p class="price">${money(i.price)}</p>
+        ${editingItemId===i.id?'<p><span class="badge">جارٍ تعديله الآن</span></p>':""}
         <div class="row">
+          <button onclick="editItem('${i.id}')">تعديل</button>
           <button class="${i.available?'ghost':'green'}" onclick="toggleItem('${i.id}')">${i.available?"إيقاف مؤقت":"تفعيل"}</button>
           <button class="red" onclick="deleteItem('${i.id}')">حذف</button>
         </div>
