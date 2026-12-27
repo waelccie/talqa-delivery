@@ -133,7 +133,7 @@ body.locked #loginScreen{display:flex}
       <div><label for="newCatImage">صورة التصنيف (اختياري — ادخلها باليد)</label><input id="newCatImage" type="file" accept="image/*" onchange="handleCategoryImage(this)"></div>
       <div style="flex:0 0 auto;text-align:center">
         <img id="catImagePreview" alt="معاينة صورة التصنيف" style="display:none;width:84px;height:84px;object-fit:cover;border-radius:14px;border:1px solid #e9ecef">
-        <div><button type="button" class="ghost" id="catImageRemoveBtn" onclick="removeCategoryImage()" style="display:none;margin-top:6px">حذف الصورة</button></div>
+        <div><button type="button" class="ghost" id="catImageRemoveBtn" onclick="removeCategoryImage()" style="display:none;margin-top:6px">حذف اللوجو</button></div>
       </div>
     </div>
     <div class="row">
@@ -149,9 +149,9 @@ body.locked #loginScreen{display:flex}
   <div style="margin:0 0 14px"><button type="button" id="addRestaurantBtn" class="add-category-btn" onclick="openAddRestaurantForm()">+ إضافة مطعم</button></div>
   <div class="card" id="addRestaurantForm" style="margin-bottom:14px">
     <h3 style="margin-top:0">إضافة / تعديل مطعم</h3>
-    <p class="muted">ضيف المطاعم بنفسك: الاسم والتصنيف والمطبخ والمحافظة والحي ورقم الهاتف، والصورة اختيارية تدخلها باليد.</p>
+    <p class="muted">ضيف المطاعم بنفسك: اسم المطعم وعنوانه وموقعه على الخريطة واللوجو ومواعيد الفتح.</p>
     <div class="row">
-      <div><label for="restName">اسم المطعم</label><input id="restName" placeholder="مثال: مندي حضرموت"></div>
+      <div><label for="restName">اسم المطعم</label><input id="restName" placeholder="مثال: مندي حضرموت" oninput="updateRestaurantMapPreview()"></div>
       <div><label for="restCategory">التصنيف</label><select id="restCategory"></select></div>
       <div><label for="restCuisine">المطبخ</label><select id="restCuisine"></select></div>
     </div>
@@ -160,10 +160,24 @@ body.locked #loginScreen{display:flex}
       <div><label for="restDistrict">الحي</label><select id="restDistrict"></select></div>
       <div><label for="restPhone">رقم الهاتف</label><input id="restPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
     </div>
+    <div class="row">
+      <div style="flex:2"><label for="restAddress">عنوان المطعم</label><input id="restAddress" placeholder="مثال: 12 شارع التحرير، بجوار..." oninput="updateRestaurantMapPreview()"></div>
+      <div><label style="visibility:hidden">.</label><a id="restMapPreview" href="https://maps.google.com/maps?q=Egypt" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;padding:12px;border-radius:10px;background:#0f4c4c;color:#fff;text-decoration:none;font-weight:800">فتح موقع المطعم</a></div>
+    </div>
+    <div class="row">
+      <div style="flex:2"><label for="restMapsUrl">رابط موقع المطعم على خريطة جوجل (اختياري)</label><input id="restMapsUrl" type="url" dir="ltr" style="text-align:left" placeholder="https://maps.google.com/..." oninput="updateRestaurantMapPreview()"></div>
+      <div><label for="restLat">خط العرض Lat (اختياري)</label><input id="restLat" type="number" step="any" dir="ltr" style="text-align:left" placeholder="30.0444" oninput="updateRestaurantMapPreview()"></div>
+      <div><label for="restLng">خط الطول Lng (اختياري)</label><input id="restLng" type="number" step="any" dir="ltr" style="text-align:left" placeholder="31.2357" oninput="updateRestaurantMapPreview()"></div>
+    </div>
+    <div class="row">
+      <div><label for="restOpenTime">مواعيد فتح المطعم — من</label><input id="restOpenTime" type="time" value="09:00"></div>
+      <div><label for="restCloseTime">إلى</label><input id="restCloseTime" type="time" value="23:00"></div>
+      <div style="flex:2"><label>أيام العمل</label><div style="display:flex;flex-wrap:wrap;gap:8px;padding:10px 0"><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="السبت" checked> السبت</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="الأحد" checked> الأحد</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="الاثنين" checked> الاثنين</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="الثلاثاء" checked> الثلاثاء</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="الأربعاء" checked> الأربعاء</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="الخميس" checked> الخميس</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="restDay" value="الجمعة" checked> الجمعة</label></div></div>
+    </div>
     <div class="row" style="align-items:end">
-      <div><label for="restImage">صورة المطعم (اختياري — ادخلها باليد)</label><input id="restImage" type="file" accept="image/*" onchange="handleRestaurantImage(this)"></div>
+      <div><label for="restImage">لوجو المطعم (اختياري — ادخله باليد)</label><input id="restImage" type="file" accept="image/*" onchange="handleRestaurantImage(this)"></div>
       <div style="flex:0 0 auto;text-align:center">
-        <img id="restImagePreview" alt="معاينة صورة المطعم" style="display:none;width:84px;height:84px;object-fit:cover;border-radius:14px;border:1px solid #e9ecef">
+        <img id="restImagePreview" alt="معاينة لوجو المطعم" style="display:none;width:84px;height:84px;object-fit:cover;border-radius:14px;border:1px solid #e9ecef">
         <div><button type="button" class="ghost" id="restImageRemoveBtn" onclick="removeRestaurantImage()" style="display:none;margin-top:6px">حذف الصورة</button></div>
       </div>
       <div style="flex:0 0 auto">
@@ -1220,7 +1234,15 @@ function normalizeRestaurant(r){
     governorate: String(r.governorate || ""),
     district: String(r.district || ""),
     phone: String(r.phone || ""),
-    image: (typeof r.image==="string" && r.image.startsWith("data:image/")) ? r.image : "",
+    address: String(r.address || ""),
+    mapsUrl: String(r.mapsUrl || ""),
+    lat: (r.lat===""||r.lat==null||isNaN(Number(r.lat))) ? "" : Number(r.lat),
+    lng: (r.lng===""||r.lng==null||isNaN(Number(r.lng))) ? "" : Number(r.lng),
+    logo: (typeof (r.logo||r.image)==="string" && (r.logo||r.image).startsWith("data:image/")) ? (r.logo||r.image) : "",
+    image: (typeof (r.logo||r.image)==="string" && (r.logo||r.image).startsWith("data:image/")) ? (r.logo||r.image) : "",
+    openTime: String(r.openTime || ""),
+    closeTime: String(r.closeTime || ""),
+    days: Array.isArray(r.days) ? r.days.map(String) : [],
     active: r.active !== false
   };
 }
@@ -1243,7 +1265,7 @@ function loadRestaurants(){
       id: "rest" + (seed.length + 1), name: i.store,
       category: i.category || "restaurants", cuisine: i.cuisine || "",
       governorateId: "", districtId: "", governorate: "", district: "",
-      phone: "", image: "", active: true
+      phone: "", address: "", mapsUrl: "", lat: "", lng: "", logo: "", image: "", openTime: "", closeTime: "", days: [], active: true
     }));
   });
   try { localStorage.setItem(RESTAURANTS_KEY, JSON.stringify(seed)); } catch(e) {}
@@ -1337,6 +1359,31 @@ function restaurantLocationNames(r, loc){
   const d = loc.districts.find(d=>d.id===r.districtId);
   return { governorate: g ? g.name : (r.governorate || ""), district: d ? d.name : (r.district || "") };
 }
+function restaurantMapsUrl(r){
+  if (r.mapsUrl && /^https?:\/\//i.test(r.mapsUrl)) return r.mapsUrl;
+  if (r.lat!=="" && r.lng!=="" && r.lat!=null && r.lng!=null) return "https://maps.google.com/maps?q=" + encodeURIComponent(r.lat + "," + r.lng);
+  const q = [r.name, r.address, r.district, r.governorate, "مصر"].filter(Boolean).join("، ");
+  return "https://maps.google.com/maps?q=" + encodeURIComponent(q || "Egypt");
+}
+function updateRestaurantMapPreview(){
+  const link = document.getElementById("restMapPreview");
+  if (!link) return;
+  const govSel = document.getElementById("restGovernorate");
+  const distSel = document.getElementById("restDistrict");
+  link.href = restaurantMapsUrl({
+    name: document.getElementById("restName").value.trim(),
+    address: document.getElementById("restAddress").value.trim(),
+    mapsUrl: document.getElementById("restMapsUrl").value.trim(),
+    lat: document.getElementById("restLat").value, lng: document.getElementById("restLng").value,
+    district: distSel && distSel.selectedIndex>0 ? distSel.options[distSel.selectedIndex].text : "",
+    governorate: govSel && govSel.selectedIndex>0 ? govSel.options[govSel.selectedIndex].text : ""
+  });
+}
+function restaurantHoursText(r){
+  const time = (r.openTime && r.closeTime) ? (r.openTime + " – " + r.closeTime) : (r.openTime ? ("من " + r.openTime) : "");
+  const days = (r.days && r.days.length===7) ? "كل أيام الأسبوع" : ((r.days||[]).join("، "));
+  return [days, time].filter(Boolean).join(" • ");
+}
 function renderRestaurants(){
   const wrap = document.getElementById("restaurants");
   if (!wrap) return;
@@ -1350,13 +1397,13 @@ function renderRestaurants(){
     if (f==="inactive" && r.active) return false;
     if (!q) return true;
     const names = restaurantLocationNames(r, loc);
-    return r.name.includes(q) || r.phone.includes(q) || names.district.includes(q) || names.governorate.includes(q);
+    return r.name.includes(q) || (r.address||"").includes(q) || r.phone.includes(q) || names.district.includes(q) || names.governorate.includes(q);
   });
   wrap.innerHTML = list.length ? list.map(r=>{
     const names = restaurantLocationNames(r, loc);
     const place = [names.district, names.governorate].filter(Boolean).join("، ");
-    const visual = r.image
-      ? `<img src="${esc(r.image)}" alt="${esc(r.name)}" style="width:100%;height:120px;object-fit:cover;border-radius:14px;margin-bottom:10px">`
+    const visual = (r.logo||r.image)
+      ? `<img src="${esc(r.logo||r.image)}" alt="${esc(r.name)}" style="width:100%;height:120px;object-fit:cover;border-radius:14px;margin-bottom:10px">`
       : `<div class="tile" style="background:#e8590c">${esc(r.name.trim().charAt(0) || "م")}</div>`;
     return `<div class="card" style="${r.active?"":"opacity:.65"}">${visual}
       <h3 style="margin:0">${esc(r.name)}</h3>
@@ -1364,7 +1411,10 @@ function renderRestaurants(){
       ${r.cuisine?`<span class="badge">المطبخ ${esc(r.cuisine)}</span>`:""}
       <span class="badge ${r.active?"done":"bad"}">${r.active?"مفعّل":"موقوف"}</span></p>
       ${place?`<p class="muted" style="margin:4px 0">📍 ${esc(place)}</p>`:`<p class="muted" style="margin:4px 0">المحافظة والحي غير محددين</p>`}
+      ${r.address?`<p class="muted" style="margin:4px 0">🏠 ${esc(r.address)}</p>`:""}
+      ${restaurantHoursText(r)?`<p class="muted" style="margin:4px 0">🕐 مواعيد الفتح: ${esc(restaurantHoursText(r))}</p>`:""}
       ${r.phone?`<p class="muted" style="margin:4px 0">📞 <a href="tel:${esc(r.phone)}" dir="ltr">${esc(r.phone)}</a></p>`:""}
+      <p style="margin:8px 0"><a href="${esc(restaurantMapsUrl(Object.assign({}, r, {district:names.district, governorate:names.governorate})))}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:9px 14px;border-radius:10px;background:#0f4c4c;color:#fff;text-decoration:none;font-weight:800">فتح موقع المطعم</a></p>
       <div class="row" style="margin:10px 0">
         <span style="flex:0 0 auto"><label class="switch"><input type="checkbox" ${r.active?"checked":""} onchange="toggleRestaurantActive('${esc(r.id)}', this.checked)"><span class="slider"></span></label></span>
         <strong>${r.active?"مفعّل":"موقوف"}</strong>
@@ -1382,9 +1432,21 @@ function saveRestaurant(){
   const governorateId = document.getElementById("restGovernorate").value || "";
   const districtId = document.getElementById("restDistrict").value || "";
   const phone = document.getElementById("restPhone").value.trim();
+  const address = document.getElementById("restAddress").value.trim();
+  const mapsUrl = document.getElementById("restMapsUrl").value.trim();
+  const latRaw = document.getElementById("restLat").value.trim();
+  const lngRaw = document.getElementById("restLng").value.trim();
+  const openTime = document.getElementById("restOpenTime").value || "";
+  const closeTime = document.getElementById("restCloseTime").value || "";
+  const days = Array.from(document.querySelectorAll(".restDay:checked")).map(x=>x.value);
   const active = document.getElementById("restActive").checked;
   if (!name) { restaurantsMsg("اكتب اسم المطعم.", false); document.getElementById("restName").focus(); return; }
   if (phone && !/^[0-9+\s-]{7,20}$/.test(phone)) { restaurantsMsg("اكتب رقم هاتف صحيح (أرقام بس).", false); document.getElementById("restPhone").focus(); return; }
+  if (mapsUrl && !/^https?:\/\//i.test(mapsUrl)) { restaurantsMsg("رابط الخريطة لازم يبدأ بـ https://", false); document.getElementById("restMapsUrl").focus(); return; }
+  if ((latRaw && !lngRaw) || (!latRaw && lngRaw)) { restaurantsMsg("اكتب خط العرض وخط الطول مع بعض، أو سيبهم فاضيين.", false); return; }
+  const lat = latRaw==="" ? "" : Number(latRaw), lng = lngRaw==="" ? "" : Number(lngRaw);
+  if (lat!=="" && (isNaN(lat) || lat<-90 || lat>90 || isNaN(lng) || lng<-180 || lng>180)) { restaurantsMsg("إحداثيات الموقع غير صحيحة.", false); return; }
+  if (!days.length) { restaurantsMsg("اختار يوم عمل واحد على الأقل.", false); return; }
   const loc = loadLocations();
   const names = restaurantLocationNames({governorateId, districtId, governorate:"", district:""}, loc);
   const list = loadRestaurants();
@@ -1393,7 +1455,7 @@ function saveRestaurant(){
   }
   const data = { name, category, cuisine, governorateId, districtId,
     governorate: names.governorate, district: names.district,
-    phone, image: pendingRestaurantImage || "", active };
+    phone, address, mapsUrl, lat, lng, logo: pendingRestaurantImage || "", image: pendingRestaurantImage || "", openTime, closeTime, days, active };
   if (editingRestaurantId) {
     const r = list.find(r=>r.id===editingRestaurantId);
     if (!r) { restaurantsMsg("المطعم غير موجود.", false); return; }
@@ -1421,9 +1483,17 @@ function editRestaurant(id){
   renderRestaurantDistrictOptions();
   document.getElementById("restDistrict").value = r.districtId || "";
   document.getElementById("restPhone").value = r.phone || "";
+  document.getElementById("restAddress").value = r.address || "";
+  document.getElementById("restMapsUrl").value = r.mapsUrl || "";
+  document.getElementById("restLat").value = r.lat===""||r.lat==null ? "" : r.lat;
+  document.getElementById("restLng").value = r.lng===""||r.lng==null ? "" : r.lng;
+  document.getElementById("restOpenTime").value = r.openTime || "09:00";
+  document.getElementById("restCloseTime").value = r.closeTime || "23:00";
+  document.querySelectorAll(".restDay").forEach(x=>{ x.checked = !r.days || !r.days.length || r.days.includes(x.value); });
+  updateRestaurantMapPreview();
   document.getElementById("restActive").checked = !!r.active;
   document.getElementById("restActiveLabel").textContent = r.active ? "المطعم مفعّل" : "المطعم موقوف";
-  pendingRestaurantImage = r.image || "";
+  pendingRestaurantImage = r.logo || r.image || "";
   const imgInput = document.getElementById("restImage"); if (imgInput) imgInput.value = "";
   updateRestaurantImagePreview();
   document.getElementById("restSaveBtn").textContent = "حفظ التعديل";
@@ -1439,6 +1509,14 @@ function cancelEditRestaurant(){
   document.getElementById("restGovernorate").value = "";
   renderRestaurantDistrictOptions();
   document.getElementById("restPhone").value = "";
+  document.getElementById("restAddress").value = "";
+  document.getElementById("restMapsUrl").value = "";
+  document.getElementById("restLat").value = "";
+  document.getElementById("restLng").value = "";
+  document.getElementById("restOpenTime").value = "09:00";
+  document.getElementById("restCloseTime").value = "23:00";
+  document.querySelectorAll(".restDay").forEach(x=>{ x.checked = true; });
+  updateRestaurantMapPreview();
   document.getElementById("restActive").checked = true;
   document.getElementById("restActiveLabel").textContent = "المطعم مفعّل";
   removeRestaurantImage();
