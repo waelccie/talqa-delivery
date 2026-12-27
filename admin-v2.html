@@ -701,7 +701,7 @@ function renderCategories(){
     const items = state.items.filter(i=>i.category===c.id);
     const shops = new Set(items.map(i=>i.store)).size;
     const visual = c.image
-      ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" style="width:100%;height:120px;object-fit:cover;border-radius:14px;margin-bottom:10px">`
+      ? `<img loading="lazy" decoding="async" src="${esc(c.image)}" alt="${esc(c.name)}" style="width:100%;height:120px;object-fit:cover;border-radius:14px;margin-bottom:10px">`
       : `<div class="tile" style="background:${esc(c.color)}">${esc(c.icon)}</div>`;
     return `<div class="card">${visual}
       <h3 style="margin:0">${esc(c.name)}</h3>
@@ -1014,7 +1014,7 @@ function deleteUser(id){
   renderUsers();
   usersMsg("تم حذف المستخدم ✓", true);
 }
-renderUsers();
+/* renderUsers deferred until login (see talqaInitDashboard) */
 
 
 /* ---- Locations: country / governorates / districts (localStorage: talqa_locations) ---- */
@@ -1069,6 +1069,7 @@ function loadLocations(){
     const raw = localStorage.getItem(LOCATIONS_KEY);
     if (raw) stored = JSON.parse(raw);
   } catch(e) {}
+  if (stored && stored.complete && Array.isArray(stored.governorates) && Array.isArray(stored.districts)) return stored; // fast path: already merged with seed
   if (stored && typeof stored === "object") {
     // Merge with seed defaults instead of reseeding, so a saved
     // country is never wiped just because another field is missing.
@@ -1108,6 +1109,7 @@ function loadLocations(){
       }
     });
     const merged = {
+      complete: true,
       country: (typeof stored.country === "string" && stored.country.trim()) ? stored.country : seed.country,
       governorates,
       districts
@@ -1116,11 +1118,12 @@ function loadLocations(){
     if (addedGov || addedDistrict || defaultedDistance) { try { localStorage.setItem(LOCATIONS_KEY, JSON.stringify(merged)); } catch(e) {} }
     return merged;
   }
-  const seed = seedLocations();
+  const seed = seedLocations(); seed.complete = true;
   try { localStorage.setItem(LOCATIONS_KEY, JSON.stringify(seed)); } catch(e) {}
   return seed;
 }
 function saveLocations(loc){
+  loc.complete = true;
   try {
     localStorage.setItem(LOCATIONS_KEY, JSON.stringify(loc));
     // Verify the write actually landed (preview/file origins can drop it).
@@ -1653,7 +1656,7 @@ function renderRestaurants(){
     const names = restaurantLocationNames(r, loc);
     const place = [names.district, names.governorate].filter(Boolean).join("، ");
     const visual = (r.logo||r.image)
-      ? `<img src="${esc(r.logo||r.image)}" alt="${esc(r.name)}" style="width:100%;height:120px;object-fit:cover;border-radius:14px;margin-bottom:10px">`
+      ? `<img loading="lazy" decoding="async" src="${esc(r.logo||r.image)}" alt="${esc(r.name)}" style="width:100%;height:120px;object-fit:cover;border-radius:14px;margin-bottom:10px">`
       : `<div class="tile" style="background:#e8590c">${esc(r.name.trim().charAt(0) || "م")}</div>`;
     return `<div class="card" style="${r.active?"":"opacity:.65"}">${visual}
       <h3 style="margin:0">${esc(r.name)}</h3>
@@ -1835,8 +1838,7 @@ function toggleRestaurantActive(id, active){
   restaurantsMsg(active ? "تم تفعيل المطعم «"+r.name+"» ✓" : "تم إيقاف المطعم «"+r.name+"» ✓", true);
 }
 
-renderLocations();
-setBranchRows([]);
+setBranchRows([]); /* renderLocations deferred until login/zone open */
 
 /* ---- Accounting / reports ---- */
 function startOfDay(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
@@ -1929,14 +1931,31 @@ function renderReports(){
     : `<p class="muted">لا توجد مبيعات في الفترة دي بعد.</p>`;
 }
 function render(){ state = loadState(); renderCategoryOptions(); renderStats(); renderReports(); renderCategories(); renderRestaurants(); renderOrders(); renderItems(); }
-render();
-window.addEventListener("storage", function(e){ if(e.key===SETTINGS_KEY){ settings = loadSettings(); renderSettings(); } if(e.key===USERS_KEY){ renderUsers(); } if(e.key===LOCATIONS_KEY){ renderLocations(); renderRestaurantLocationOptions(); } if(e.key===RESTAURANTS_KEY){ renderRestaurants(); } if(e.key===CATEGORIES_KEY){ CATEGORIES = loadCategories(); } render(); }); // live updates
+/* Lazy init: login screen paints first; heavy sections render after login, in idle chunks */
+let talqaInitDone=false, talqaRenderTimer=null;
+window.talqaInitDashboard=function(){
+  if(talqaInitDone) return; talqaInitDone=true;
+  state=loadState(); renderCategoryOptions(); renderStats(); renderOrders();
+  const tasks=[renderReports,renderCategories,renderRestaurants,renderItems,renderUsers,renderLocations,function(){ if(window.renderContracts) renderContracts(); }];
+  const idle=window.requestIdleCallback||function(cb){return setTimeout(cb,50);};
+  (function next(){ const t=tasks.shift(); if(!t) return; idle(function(){ try{t();}catch(e){} next(); },{timeout:800}); })();
+};
+window.talqaEnsureLocations=function(){ if(talqaInitDone) renderLocations(); };
+window.addEventListener("storage", function(e){
+  if(!talqaInitDone) return; // nothing rendered yet; init will read fresh data
+  if(e.key===SETTINGS_KEY){ settings = loadSettings(); renderSettings(); }
+  if(e.key===USERS_KEY){ renderUsers(); }
+  if(e.key===LOCATIONS_KEY){ renderLocations(); renderRestaurantLocationOptions(); }
+  if(e.key===RESTAURANTS_KEY){ renderRestaurants(); }
+  if(e.key===CATEGORIES_KEY){ CATEGORIES = loadCategories(); }
+  clearTimeout(talqaRenderTimer); talqaRenderTimer=setTimeout(render,150); // debounce bursts
+}); // live updates
 </script>
 
 <script>
 function sidebarActivate(link){document.querySelectorAll(".sidebar a").forEach(function(a){a.classList.remove("active")});if(link)link.classList.add("active");}
 function sidebarGo(event,link,targetId){event.preventDefault();sidebarActivate(link);var el=document.getElementById(targetId);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
-function sidebarToggleZone(event,link){event.preventDefault();var li=link.closest("li");var open=li.classList.toggle("open");link.setAttribute("aria-expanded",open?"true":"false");sidebarActivate(link);var el=document.getElementById("sec-locations");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+function sidebarToggleZone(event,link){event.preventDefault();if(window.talqaEnsureLocations)talqaEnsureLocations();var li=link.closest("li");var open=li.classList.toggle("open");link.setAttribute("aria-expanded",open?"true":"false");sidebarActivate(link);var el=document.getElementById("sec-locations");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
 function openAddCategoryForm(){var form=document.getElementById("addCategoryForm");if(form){form.style.display="block";form.scrollIntoView({behavior:"smooth",block:"start"});}setTimeout(function(){var input=document.getElementById("newCatName");if(input)input.focus({preventScroll:true});},400);}
 function sidebarGoCategories(event,link){event.preventDefault();sidebarActivate(link);var btn=document.getElementById("addCategoryBtn");var form=document.getElementById("addCategoryForm");if(btn)btn.parentElement.style.display="block";if(form)form.style.display="block";var el=document.getElementById("sec-categories");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});if(btn){btn.classList.add("flash");setTimeout(function(){btn.classList.remove("flash");},1600);}return false;}
 function openAddRestaurantForm(){var form=document.getElementById("addRestaurantForm");if(form){form.style.display="block";form.scrollIntoView({behavior:"smooth",block:"start"});}setTimeout(function(){var input=document.getElementById("restName");if(input)input.focus({preventScroll:true});},400);}
@@ -1991,9 +2010,19 @@ function contractFileCell(c,doc){
   const data = c[doc.key+"Data"];
   if(!data || String(data).indexOf("data:")!==0) return "—";
   const name = c[doc.key+"Name"] || doc.label;
-  return '<a href="'+esc(data)+'" target="_blank" rel="noopener">عرض</a> · '+
-    '<a href="'+esc(data)+'" download="'+esc(name)+'">تنزيل</a>'+
+  // data URL fetched on click only — embedding it here made the page huge/slow
+  return '<a href="#" onclick="return openContractDoc(\''+esc(c.id)+'\',\''+doc.key+'\',false)">عرض</a> · '+
+    '<a href="#" onclick="return openContractDoc(\''+esc(c.id)+'\',\''+doc.key+'\',true)">تنزيل</a>'+
     '<div class="muted" style="font-size:12px;word-break:break-all">'+esc(name)+"</div>";
+}
+function openContractDoc(id,key,download){
+  const c=loadContracts().find(x=>x.id===id);
+  const data=c && c[key+"Data"];
+  if(!data) return false;
+  const a=document.createElement("a"); a.href=data;
+  if(download) a.download=c[key+"Name"]||"contract"; else { a.target="_blank"; a.rel="noopener"; }
+  document.body.appendChild(a); a.click(); a.remove();
+  return false;
 }
 function contractStatusBadge(status){
   const cls = status==="ساري" ? "badge done" : (status==="منتهي" ? "badge bad" : "badge");
@@ -2081,9 +2110,9 @@ function deleteContract(id){
   saveContracts(list.filter(c=>c.id!==id));
   renderContracts();
 }
-function sidebarToggleContracts(event,link){event.preventDefault();var li=link.closest("li");var open=li.classList.toggle("open");link.setAttribute("aria-expanded",open?"true":"false");sidebarActivate(link);var el=document.getElementById("sec-contracts");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
-renderContracts();
-window.addEventListener("storage", function(e){ if(e.key===CONTRACTS_KEY) renderContracts(); });
+function sidebarToggleContracts(event,link){event.preventDefault();renderContracts();var li=link.closest("li");var open=li.classList.toggle("open");link.setAttribute("aria-expanded",open?"true":"false");sidebarActivate(link);var el=document.getElementById("sec-contracts");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+/* renderContracts deferred until login/section open */
+window.addEventListener("storage", function(e){ if(e.key===CONTRACTS_KEY && typeof talqaInitDone!=="undefined" && talqaInitDone) renderContracts(); });
 </script>
 
 <script>
@@ -2183,11 +2212,12 @@ function armInactivityTimer(){
   countdownTimer=setInterval(updateCountdown, 1000);
   updateCountdown();
 }
+let lastArmAt=0;
 function noteActivity(){
   if(!currentUser) return;
   lastActivityAt=Date.now();
   if(lastActivityAt-lastSessionWrite>5000){ lastSessionWrite=lastActivityAt; saveSession(); }
-  armInactivityTimer();
+  if(lastActivityAt-lastArmAt>2000){ lastArmAt=lastActivityAt; armInactivityTimer(); } // throttle: was re-arming on every mousemove
 }
 ["click","keydown","touchstart","scroll","mousemove"].forEach(function(ev){
   document.addEventListener(ev, noteActivity, {passive:true});
@@ -2197,6 +2227,7 @@ function enterDashboard(user){
   lastActivityAt=Date.now(); lastSessionWrite=lastActivityAt;
   saveSession();
   document.body.classList.remove("locked");
+  if(window.talqaInitDashboard) talqaInitDashboard();
   applyVisibility();
   armInactivityTimer();
   window.scrollTo(0,0);
