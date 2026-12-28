@@ -136,8 +136,16 @@ function resetDemo() {
   }
 }
 </script>
-<script src="assets/giza-restaurants-seed.js?v=20261228-5"></script>
-<script src="assets/menu-items-seed.js?v=20261228-1"></script>
+<script>/* تحميل ملفات البذرة فقط عند الحاجة: بعد الزرع لا تُحمَّل ولا تُحلَّل (453KB) في كل فتح */
+try{
+  if(!(localStorage.getItem("talqa_seed_giza_restaurants_v3")||localStorage.getItem("talqa_seed_giza_restaurants_v2"))||!localStorage.getItem("talqa_seed_giza_restaurants_v5"))
+    document.write('<script src="assets/giza-restaurants-seed.js?v=20261228-5"><\/script>');
+  if(!localStorage.getItem("talqa_seed_menu_items_v1"))
+    document.write('<script src="assets/menu-items-seed.js?v=20261228-1"><\/script>');
+}catch(e){
+  document.write('<script src="assets/giza-restaurants-seed.js?v=20261228-5"><\/script>');
+  document.write('<script src="assets/menu-items-seed.js?v=20261228-1"><\/script>');
+}</script>
 <script src="assets/firebase-config.js?v=20261228-1"></script>
 <script src="assets/firebase-sync.js?v=20261228-2"></script>
 <script>
@@ -145,19 +153,24 @@ let state = loadState();
 let activeCat = "restaurants", activeCuisine = "الكل";
 let cart = {}; // key (itemId|extraIndexes) -> qty
 let cartMeta = {}; // key -> {itemId, extras:[{name,price}]}
+const ITEM_PAGE_SIZE=30; let itemVisibleCount=ITEM_PAGE_SIZE;
+function showMoreItems(){ itemVisibleCount+=ITEM_PAGE_SIZE; renderItems(); }
 const DELIVERY_FEE = 25;
 
 const CAT_EMOJI = { restaurants:"🍽️", markets:"🥬", meat:"🥩", fish:"🐟", sweets:"🍰", pharmacies:"💊", homemade:"🏠" };
+let _restCacheRaw=null,_restCache=null;
 function loadRestaurants(){
   try{
     const raw=localStorage.getItem("talqa_restaurants");
+    if(raw===_restCacheRaw&&_restCache) return _restCache;
     if(raw){ const arr=JSON.parse(raw);
-      if(Array.isArray(arr)) return arr.filter(r=>r&&r.id&&r.name&&r.active!==false).map(r=>({
+      if(Array.isArray(arr)){ const out=arr.filter(r=>r&&r.id&&r.name&&r.active!==false).map(r=>({
         id:String(r.id), name:String(r.name),
         branches:(Array.isArray(r.branches)&&r.branches.length?r.branches:[{id:"main",name:"الفرع الرئيسي",district:r.district||"",address:r.address||"",active:true}])
           .filter(b=>b&&b.name&&b.active!==false)
           .map(b=>({id:String(b.id||"main"),name:String(b.name),district:String(b.district||""),address:String(b.address||"")}))
       }));
+        _restCacheRaw=raw; _restCache=out; return out; }
     }
   }catch(e){}
   return [];
@@ -187,7 +200,7 @@ function renderCats(){
   if (!CATEGORIES.some(c => c.id === activeCat)) activeCat = CATEGORIES.length ? CATEGORIES[0].id : "";
   document.getElementById("cats").innerHTML = CATEGORIES.length ? CATEGORIES.map(c =>
     `<div class="card catcard ${activeCat===c.id?'active':''}" data-id="${esc(c.id)}" onclick="setCat(this.dataset.id)" role="button" tabindex="0" aria-label="${esc(c.name)}">
-       ${c.image ? `<img src="${c.image}" alt="${esc(c.name)}">`
+       ${c.image ? `<img loading="lazy" decoding="async" src="${c.image}" alt="${esc(c.name)}">`
                  : `<div class="tile" style="background:${c.color}">${esc(catIcon(c))}</div>`}
        <strong class="catname">${esc(c.name)}</strong></div>`).join("")
     : `<div class="empty">لا توجد تصنيفات بعد.</div>`;
@@ -196,16 +209,20 @@ function renderCuisines(){
   document.getElementById("cuisines").innerHTML = CUISINES.map(c =>
     `<span class="chip ${activeCuisine===c?'active':''}" onclick="setCuisine('${c}')">${c==="الكل"?"كل المطابخ":"المطبخ "+c}</span>`).join("");
 }
-function setCat(id){ activeCat=id; render(); }
-function setCuisine(c){ activeCuisine=c; render(); }
+function setCat(id){ activeCat=id; itemVisibleCount=ITEM_PAGE_SIZE; render(); }
+function setCuisine(c){ activeCuisine=c; itemVisibleCount=ITEM_PAGE_SIZE; render(); }
 
 function isDrinkItem(i){
   return !!i && (i.extraOnly===true || /مشروب/.test(String(i.menuCategory||"")));
 }
+let _drinkMap=null,_drinkMapFor=null;
 function drinkExtrasFor(i){
   if(isDrinkItem(i)) return [];
-  return (state.items||[]).filter(d=>d && d.id!==i.id && d.available && isDrinkItem(d) &&
-      ((i.restaurantId && d.restaurantId) ? d.restaurantId===i.restaurantId : d.store===i.store))
+  if(_drinkMapFor!==state.items){ _drinkMapFor=state.items; _drinkMap={};
+    (state.items||[]).forEach(d=>{ if(d&&d.available&&isDrinkItem(d)){
+      const k=d.restaurantId||("store:"+d.store); (_drinkMap[k]=_drinkMap[k]||[]).push(d); } }); }
+  const pool=_drinkMap[i.restaurantId]||_drinkMap["store:"+i.store]||[];
+  return pool.filter(d=>d.id!==i.id)
     .map(d=>({name:String(d.name),price:Math.max(0,Number(d.price)||0),code:d.code||"",group:"مشروبات"}));
 }
 function itemExtras(i){
@@ -216,7 +233,7 @@ function itemExtras(i){
 }
 function itemVisual(i){
   if (typeof i.image==="string" && (i.image.startsWith("data:image/")||i.image.startsWith("assets/menu-images/")||i.image.startsWith("https://")))
-    return `<img class="itemimg" src="${esc(i.image)}" alt="${esc(i.name)}">`;
+    return `<img class="itemimg" loading="lazy" decoding="async" src="${esc(i.image)}" alt="${esc(i.name)}">`;
   const c=CATEGORIES.find(c=>c.id===i.category);
   return `<div class="tile" style="background:${c?esc(c.color):"#e8590c"}">${c?esc(catIcon(c)):"🍽️"}</div>`;
 }
@@ -240,7 +257,8 @@ function renderItems(){
   const list = state.items.filter(i => i.available && !isDrinkItem(i) && i.category===activeCat &&
     (activeCuisine==="الكل" || !i.cuisine || i.cuisine===activeCuisine));
   document.getElementById("menuTitle").textContent = "الأصناف — " + catName(activeCat);
-  document.getElementById("items").innerHTML = list.length ? list.map(i => {
+  const visibleItems=list.slice(0,itemVisibleCount);
+  document.getElementById("items").innerHTML = list.length ? visibleItems.map(i => {
     const ex=itemExtras(i), cnt=cartCountFor(i.id);
     return `<div class="card">${itemVisual(i)}<span class="badge">${esc(i.store)}</span>${i.menuCategory?`<span class="badge">${esc(i.menuCategory)}</span>`:""}${i.code?`<span class="badge">${esc(i.code)}</span>`:""}
      ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}
@@ -253,7 +271,8 @@ function renderItems(){
      }).join("")}</div>`:""}
      <div class="row"><span class="price" id="price-${esc(i.id)}">${money(i.price)}</span>
      <button onclick="addToCart('${i.id}')">أضف للسلة ${cnt?"("+cnt+")":""}</button></div></div>`;
-  }).join("")
+  }).join("") + (list.length>visibleItems.length
+    ? `<div style="grid-column:1/-1;text-align:center;padding:12px"><p class="muted">عرض ${visibleItems.length} من ${list.length} صنف</p><button type="button" onclick="showMoreItems()">عرض المزيد</button></div>` : "")
     : `<div class="empty">لا توجد أصناف متاحة في هذا التصنيف حاليًا.</div>`;
 }
 function addToCart(id){
