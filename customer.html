@@ -149,7 +149,6 @@ main{padding:8px 16px 24px}
         <button type="button" class="countrycard selected" id="countryEG" onclick="selectCountry('EG')"><span class="flag">🇪🇬</span>مصر</button>
         <button type="button" class="countrycard" id="countrySA" onclick="selectCountry('SA')"><span class="flag">🇸🇦</span>السعودية</button>
       </div>
-      <div class="authmsg" id="countryMsg"></div>
       <button type="button" class="bigbtn" id="countryContinue" onclick="continueCountry()">استمرار</button>
       <div class="authbottom"><button type="button" class="authlink" onclick="continueAsGuest()">التكملة كزائر</button></div>
     </div>
@@ -666,9 +665,6 @@ function selectCountry(code){
   document.getElementById("countrySA").classList.toggle("selected",code==="SA");
   document.querySelectorAll(".phoneFlag").forEach(e=>e.textContent=code==="SA"?"🇸🇦":"🇪🇬");
   document.querySelectorAll(".phoneCode").forEach(e=>e.textContent=code==="SA"?"+966":"+20");
-  const m=document.getElementById("countryMsg");
-  if(code==="SA"){ m.className="authmsg info"; m.textContent="طلقة هتبدأ في مصر الأول، والسعودية قريبًا إن شاء الله. تقدر تكمل وتشوف التصميم."; }
-  else { m.className="authmsg"; m.textContent=""; }
 }
 function continueCountry(){
   document.getElementById("authCountry").style.display="none";
