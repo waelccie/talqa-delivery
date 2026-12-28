@@ -33,24 +33,154 @@ html,body{direction:rtl;text-align:right}
 .catcard img{width:100%;height:120px;object-fit:cover;display:block}
 .catcard .catname{display:block;padding:12px 10px 14px;font-size:17px}
 .catcard .tile{margin:16px auto 0}
+
+/* ===== Talqa customer home redesign 2026-12-28 ===== */
+:root{--brand:#e8590c;--brand2:#f08c00;--teal:#0b7285;--warm:#fff8f0}
+body{padding-bottom:86px}
+header{padding:14px 16px 16px;border-radius:0 0 24px 24px}
+.brand{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto}
+.brand .logo{width:56px;height:56px;border-radius:16px;background:#fff;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.18);flex:0 0 auto}
+.brand h1{font-size:34px;line-height:1.1;letter-spacing:0}
+.brand .loc{margin:2px 0 0;font-size:14px;opacity:.95}
+.searchwrap{max-width:1100px;margin:14px auto 0;position:relative}
+.searchwrap input{margin:0;padding:14px 46px 14px 16px;border:0;border-radius:999px;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.searchwrap .sicon{position:absolute;inset-inline-start:16px;top:50%;transform:translateY(-50%);font-size:19px;pointer-events:none}
+main{padding:8px 16px 24px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 10px}
+.sec-head h2{margin:0;font-size:21px}
+.sec-head .muted{font-size:13px}
+.catrow{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.catrow::-webkit-scrollbar{display:none}
+.catcircle{flex:0 0 auto;width:78px;text-align:center;cursor:pointer;background:none;border:0;padding:0;color:inherit;font-family:inherit}
+.catcircle .circ{width:68px;height:68px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;overflow:hidden;border:3px solid transparent;box-shadow:0 4px 12px rgba(0,0,0,.10);background:#fff}
+.catcircle .circ img{width:100%;height:100%;object-fit:cover;display:block}
+.catcircle .clabel{display:block;margin-top:7px;font-size:13px;font-weight:700;line-height:1.25}
+.catcircle.active .circ{border-color:var(--brand);transform:scale(1.05)}
+.catcircle.active .clabel{color:var(--brand)}
+.offers{border-radius:22px;padding:20px;color:#fff;background:linear-gradient(120deg,var(--teal),#1098ad 55%,var(--brand2));box-shadow:0 10px 24px rgba(11,114,133,.25);display:flex;align-items:center;gap:16px;overflow:hidden}
+.offers .big{font-size:42px;line-height:1}
+.offers h3{margin:0 0 4px;font-size:22px}
+.offers p{margin:0;opacity:.95;font-size:14px}
+.restgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.restcard{background:#fff;border:1px solid #ffe8cc;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.06);cursor:pointer;text-align:right;padding:0;font-family:inherit;color:inherit;width:100%}
+.restcard:hover{transform:translateY(-2px)}
+.restcard .photo{width:100%;height:170px;object-fit:cover;display:block;background:linear-gradient(135deg,#ffe8cc,#ffd8a8)}
+.restcard .photo-fallback{width:100%;height:170px;display:flex;align-items:center;justify-content:center;font-size:64px;color:#fff}
+.restcard .rbody{padding:14px 16px 16px}
+.restcard h3{margin:0 0 6px;font-size:19px}
+.restcard .meta{color:#868e96;font-size:14px;margin:0 0 10px;line-height:1.6}
+.badge.soon{background:#e7f5ff;color:var(--teal)}
+.badge.open{background:#ebfbee;color:#2b8a3e}
+.showmore{grid-column:1/-1;text-align:center;padding:8px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid #ffe8cc;box-shadow:0 -6px 20px rgba(0,0,0,.10);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav button{background:none;color:#868e96;border-radius:14px;padding:7px 2px 5px;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.bottomnav button .nic{font-size:22px;line-height:1}
+.bottomnav button.active{color:var(--brand);background:#fff4e6}
+.bottomnav button:hover{background:#fff4e6}
+.cartbadge{position:absolute;top:2px;inset-inline-end:calc(50% - 24px);background:var(--brand);color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 5px;font-size:12px;font-weight:800;display:none;align-items:center;justify-content:center}
+.cartbar{bottom:92px}
+@media(max-width:560px){.restgrid{grid-template-columns:1fr}.brand h1{font-size:30px}.offers .big{font-size:34px}}
+
+/* ===== Talqa registration/login first screen 2026-12-28 ===== */
+.authscreen{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#e8590c,#f08c00 55%,#fff8f0 130%);overflow-y:auto;padding:28px 16px 40px}
+.authcard{max-width:430px;margin:0 auto;background:#fff;border-radius:26px;padding:26px 22px;box-shadow:0 18px 44px rgba(0,0,0,.22)}
+.authcard .authlogo{width:84px;height:84px;border-radius:22px;display:block;margin:0 auto 10px;object-fit:cover}
+.authcard h1{text-align:center;margin:0;color:var(--brand);font-size:38px}
+.authcard .welcome{text-align:center;color:#495057;margin:6px 0 18px;line-height:1.7}
+.authtabs{display:grid;grid-template-columns:1fr 1fr;background:#fff4e6;border-radius:999px;padding:4px;margin-bottom:18px}
+.authtabs button{background:transparent;color:#868e96;border-radius:999px;padding:11px 6px;font-size:16px}
+.authtabs button.active{background:var(--brand);color:#fff}
+.authcard input{padding:13px;font-size:16px;border-radius:14px}
+.authcard .bigbtn{width:100%;padding:15px;font-size:17px;border-radius:999px;margin-top:6px;background:var(--teal)}
+.authcard .bigbtn:hover{background:#095c6b}
+.authmsg{display:none;border-radius:14px;padding:12px 14px;margin:12px 0;line-height:1.7;font-weight:700}
+.authmsg.err{display:block;background:#fff5f5;color:#c92a2a;border:1px solid #ffc9c9}
+.authmsg.test{display:block;background:#fff9db;color:#7a5b00;border:1px dashed #f08c00;text-align:center}
+.authmsg .otpcode{font-size:30px;letter-spacing:6px;direction:ltr;display:block;margin-top:4px}
+.otpinput{text-align:center;font-size:28px!important;letter-spacing:10px;direction:ltr;font-weight:800}
+.authlink{background:none;color:var(--teal);padding:8px;font-size:15px}
+.authcenter{text-align:center}
+.profilebox{background:#fff8f0;border:1px solid #ffe8cc;border-radius:14px;padding:14px;margin-bottom:14px;line-height:1.9}
 </style></head>
 <body>
-<header><h1>طلقة — العميل</h1><p>اطلب من مطاعم وأسواق ومحلات منطقتك</p>
-<nav><a href="index.html">الرئيسية</a><a class="active" href="customer.html">العميل</a><a href="restaurant.html">المطاعم</a><a href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></nav></header>
-<main>
-  <h2>التصنيفات الأساسية</h2>
-  <div class="grid" id="cats"></div>
+<!-- ===== شاشة التسجيل/الدخول: أول شاشة عند فتح التطبيق ===== -->
+<div class="authscreen" id="authScreen">
+  <div class="authcard">
+    <!-- مكان اللوجو: يتبدل src بصورة اللوجو النهائي من وائل -->
+    <img class="authlogo" src="assets/icons/icon-192.png" alt="شعار طلقة" onerror="this.style.display='none'">
+    <h1>طلقة</h1>
+    <p class="welcome">أهلًا بيك في طلقة 👋<br>سجّل حسابك أو ادخل، وهنبعتلك رمز تحقق على واتساب.</p>
+    <div id="authMain">
+      <div class="authtabs">
+        <button type="button" id="tabRegister" class="active" onclick="authTab('register')">إنشاء حساب</button>
+        <button type="button" id="tabLogin" onclick="authTab('login')">تسجيل الدخول</button>
+      </div>
+      <div class="authmsg" id="authMsg"></div>
+      <form id="registerForm" onsubmit="return submitRegister(event)">
+        <label>الاسم</label><input id="regName" placeholder="اسمك بالكامل" autocomplete="name">
+        <label>اسم المستخدم</label><input id="regUsername" placeholder="مثال: ahmed123" autocomplete="username" dir="ltr" style="text-align:left">
+        <label>رقم الواتساب</label><input id="regPhone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:left">
+        <label>الإيميل (اختياري)</label><input id="regEmail" type="email" placeholder="name@email.com" autocomplete="email" dir="ltr" style="text-align:left">
+        <label>كلمة السر</label><input id="regPassword" type="password" placeholder="6 حروف أو أرقام على الأقل" autocomplete="new-password">
+        <button class="bigbtn" type="submit">إرسال رمز التحقق على واتساب</button>
+      </form>
+      <form id="loginForm" style="display:none" onsubmit="return submitLogin(event)">
+        <label>اسم المستخدم أو الإيميل</label><input id="loginId" placeholder="اسم المستخدم أو الإيميل" autocomplete="username">
+        <label>كلمة السر</label><input id="loginPassword" type="password" placeholder="كلمة السر" autocomplete="current-password">
+        <button class="bigbtn" type="submit">دخول وإرسال رمز التحقق على واتساب</button>
+      </form>
+    </div>
+    <div id="authOtp" style="display:none">
+      <h3 style="text-align:center;margin:0 0 6px">أدخل الرمز اللي وصلك على واتساب</h3>
+      <p class="welcome" id="otpSentTo"></p>
+      <div class="authmsg" id="otpMsg"></div>
+      <form onsubmit="return submitOtp(event)">
+        <input class="otpinput" id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------">
+        <button class="bigbtn" type="submit">تأكيد ودخول</button>
+      </form>
+      <div class="authcenter">
+        <button type="button" class="authlink" id="resendBtn" onclick="resendOtp()">إعادة إرسال الرمز</button>
+        <span class="muted" id="resendTimer"></span><br>
+        <button type="button" class="authlink" onclick="backToAuth()">رجوع</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>/* إخفاء فوري لشاشة الدخول لو فيه جلسة محفوظة، قبل رسم الصفحة */
+try{var _c=JSON.parse(localStorage.getItem("talqa_customer")||"null");
+if(_c&&_c.session&&_c.profile)document.getElementById("authScreen").style.display="none";}catch(e){}</script>
+<header>
+  <div class="brand">
+    <!-- مكان اللوجو: لما يوصل اللوجو النهائي من وائل يتبدل src الصورة دي بس -->
+    <img class="logo" id="appLogo" src="assets/icons/icon-192.png" alt="شعار طلقة" onerror="this.style.display='none'">
+    <div><h1>طلقة</h1><p class="loc">📍 التوصيل إلى: فيصل، الجيزة</p></div>
+  </div>
+  <div class="searchwrap"><span class="sicon">🔍</span>
+    <input id="searchBox" type="search" placeholder="ابحث عن مطعم أو صنف" aria-label="ابحث عن مطعم أو صنف" oninput="onSearch(this.value)">
+  </div>
+</header>
+<main id="homeSection">
+  <div class="sec-head"><h2>التصنيفات</h2></div>
+  <div class="catrow" id="cats"></div>
 
-  <h2>المطابخ</h2>
+  <section class="offers" aria-label="عروض اليوم"><div class="big">🎁</div>
+    <div><h3>عروض اليوم</h3><p>عروض المطاعم والمحلات هتظهر هنا أول ما تتفعّل، تابعنا.</p></div>
+  </section>
+
+  <div class="sec-head"><h2 id="restTitle">المطاعم والمحلات</h2><span class="muted" id="restCount"></span></div>
+  <div class="restgrid" id="restaurants"></div>
+
+  <div class="sec-head"><h2>المطابخ</h2></div>
   <div class="chips" id="cuisines"></div>
 
   <h2 id="menuTitle">الأصناف</h2>
   <div class="grid" id="items"></div>
 
-  <h2>سلة الطلب</h2>
+  <h2 id="cartSection">سلة الطلب</h2>
   <div class="card" id="cartBox"></div>
-  <div class="card" style="margin-top:14px">
-    <h3>بيانات التوصيل</h3>
+  <div class="card" id="accountSection" style="margin-top:14px">
+    <h3>حسابي — بيانات التوصيل</h3>
+    <div class="profilebox" id="profileBox" style="display:none"></div>
     <div class="row"><div><label>الاسم</label><input id="custName" placeholder="اسمك"></div>
     <div><label>رقم الهاتف</label><input id="custPhone" placeholder="01xxxxxxxxx"></div></div>
     <label>العنوان</label><input id="custAddr" placeholder="الشارع، المنطقة، علامة مميزة">
@@ -58,10 +188,17 @@ html,body{direction:rtl;text-align:right}
   </div>
   <div class="cartbar"><span id="cartTotal">السلة فارغة</span><button id="placeBtn" onclick="placeOrder()">تأكيد الطلب</button></div>
 
-  <h2>طلباتي</h2>
+  <h2 id="ordersSection">طلباتي</h2>
   <div id="myOrders"></div>
 </main>
-<footer>طلقة Talqa — تطبيق العميل</footer>
+<footer>طلقة Talqa — تطبيق العميل<br><a href="index.html">الرئيسية</a> · <a href="restaurant.html">المطاعم</a> · <a href="delivery.html">الدليفري</a> · <a href="admin.html">الأدمن</a></footer>
+
+<nav class="bottomnav" aria-label="التنقل الرئيسي">
+  <button type="button" class="active" data-nav="home" onclick="goNav('home',this)"><span class="nic">🏠</span>الرئيسية</button>
+  <button type="button" data-nav="orders" onclick="goNav('orders',this)"><span class="nic">🧾</span>طلباتي</button>
+  <button type="button" data-nav="cart" onclick="goNav('cart',this)"><span class="nic">🛒</span>السلة<span class="cartbadge" id="cartBadge">0</span></button>
+  <button type="button" data-nav="account" onclick="goNav('account',this)"><span class="nic">👤</span>حسابي</button>
+</nav>
 <script>/* طلقة Talqa — shared state (localStorage)
    All 3 apps read/write the same key when served from the same origin
    (e.g. python3 -m http.server). Opening via file:// usually also
@@ -155,6 +292,25 @@ let cart = {}; // key (itemId|extraIndexes) -> qty
 let cartMeta = {}; // key -> {itemId, extras:[{name,price}]}
 const ITEM_PAGE_SIZE=30; let itemVisibleCount=ITEM_PAGE_SIZE;
 function showMoreItems(){ itemVisibleCount+=ITEM_PAGE_SIZE; renderItems(); }
+const REST_PAGE_SIZE=30; let restVisibleCount=REST_PAGE_SIZE;
+function showMoreRestaurants(){ restVisibleCount+=REST_PAGE_SIZE; renderRestaurants(); }
+let searchQuery="", selectedStore="", _searchTimer=null;
+function onSearch(v){ clearTimeout(_searchTimer); _searchTimer=setTimeout(()=>{
+  searchQuery=String(v||"").trim(); selectedStore="";
+  itemVisibleCount=ITEM_PAGE_SIZE; restVisibleCount=REST_PAGE_SIZE;
+  renderRestaurants(); renderItems(); },200); }
+function goNav(which,btn){
+  document.querySelectorAll(".bottomnav button").forEach(b=>b.classList.toggle("active",b===btn));
+  const target={home:"homeSection",orders:"ordersSection",cart:"cartSection",account:"accountSection"}[which];
+  const el=document.getElementById(target);
+  if(which==="home") window.scrollTo({top:0,behavior:"smooth"});
+  else if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function pickRestaurant(name){
+  selectedStore=(selectedStore===name)?"":name;
+  itemVisibleCount=ITEM_PAGE_SIZE; renderRestaurants(); renderItems();
+  const t=document.getElementById("menuTitle"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"});
+}
 const DELIVERY_FEE = 25;
 
 const CAT_EMOJI = { restaurants:"🍽️", markets:"🥬", meat:"🥩", fish:"🐟", sweets:"🍰", pharmacies:"💊", homemade:"🏠" };
@@ -195,22 +351,75 @@ function selectedBranch(i){
   return r.branches.find(b=>el&&b.id===el.value) || r.branches[0];
 }
 function catIcon(c){ return (c.icon && c.icon.length > 1) ? c.icon : (CAT_EMOJI[c.id] || c.icon || "🛒"); }
+const CAT_SHORT={restaurants:"مطاعم",markets:"ماركت",meat:"لحوم",fish:"أسماك",sweets:"حلويات",pharmacies:"صيدلية",homemade:"أكل بيتي"};
 function renderCats(){
   CATEGORIES = loadCategories();
   if (!CATEGORIES.some(c => c.id === activeCat)) activeCat = CATEGORIES.length ? CATEGORIES[0].id : "";
   document.getElementById("cats").innerHTML = CATEGORIES.length ? CATEGORIES.map(c =>
-    `<div class="card catcard ${activeCat===c.id?'active':''}" data-id="${esc(c.id)}" onclick="setCat(this.dataset.id)" role="button" tabindex="0" aria-label="${esc(c.name)}">
-       ${c.image ? `<img loading="lazy" decoding="async" src="${c.image}" alt="${esc(c.name)}">`
-                 : `<div class="tile" style="background:${c.color}">${esc(catIcon(c))}</div>`}
-       <strong class="catname">${esc(c.name)}</strong></div>`).join("")
+    `<button type="button" class="catcircle ${activeCat===c.id?'active':''}" data-id="${esc(c.id)}" onclick="setCat(this.dataset.id)" aria-label="${esc(c.name)}">
+       <span class="circ" style="background:${c.image?'#fff':c.color}">${c.image
+         ? `<img loading="lazy" decoding="async" src="${c.image}" alt="${esc(c.name)}">`
+         : esc(catIcon(c))}</span>
+       <span class="clabel">${esc(CAT_SHORT[c.id]||c.name)}</span></button>`).join("")
     : `<div class="empty">لا توجد تصنيفات بعد.</div>`;
+}
+let _allRestRaw=null,_allRest=null,_restPhotoFor=null,_restPhotoMap=null;
+function loadAllRestaurants(){
+  try{
+    const raw=localStorage.getItem("talqa_restaurants");
+    if(raw===_allRestRaw&&_allRest) return _allRest;
+    if(raw){ const arr=JSON.parse(raw);
+      if(Array.isArray(arr)){ const out=arr.filter(r=>r&&r.id&&r.name).map(r=>({
+        id:String(r.id), code:String(r.code||""), name:String(r.name),
+        category:String(r.category||"restaurants"), cuisine:String(r.cuisine||""),
+        district:String(r.district||(Array.isArray(r.branches)&&r.branches[0]?r.branches[0].district||"":"")),
+        active:r.active!==false, pending:r.pendingVerification===true,
+        logo:(typeof r.logo==="string"&&(r.logo.startsWith("data:image/")||r.logo.startsWith("https://")||r.logo.startsWith("assets/")))?r.logo:""
+      })); _allRestRaw=raw; _allRest=out; return out; } }
+  }catch(e){}
+  return [];
+}
+function restaurantPhoto(r){
+  if(r.logo) return r.logo;
+  if(_restPhotoFor!==state.items){ _restPhotoFor=state.items; _restPhotoMap={};
+    (state.items||[]).forEach(i=>{ if(i&&typeof i.image==="string"&&i.image){
+      const keys=[i.restaurantCode,i.restaurantId,i.store].filter(Boolean);
+      keys.forEach(k=>{ if(!_restPhotoMap[k]) _restPhotoMap[k]=i.image; }); } }); }
+  return _restPhotoMap[r.code]||_restPhotoMap[r.id]||_restPhotoMap[r.name]||"";
+}
+function renderRestaurants(){
+  state = loadState();
+  const q=searchQuery.toLowerCase();
+  const list=loadAllRestaurants().filter(r=>
+    r.category===activeCat &&
+    (activeCuisine==="الكل"||!r.cuisine||r.cuisine.includes(activeCuisine)) &&
+    (!q||(r.name+" "+r.cuisine+" "+r.district+" "+r.code).toLowerCase().includes(q)));
+  const cat=CATEGORIES.find(c=>c.id===activeCat);
+  document.getElementById("restTitle").textContent=(CAT_SHORT[activeCat]||(cat?cat.name:"المطاعم والمحلات"))+" القريبة منك";
+  document.getElementById("restCount").textContent=list.length?("عرض "+Math.min(restVisibleCount,list.length)+" من "+list.length):"";
+  const visible=list.slice(0,restVisibleCount);
+  document.getElementById("restaurants").innerHTML=list.length?visible.map(r=>{
+    const photo=restaurantPhoto(r);
+    const visual=photo
+      ? `<img class="photo" loading="lazy" decoding="async" src="${esc(photo)}" alt="${esc(r.name)}">`
+      : `<span class="photo-fallback" style="background:linear-gradient(135deg,${cat?esc(cat.color):"#e8590c"},#f08c00)">${cat?esc(catIcon(cat)):"🍽️"}</span>`;
+    return `<button type="button" class="restcard" onclick="pickRestaurant(this.dataset.name)" data-name="${esc(r.name)}" aria-label="${esc(r.name)}">
+      ${visual}<span class="rbody" style="display:block">
+      <h3>${esc(r.name)}</h3>
+      <p class="meta">${r.cuisine?esc(r.cuisine):""}${r.cuisine&&r.district?" • ":""}${r.district?"📍 "+esc(r.district):""}</p>
+      ${r.active?`<span class="badge open">متاح للطلب</span>`:`<span class="badge soon">قريبًا — قيد التفعيل</span>`}
+      ${selectedStore===r.name?`<span class="badge">الأصناف المعروضة منه</span>`:""}
+      </span></button>`;
+  }).join("")+(list.length>visible.length
+    ? `<div class="showmore"><p class="muted">عرض ${visible.length} من ${list.length}</p><button type="button" onclick="showMoreRestaurants()">عرض المزيد</button></div>`:"")
+    : `<div class="empty">لا توجد نتائج مطابقة حاليًا.</div>`;
 }
 function renderCuisines(){
   document.getElementById("cuisines").innerHTML = CUISINES.map(c =>
     `<span class="chip ${activeCuisine===c?'active':''}" onclick="setCuisine('${c}')">${c==="الكل"?"كل المطابخ":"المطبخ "+c}</span>`).join("");
 }
-function setCat(id){ activeCat=id; itemVisibleCount=ITEM_PAGE_SIZE; render(); }
-function setCuisine(c){ activeCuisine=c; itemVisibleCount=ITEM_PAGE_SIZE; render(); }
+function setCat(id){ activeCat=id; itemVisibleCount=ITEM_PAGE_SIZE; restVisibleCount=REST_PAGE_SIZE; selectedStore=""; render(); }
+function setCuisine(c){ activeCuisine=c; itemVisibleCount=ITEM_PAGE_SIZE; restVisibleCount=REST_PAGE_SIZE; render(); }
 
 function isDrinkItem(i){
   return !!i && (i.extraOnly===true || /مشروب/.test(String(i.menuCategory||"")));
@@ -254,9 +463,12 @@ function cartCountFor(id){
 }
 function renderItems(){
   state = loadState();
+  const q=searchQuery.toLowerCase();
   const list = state.items.filter(i => i.available && !isDrinkItem(i) && i.category===activeCat &&
-    (activeCuisine==="الكل" || !i.cuisine || i.cuisine===activeCuisine));
-  document.getElementById("menuTitle").textContent = "الأصناف — " + catName(activeCat);
+    (activeCuisine==="الكل" || !i.cuisine || i.cuisine===activeCuisine) &&
+    (!selectedStore || i.store===selectedStore) &&
+    (!q || (i.name+" "+i.store+" "+(i.menuCategory||"")+" "+(i.code||"")).toLowerCase().includes(q)));
+  document.getElementById("menuTitle").textContent = "الأصناف — " + (selectedStore||catName(activeCat));
   const visibleItems=list.slice(0,itemVisibleCount);
   document.getElementById("items").innerHTML = list.length ? visibleItems.map(i => {
     const ex=itemExtras(i), cnt=cartCountFor(i.id);
@@ -273,7 +485,7 @@ function renderItems(){
      <button onclick="addToCart('${i.id}')">أضف للسلة ${cnt?"("+cnt+")":""}</button></div></div>`;
   }).join("") + (list.length>visibleItems.length
     ? `<div style="grid-column:1/-1;text-align:center;padding:12px"><p class="muted">عرض ${visibleItems.length} من ${list.length} صنف</p><button type="button" onclick="showMoreItems()">عرض المزيد</button></div>` : "")
-    : `<div class="empty">لا توجد أصناف متاحة في هذا التصنيف حاليًا.</div>`;
+    : `<div class="empty">${selectedStore?"أصناف "+esc(selectedStore)+" لسه قيد التفعيل، هتظهر هنا أول ما المطعم يتفعّل.":"لا توجد أصناف متاحة في هذا التصنيف حاليًا."}</div>`;
 }
 function addToCart(id){
   const item=state.items.find(i=>i.id===id); if(!item) return;
@@ -318,6 +530,9 @@ function renderCart(){
   document.getElementById("cartTotal").textContent = lines.length
     ? `الإجمالي شامل التوصيل: ${money(subtotal+DELIVERY_FEE)}` : "السلة فارغة";
   document.getElementById("placeBtn").disabled = !lines.length;
+  const badge=document.getElementById("cartBadge");
+  if(badge){ const n=lines.reduce((s,l)=>s+l.qty,0);
+    badge.textContent=n; badge.style.display=n?"flex":"none"; }
 }
 function placeOrder(){
   const name=document.getElementById("custName").value.trim(),
@@ -350,9 +565,156 @@ function renderOrders(){
         <p class="muted">${esc(o.customer.name)} — ${esc(o.customer.address)}${o.courier?" — المندوب: "+esc(o.courier):""}</p></div>`).join("")
     : `<div class="empty">لا توجد طلبات بعد.</div>`;
 }
-function render(){ renderCats(); renderCuisines(); renderItems(); renderCart(); renderOrders(); }
+function render(){ renderCats(); renderRestaurants(); renderCuisines(); renderItems(); renderCart(); renderOrders(); }
 render();
 window.addEventListener("storage", render); // live updates from other apps/tabs
+</script>
+
+<script>/* ===== حساب العميل: تسجيل/دخول + رمز واتساب =====
+   البيانات في talqa_customer على الجهاز فقط (مش في مزامنة فاير بيز)،
+   وكلمة السر محفوظة هاش فقط. */
+const CUSTOMER_KEY="talqa_customer";
+let _pendingAuth=null; // {mode, profile, code, expiresAt, attempts}
+let _resendInt=null;
+function loadCustomer(){ try{return JSON.parse(localStorage.getItem(CUSTOMER_KEY)||"null");}catch(e){return null;} }
+function saveCustomer(c){ try{localStorage.setItem(CUSTOMER_KEY,JSON.stringify(c));}catch(e){} }
+async function hashCustomerPassword(pw){
+  try{ if(window.crypto&&crypto.subtle){ const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pw));
+    return "sha256:"+[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join(""); } }catch(e){}
+  let h=5381; for(let i=0;i<pw.length;i++) h=((h<<5)+h+pw.charCodeAt(i))>>>0; return "djb2:"+h.toString(16);
+}
+function normalizePhone(v){
+  let d=String(v||"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[^0-9+]/g,"");
+  if(d.startsWith("+20")) d="0"+d.slice(3); else if(d.startsWith("20")&&d.length===12) d="0"+d.slice(2);
+  return d;
+}
+function validEgyptMobile(v){ return /^01[0125][0-9]{8}$/.test(normalizePhone(v)); }
+function authError(id,text){ const m=document.getElementById(id); m.className="authmsg err"; m.textContent=text; }
+function authTab(which){
+  document.getElementById("tabRegister").classList.toggle("active",which==="register");
+  document.getElementById("tabLogin").classList.toggle("active",which==="login");
+  document.getElementById("registerForm").style.display=which==="register"?"":"none";
+  document.getElementById("loginForm").style.display=which==="login"?"":"none";
+  const m=document.getElementById("authMsg"); m.className="authmsg"; m.textContent="";
+}
+/* TODO: الربط الحقيقي هنا — إرسال الرمز فعليًا على واتساب محتاج
+   WhatsApp Business API / مزوّد خدمة ورقم موثّق في حساب وائل (خدمة مدفوعة).
+   لحد ما تتربط، وضع التجربة بيولّد الرمز ويعرضه على الشاشة،
+   ومفيش رسالة حقيقية بتتبعت. استبدل جسم الدالة دي بطلب للمزوّد. */
+function sendOtp(phone){
+  const code=String(Math.floor(100000+Math.random()*900000));
+  return {testMode:true,code:code,phone:phone};
+}
+function startOtp(mode,profile){
+  const sent=sendOtp(profile.phone);
+  _pendingAuth={mode:mode,profile:profile,code:sent.code,expiresAt:Date.now()+5*60*1000,attempts:0};
+  document.getElementById("authMain").style.display="none";
+  document.getElementById("authOtp").style.display="";
+  document.getElementById("otpSentTo").textContent="الرمز هيوصل على واتساب رقم "+profile.phone;
+  const m=document.getElementById("otpMsg");
+  if(sent.testMode){ m.className="authmsg test";
+    m.innerHTML="⚠️ وضع التجربة: خدمة واتساب لسه ما اتربطتش، فمفيش رسالة حقيقية اتبعتت. رمز التجربة:<span class='otpcode'>"+sent.code+"</span>";
+  } else { m.className="authmsg"; m.textContent=""; }
+  document.getElementById("otpCode").value="";
+  startResendTimer();
+  setTimeout(()=>document.getElementById("otpCode").focus(),50);
+}
+function startResendTimer(){
+  let left=60; const btn=document.getElementById("resendBtn"),t=document.getElementById("resendTimer");
+  btn.disabled=true; t.textContent="("+left+" ثانية)";
+  clearInterval(_resendInt);
+  _resendInt=setInterval(()=>{ left--; if(left<=0){clearInterval(_resendInt);btn.disabled=false;t.textContent="";}
+    else t.textContent="("+left+" ثانية)"; },1000);
+}
+function resendOtp(){ if(_pendingAuth) startOtp(_pendingAuth.mode,_pendingAuth.profile); }
+function backToAuth(){
+  _pendingAuth=null; clearInterval(_resendInt);
+  document.getElementById("authOtp").style.display="none";
+  document.getElementById("authMain").style.display="";
+}
+async function submitRegister(ev){
+  ev.preventDefault();
+  const name=document.getElementById("regName").value.trim(),
+        username=document.getElementById("regUsername").value.trim(),
+        phone=normalizePhone(document.getElementById("regPhone").value),
+        email=document.getElementById("regEmail").value.trim(),
+        password=document.getElementById("regPassword").value;
+  if(name.length<2) return authError("authMsg","اكتب الاسم من فضلك."),false;
+  if(!/^[A-Za-z0-9_.-]{3,}$/.test(username)) return authError("authMsg","اسم المستخدم 3 حروف أو أرقام على الأقل، من غير مسافات."),false;
+  if(!validEgyptMobile(phone)) return authError("authMsg","اكتب رقم واتساب مصري صحيح، مثال: 01012345678"),false;
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return authError("authMsg","الإيميل مش مكتوب صح، أو سيبه فاضي."),false;
+  if(password.length<6) return authError("authMsg","كلمة السر 6 حروف أو أرقام على الأقل."),false;
+  const existing=loadCustomer();
+  if(existing&&existing.profile&&(existing.profile.username.toLowerCase()===username.toLowerCase()
+      ||existing.profile.phone===phone))
+    return authError("authMsg","الحساب ده موجود أصلًا، ادخل من «تسجيل الدخول»."),false;
+  const profile={name:name,username:username,phone:phone,email:email,
+    passwordHash:await hashCustomerPassword(password),createdAt:new Date().toISOString()};
+  startOtp("register",profile);
+  return false;
+}
+async function submitLogin(ev){
+  ev.preventDefault();
+  const id=document.getElementById("loginId").value.trim().toLowerCase(),
+        password=document.getElementById("loginPassword").value;
+  const c=loadCustomer();
+  if(!c||!c.profile) return authError("authMsg","مفيش حساب على الجهاز ده لسه، اعمل حساب من «إنشاء حساب»."),false;
+  const p=c.profile;
+  if(id!==p.username.toLowerCase()&&id!==(p.email||"").toLowerCase())
+    return authError("authMsg","اسم المستخدم أو الإيميل مش صحيح."),false;
+  if(await hashCustomerPassword(password)!==p.passwordHash)
+    return authError("authMsg","كلمة السر مش صحيحة."),false;
+  startOtp("login",p);
+  return false;
+}
+function submitOtp(ev){
+  ev.preventDefault();
+  if(!_pendingAuth) return backToAuth(),false;
+  const entered=document.getElementById("otpCode").value.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).trim();
+  if(Date.now()>_pendingAuth.expiresAt)
+    return authError("otpMsg","الرمز انتهت صلاحيته، اطلب رمز جديد."),false;
+  if(entered!==_pendingAuth.code){
+    _pendingAuth.attempts++;
+    if(_pendingAuth.attempts>=5){ backToAuth();
+      authError("authMsg","محاولات غلط كتير، ابدأ من جديد."); return false; }
+    return authError("otpMsg","الرمز مش صحيح، راجعه وحاول تاني."),false;
+  }
+  const profile=_pendingAuth.profile; _pendingAuth=null; clearInterval(_resendInt);
+  saveCustomer({profile:profile,session:{loggedInAt:new Date().toISOString()}});
+  enterApp();
+  return false;
+}
+function enterApp(){
+  document.getElementById("authScreen").style.display="none";
+  document.getElementById("authOtp").style.display="none";
+  document.getElementById("authMain").style.display="";
+  renderProfile();
+  window.scrollTo({top:0});
+}
+function renderProfile(){
+  const c=loadCustomer(),box=document.getElementById("profileBox");
+  if(!c||!c.profile||!c.session){ box.style.display="none"; return; }
+  const p=c.profile;
+  box.style.display="";
+  box.innerHTML="<b>"+esc(p.name)+"</b><br>اسم المستخدم: "+esc(p.username)
+    +"<br>واتساب: "+esc(p.phone)+(p.email?"<br>الإيميل: "+esc(p.email):"")
+    +'<br><button type="button" class="ghost" onclick="logoutCustomer()">تسجيل الخروج</button>';
+  const n=document.getElementById("custName"),ph=document.getElementById("custPhone");
+  if(n&&!n.value) n.value=p.name;
+  if(ph&&!ph.value) ph.value=p.phone;
+}
+function logoutCustomer(){
+  const c=loadCustomer(); if(c){ c.session=null; saveCustomer(c); }
+  document.getElementById("profileBox").style.display="none";
+  authTab("login");
+  document.getElementById("authScreen").style.display="";
+  window.scrollTo({top:0});
+}
+(function initAuth(){
+  const c=loadCustomer();
+  if(c&&c.profile&&c.session){ document.getElementById("authScreen").style.display="none"; renderProfile(); }
+  else document.getElementById("authScreen").style.display="";
+})();
 </script>
 <script>/* PWA: register service worker (web only, not inside the Android app shell) */
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
