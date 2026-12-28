@@ -274,12 +274,16 @@
   Promise.race([sdkReady, timeout]).then(function () {
     if (!firebase.apps.length) firebase.initializeApp(config);
     db = firebase.firestore();
+    /* جلب كل مستند لوحده: قواعد الأمان تسمح بقراءة مفاتيح محددة
+       ولا تسمح بسرد المجموعة كلها */
     return Promise.race([
-      db.collection(COLLECTION).get(), timeout
+      Promise.all(SYNC_KEYS.map(function (key) {
+        return db.collection(COLLECTION).doc(key).get();
+      })), timeout
     ]);
   }).then(function (snap) {
     var remote = {};
-    snap.forEach(function (doc) { remote[doc.id] = doc.data(); });
+    snap.forEach(function (doc) { if (doc.exists) remote[doc.id] = doc.data(); });
     var meta = loadMeta();
     var applied = false;
     var jobs = SYNC_KEYS.map(function (key) {
@@ -332,12 +336,10 @@
   /* ---------- تحديثات حية من أجهزة أخرى ---------- */
   function listenLive() {
     try {
-      db.collection(COLLECTION).onSnapshot(function (snap) {
-        snap.docChanges().forEach(function (ch) {
-          if (ch.type === "removed") return;
-          var key = ch.doc.id;
-          if (SYNC_KEYS.indexOf(key) === -1) return;
-          var doc = ch.doc.data();
+      SYNC_KEYS.forEach(function (key) {
+       db.collection(COLLECTION).doc(key).onSnapshot(function (snap) {
+          if (!snap.exists) return;
+          var doc = snap.data();
           if (!doc || doc.source === deviceId) return; /* صدى كتابتنا */
           var meta = loadMeta(), m = meta[key] || {};
           if ((doc.updatedAt || 0) <= (m.ts || 0)) return;
@@ -349,8 +351,8 @@
             /* لو المستخدم يكتب في نموذج، البيانات محفوظة وتظهر
                عند تحديث الصفحة يدويًا حتى لا يضيع ما كتبه. */
           }).catch(function (e) { console.warn("[TalqaFirebase] live", e); });
-        });
-      }, handleError);
+       }, handleError);
+      });
     } catch (e) { handleError(e); }
   }
 
