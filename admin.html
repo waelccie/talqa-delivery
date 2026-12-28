@@ -183,6 +183,19 @@ body.locked #loginScreen{display:flex}
     <div id="restContractsList"></div>
   </div>
 
+  <div class="card" style="margin-top:14px" id="missingDataAlertsReport">
+    <h3 style="margin-top:0">⚠️ تنبيه: مطاعم ناقصة بيانات</h3>
+    <p class="muted" style="margin-top:0">تنبيه بالمطاعم اللي ناقصها عقد مكوّد أو نسخة عقد مرفوعة، أو رقم هاتف، أو عنوان. العقد بيتربط بالمطعم بالاسم أو رقم الهاتف.</p>
+    <div class="grid" id="missingDataSummary" style="margin-bottom:14px"></div>
+    <div class="row">
+      <div><label for="missingDataSearch">بحث</label><input id="missingDataSearch" placeholder="ابحث بالكود أو اسم المطعم أو المنطقة" oninput="renderMissingDataAlerts()"></div>
+      <div><label for="missingDataTypeFilter">نوع النقص</label><select id="missingDataTypeFilter" onchange="renderMissingDataAlerts()"><option value="">كل أنواع النقص</option><option value="noContract">العقد غير مكوّد</option><option value="contractNotUploaded">نسخة العقد غير مرفوعة</option><option value="phone">رقم الهاتف ناقص</option><option value="address">العنوان ناقص</option></select></div>
+      <div><label for="missingDataAreaFilter">المنطقة</label><select id="missingDataAreaFilter" onchange="renderMissingDataAlerts()"><option value="">كل المناطق</option></select></div>
+    </div>
+    <p class="muted" id="missingDataCount" role="status"></p>
+    <div id="missingDataList"></div>
+  </div>
+
   <h2 id="sec-categories">التصنيفات</h2>
   <div style="margin:0 0 14px"><button type="button" id="addCategoryBtn" class="add-category-btn" onclick="openAddCategoryForm()">+ إضافة تصنيف</button></div>
   <div class="card" id="addCategoryForm" style="margin-bottom:14px">
@@ -1937,7 +1950,7 @@ function renderCodedRestaurantsReport(){
     : `<p class="muted">لا توجد مطاعم مكودة مطابقة للبحث/التصفية.</p>`;
 }
 function renderReports(){
-  renderCodedRestaurantsReport(); if(window.renderRestaurantContractsReport) renderRestaurantContractsReport();
+  renderCodedRestaurantsReport(); if(window.renderRestaurantContractsReport) renderRestaurantContractsReport(); if(window.renderMissingDataAlerts) renderMissingDataAlerts();
   const sumEl=document.getElementById("reportSummary"); if(!sumEl) return;
   const orders=reportOrders(), ranges=reportRanges();
   const card=(label,range,color)=>{
@@ -2131,8 +2144,78 @@ function renderRestaurantContractsReport(){
     ? `<div class="tablewrap"><table><thead><tr><th>اسم المطعم</th><th>الهاتف</th><th>من تاريخ</th><th>إلى تاريخ</th><th>العمولة</th><th>الحالة</th></tr></thead><tbody>${filtered.map(c=>`<tr><td><strong>${esc(c.name||"—")}</strong></td><td>${c.phone?`<a href="tel:${esc(c.phone)}" dir="ltr">${esc(c.phone)}</a>`:"—"}</td><td dir="ltr" style="text-align:right">${esc(c.startDate||"—")}</td><td dir="ltr" style="text-align:right">${esc(c.endDate||"—")}</td><td>${c.commission===""||c.commission==null?"—":esc(c.commission)+"%"}</td><td>${contractStatusBadge(c._status)}${c._status==="منتهي"&&c.status!=="منتهي"?` <span class="muted">انتهى بتاريخه</span>`:""}</td></tr>`).join("")}</tbody></table></div>`
     : `<p class="muted">${contracts.length?"لا توجد عقود مطاعم مطابقة للبحث/التصفية.":"لا توجد عقود مطاعم بعد."}</p>`;
 }
+
+function missingDataNormName(v){
+  return String(v||"").toLowerCase()
+    .replace(/[ً-ٰٟ]/g,"")
+    .replace(/[إأآا]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+    .replace(/^(مطعم|مطاعم)\s+/,"")
+    .replace(/[^a-z0-9\u0600-\u06FF]+/g," ").trim().replace(/\s+/g," ");
+}
+function missingDataPhones(v){
+  return String(v||"").split(/[\/,;|]/).map(x=>x.replace(/\D/g,""))
+    .map(x=>x.startsWith("20")&&x.length>10?x.slice(2):x)
+    .filter(x=>x.length>=8);
+}
+function renderMissingDataAlerts(){
+  const summaryEl=document.getElementById("missingDataSummary");
+  const listEl=document.getElementById("missingDataList");
+  if(!summaryEl||!listEl) return;
+  const loc=(typeof loadLocations==="function") ? loadLocations() : null;
+  const contracts=loadContracts().filter(c=>c.type==="restaurant");
+  const byName={}, byPhone={};
+  contracts.forEach(c=>{
+    const n=missingDataNormName(c.name); if(n&&!byName[n]) byName[n]=c;
+    missingDataPhones(c.phone).forEach(ph=>{ if(!byPhone[ph]) byPhone[ph]=c; });
+  });
+  const rows=(typeof loadRestaurants==="function" ? loadRestaurants() : [])
+    .map(r=>{
+      const area=(typeof codedRestaurantArea==="function") ? codedRestaurantArea(r,loc) : (r.district||"غير محددة");
+      const phones=[r.phone].concat((r.branches||[]).map(b=>b.phone)).filter(x=>String(x||"").trim());
+      const addresses=[r.address].concat((r.branches||[]).map(b=>b.address)).filter(x=>String(x||"").trim());
+      let contract=byName[missingDataNormName(r.name)]||null;
+      if(!contract){ for(const ph of phones.flatMap(missingDataPhones)){ if(byPhone[ph]){ contract=byPhone[ph]; break; } } }
+      const missing=[];
+      if(!contract) missing.push({key:"noContract",label:"العقد غير مكوّد"});
+      else if(!contract.fileData || String(contract.fileData).indexOf("data:")!==0) missing.push({key:"contractNotUploaded",label:"نسخة العقد غير مرفوعة"});
+      if(!phones.length) missing.push({key:"phone",label:"رقم الهاتف ناقص"});
+      if(!addresses.length) missing.push({key:"address",label:"العنوان ناقص"});
+      return Object.assign({},r,{_area:area,_missing:missing});
+    })
+    .filter(r=>r._missing.length)
+    .sort((a,b)=>String(a.code||"999").localeCompare(String(b.code||"999"),"en",{numeric:true})||String(a.name).localeCompare(String(b.name),"ar"));
+  const countKey=k=>rows.filter(r=>r._missing.some(m=>m.key===k)).length;
+  const card=(label,value,color)=>`<div class="card"><div class="tile" style="background:${color}">${esc(String(value).slice(0,3))}</div><h3 style="margin:0">${esc(value)}</h3><p class="muted" style="margin:4px 0 0">${label}</p></div>`;
+  summaryEl.innerHTML=card("مطاعم ناقصة بيانات",rows.length,"#c92a2a")
+    +card("العقد غير مكوّد",countKey("noContract"),"#e8590c")
+    +card("نسخة العقد غير مرفوعة",countKey("contractNotUploaded"),"#f08c00")
+    +card("رقم الهاتف ناقص",countKey("phone"),"#1971c2")
+    +card("العنوان ناقص",countKey("address"),"#6741d9");
+  const areas=[...new Set(rows.map(r=>r._area))].sort((a,b)=>a.localeCompare(b,"ar"));
+  const areaSel=document.getElementById("missingDataAreaFilter");
+  if(areaSel){
+    const cur=areaSel.value;
+    areaSel.innerHTML=`<option value="">كل المناطق</option>`+areas.map(a=>`<option value="${esc(a)}">${esc(a)} (${rows.filter(r=>r._area===a).length})</option>`).join("");
+    if(areas.includes(cur)) areaSel.value=cur;
+  }
+  const q=((document.getElementById("missingDataSearch")||{}).value||"").trim().toLowerCase();
+  const typeF=(document.getElementById("missingDataTypeFilter")||{}).value||"";
+  const areaF=(document.getElementById("missingDataAreaFilter")||{}).value||"";
+  const filtered=rows.filter(r=>{
+    if(areaF && r._area!==areaF) return false;
+    if(typeF && !r._missing.some(m=>m.key===typeF)) return false;
+    if(!q) return true;
+    return [r.code,r.name,r._area].concat(r._missing.map(m=>m.label)).some(v=>String(v||"").toLowerCase().includes(q));
+  });
+  const countEl=document.getElementById("missingDataCount");
+  if(countEl) countEl.textContent=`المعروض ${filtered.length} من ${rows.length} مطعم ناقص بيانات`;
+  listEl.innerHTML=filtered.length
+    ? `<div class="tablewrap"><table><thead><tr><th>الكود</th><th>اسم المطعم</th><th>المنطقة</th><th>البيانات الناقصة</th></tr></thead><tbody>${filtered.map(r=>`<tr><td>${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:"—"}</td><td><strong>${esc(r.name)}</strong></td><td>${esc(r._area)}</td><td>${r._missing.map(m=>`<span class="badge bad">⚠️ ${esc(m.label)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="muted">${rows.length?"لا توجد مطاعم مطابقة للبحث/التصفية.":"✅ كل المطاعم بياناتها كاملة: العقود مكوّدة ومرفوعة، وأرقام الهواتف والعناوين موجودة."}</p>`;
+}
+
 function renderContracts(){
-  renderRestaurantContractsReport();
+  renderRestaurantContractsReport(); renderMissingDataAlerts();
   const all = loadContracts();
   Object.keys(CONTRACT_FORMS).forEach(function(type){
     const cfg = CONTRACT_FORMS[type];
