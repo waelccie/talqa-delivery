@@ -136,6 +136,70 @@ main{padding:8px 16px 24px}
 .countrycard .flag{font-size:46px;display:block;margin-bottom:14px;line-height:1}
 .countrycard.selected{border-color:#FF6A00;box-shadow:0 0 0 3px rgba(255,106,0,.15)}
 .profilebox{background:#F3F4F6;border:1px solid #F3F4F6;border-radius:14px;padding:14px;margin-bottom:14px;line-height:1.9}
+
+/* ===== Talqa screens polish 2026-12-28: items/cart/checkout/orders/account ===== */
+.chip{color:#08245B;border-color:#E5E7EB;box-shadow:0 2px 6px rgba(8,36,91,.05)}
+.chip.active{background:#FF6A00;color:#fff;border-color:#FF6A00;box-shadow:0 4px 12px rgba(255,106,0,.30)}
+.grid .card.itemcard{border-radius:20px;padding:14px;box-shadow:0 6px 18px rgba(8,36,91,.07);display:flex;flex-direction:column}
+.itemcard .itemimg{height:170px;border-radius:16px}
+.itemcard .tile{width:100%;height:120px;border-radius:16px;font-size:44px}
+.itemcard h3{color:#08245B;margin:10px 0 4px;font-size:18px;line-height:1.5}
+.itemcard .badges{display:flex;gap:6px;flex-wrap:wrap}
+.itemcard .badge{background:#FFF1E6;color:#08245B;border:1px solid #FFD9B8}
+.itemcard .desc{flex:1;line-height:1.7}
+.itemcard .extras{background:#F3F4F6;border-radius:14px}
+.itemcard .extras strong{color:#08245B}
+.itemcard .extras input[type=checkbox]{accent-color:#FF6A00;width:19px;height:19px}
+.itemcard .price{font-size:20px}
+.itemcard .addrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:8px}
+.addbtn{background:#FF6A00;border-radius:999px;padding:11px 22px;font-size:15px;box-shadow:0 5px 14px rgba(255,106,0,.28)}
+.qtyctl{display:inline-flex;align-items:center;gap:4px;background:#F3F4F6;border:1px solid #E5E7EB;border-radius:999px;padding:3px}
+.qtyctl button{width:34px;height:34px;border-radius:50%;padding:0;font-size:18px;line-height:1;background:#fff;color:#FF6A00;border:1px solid #FFD9B8}
+.qtyctl button:hover{background:#FFF1E6}
+.qtyctl strong{min-width:28px;text-align:center;color:#08245B;font-size:16px}
+#cartBox{border-radius:20px;box-shadow:0 6px 18px rgba(8,36,91,.07);padding:8px 18px}
+.cartline{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #F3F4F6}
+.cartline:last-of-type{border-bottom:0}
+.cartline .cinfo{flex:1;min-width:0;line-height:1.7}
+.cartline .cname{font-weight:800;color:#08245B}
+.cartline .price{white-space:nowrap}
+.carttotals{background:#F3F4F6;border-radius:16px;padding:14px 16px;margin:12px 0 10px;line-height:2}
+.carttotals .trow{display:flex;justify-content:space-between;color:#08245B}
+.carttotals .grand{border-top:2px solid #FFB000;margin-top:6px;padding-top:6px;font-size:18px;font-weight:900}
+.carttotals .grand span:last-child{color:#FF6A00}
+#accountSection{border-radius:20px;box-shadow:0 6px 18px rgba(8,36,91,.07);padding:20px}
+#accountSection h3{color:#08245B;margin:0 0 14px;font-size:19px}
+#accountSection label{color:#08245B;display:block;margin:12px 0 6px}
+#accountSection input,#accountSection textarea{background:#F3F4F6;border:1px solid #E5E7EB;border-radius:12px;padding:13px 14px;margin:0;font-size:15px;color:#08245B}
+#accountSection input:focus,#accountSection textarea:focus{outline:2px solid rgba(255,176,0,.45);border-color:#FF6A00;background:#fff}
+.cartbar{box-shadow:0 10px 26px rgba(8,36,91,.35);border-bottom:4px solid #FFB000}
+.cartbar #cartTotal{font-weight:800}
+.cartbar #placeBtn{background:#FF6A00;border-radius:999px;padding:13px 30px;font-size:16px;box-shadow:0 5px 14px rgba(255,106,0,.35)}
+.cartbar #placeBtn:disabled{background:#6B7280;box-shadow:none}
+.order{border-radius:20px;box-shadow:0 6px 18px rgba(8,36,91,.07);padding:18px}
+.order .ohead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.order .ohead strong{color:#08245B;font-size:17px}
+.order .ohead .price{margin-inline-start:auto}
+.order ul.items{line-height:1.9;color:#08245B}
+.steps{display:flex;margin:16px 0 6px;padding:0;list-style:none}
+.steps li{flex:1;text-align:center;position:relative;font-size:11.5px;font-weight:700;color:#9CA3AF;padding-top:20px;line-height:1.4}
+.steps li:before{content:"";position:absolute;top:5px;inset-inline-start:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #E5E7EB;z-index:1}
+.steps li:after{content:"";position:absolute;top:11px;inset-inline-start:calc(-50% + 8px);width:calc(100% - 16px);height:3px;background:#E5E7EB;border-radius:3px}
+.steps li:first-child:after{display:none}
+.steps li.done{color:#08245B}
+.steps li.done:before{background:#FF6A00;border-color:#FF6A00}
+.steps li.done:after{background:#FF6A00}
+.steps li.now{color:#FF6A00}
+.steps li.now:before{border-color:#FFB000;background:#FFB000;box-shadow:0 0 0 4px rgba(255,176,0,.25)}
+.order.rejected .steps li{color:#c92a2a}
+.profilebox{background:#fff;border:1px solid #F3F4F6;border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 14px rgba(8,36,91,.06)}
+.profilebox .plogo{width:62px;height:62px;border-radius:16px;object-fit:contain;background:#fff;border:1px solid #F3F4F6;padding:3px;flex:0 0 auto}
+.profilebox .pinfo{flex:1;line-height:1.8;color:#08245B;min-width:0}
+.profilebox .pname{font-size:18px;font-weight:900}
+.profilebox button.ghost{border-radius:999px;padding:9px 20px;white-space:nowrap}
+.empty{border:1.5px dashed #FFD9B8;border-radius:20px;line-height:1.9;font-size:15px}
+.empty:before{content:"";display:block;width:64px;height:64px;margin:0 auto 10px;background:url("assets/icons/icon-192.png") center/contain no-repeat;border-radius:16px}
+@media(max-width:560px){.cartline{flex-wrap:wrap}.profilebox{flex-wrap:wrap}.steps li{font-size:10.5px}}
 </style></head>
 <body>
 <!-- ===== شاشة التسجيل/الدخول: أول شاشة عند فتح التطبيق ===== -->
@@ -245,12 +309,12 @@ if((_c&&_c.session&&_c.profile)||sessionStorage.getItem("talqa_guest")==="1")doc
   <h2 id="cartSection">سلة الطلب</h2>
   <div class="card" id="cartBox"></div>
   <div class="card" id="accountSection" style="margin-top:14px">
-    <h3>حسابي — بيانات التوصيل</h3>
+    <h3>👤 حسابي — بيانات التوصيل</h3>
     <div class="profilebox" id="profileBox" style="display:none"></div>
-    <div class="row"><div><label>الاسم</label><input id="custName" placeholder="اسمك"></div>
-    <div><label>رقم الهاتف</label><input id="custPhone" placeholder="01xxxxxxxxx"></div></div>
-    <label>العنوان</label><input id="custAddr" placeholder="الشارع، المنطقة، علامة مميزة">
-    <label>ملاحظات</label><textarea id="custNotes" rows="2" placeholder="أي طلبات خاصة؟"></textarea>
+    <div class="row"><div><label for="custName">الاسم</label><input id="custName" autocomplete="name" placeholder="اسمك"></div>
+    <div><label for="custPhone">رقم الهاتف</label><input id="custPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div></div>
+    <label for="custAddr">العنوان</label><input id="custAddr" autocomplete="street-address" placeholder="الشارع، المنطقة، علامة مميزة">
+    <label for="custNotes">ملاحظات</label><textarea id="custNotes" rows="2" placeholder="أي طلبات خاصة؟"></textarea>
   </div>
   <div class="cartbar"><span id="cartTotal">السلة فارغة</span><button id="placeBtn" onclick="placeOrder()">تأكيد الطلب</button></div>
 
@@ -538,17 +602,18 @@ function renderItems(){
   const visibleItems=list.slice(0,itemVisibleCount);
   document.getElementById("items").innerHTML = list.length ? visibleItems.map(i => {
     const ex=itemExtras(i), cnt=cartCountFor(i.id);
-    return `<div class="card">${itemVisual(i)}<span class="badge">${esc(i.store)}</span>${i.menuCategory?`<span class="badge">${esc(i.menuCategory)}</span>`:""}${i.code?`<span class="badge">${esc(i.code)}</span>`:""}
-     ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}
-     <h3>${esc(i.name)}</h3><p class="muted">${esc(i.desc)}</p>
+    return `<div class="card itemcard">${itemVisual(i)}<div class="badges"><span class="badge">${esc(i.store)}</span>${i.menuCategory?`<span class="badge">${esc(i.menuCategory)}</span>`:""}${i.code?`<span class="badge">${esc(i.code)}</span>`:""}
+     ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}</div>
+     <h3>${esc(i.name)}</h3><p class="muted desc">${esc(i.desc)}</p>
      ${branchSelectorHtml(i)}
      ${ex.length?`<div class="extras">${ex.map((x,idx)=>{
        const head=(idx===0||ex[idx-1].group!==x.group)
          ? `<strong>${x.group==="مشروبات"?"المشروبات — إضافات:":"الإضافات:"}</strong>` : "";
        return head+`<label><input type="checkbox" class="extra-check" data-item="${esc(i.id)}" data-idx="${idx}" onchange="onExtraChange('${esc(i.id)}')"> ${esc(x.name)} <span class="price">+ ${money(x.price)}</span></label>`;
      }).join("")}</div>`:""}
-     <div class="row"><span class="price" id="price-${esc(i.id)}">${money(i.price)}</span>
-     <button onclick="addToCart('${i.id}')">أضف للسلة ${cnt?"("+cnt+")":""}</button></div></div>`;
+     <div class="addrow"><span class="price" id="price-${esc(i.id)}">${money(i.price)}</span>
+     ${cnt?`<span class="qtyctl"><button type="button" aria-label="تقليل الكمية" onclick="decItem('${i.id}')">−</button><strong>${cnt}</strong><button type="button" aria-label="زيادة الكمية" onclick="addToCart('${i.id}')">+</button></span>`
+          :`<button type="button" class="addbtn" onclick="addToCart('${i.id}')">أضف للسلة 🛒</button>`}</div></div>`;
   }).join("") + (list.length>visibleItems.length
     ? `<div style="grid-column:1/-1;text-align:center;padding:12px"><p class="muted">عرض ${visibleItems.length} من ${list.length} صنف</p><button type="button" onclick="showMoreItems()">عرض المزيد</button></div>` : "")
     : `<div class="empty">${selectedStore?"أصناف "+esc(selectedStore)+" لسه قيد التفعيل، هتظهر هنا أول ما المطعم يتفعّل.":"لا توجد أصناف متاحة في هذا التصنيف حاليًا."}</div>`;
@@ -567,6 +632,12 @@ function addToCart(id){
     branchName:branch?branch.name:""};
   renderItems(); renderCart();
 }
+function decItem(id){
+  const keys=Object.keys(cart).filter(k=>cartMeta[k]&&cartMeta[k].itemId===id);
+  if(!keys.length) return;
+  const key=keys[keys.length-1];
+  setQty(key,(cart[key]||1)-1);
+}
 function setQty(key,q){
   if(q<=0){ delete cart[key]; delete cartMeta[key]; } else cart[key]=q;
   renderItems(); renderCart();
@@ -584,15 +655,16 @@ function renderCart(){
   const lines = cartLines();
   const subtotal = lines.reduce((s,l)=>s+l.unitPrice*l.qty,0);
   document.getElementById("cartBox").innerHTML = lines.length
-    ? lines.map(l=>`<div class="row" style="align-items:center">
-        <span>${esc(l.item.name)} <span class="muted">(${esc(l.item.store)}${l.branchName?" — فرع "+esc(l.branchName):""})</span>
-        ${l.extras.length?`<br><span class="muted">+ ${l.extras.map(x=>esc(x.name)+(x.group==="مشروبات"?" (مشروب)":"")).join("، ")}</span>`:""}</span>
-        <span><button class="ghost" onclick="setQty('${l.key}',${l.qty-1})">−</button>
-        <strong> ${l.qty} </strong>
-        <button class="ghost" onclick="setQty('${l.key}',${l.qty+1})">+</button></span>
-        <span class="price">${money(l.unitPrice*l.qty)}</span></div>`).join("<hr>")
-      + `<hr><p>المجموع: <strong>${money(subtotal)}</strong> + رسوم توصيل ${money(DELIVERY_FEE)} = <strong>${money(subtotal+DELIVERY_FEE)}</strong></p>`
-    : `<p class="muted">السلة فارغة — أضف أصنافًا من القائمة أعلاه.</p>`;
+    ? lines.map(l=>`<div class="cartline">
+        <span class="cinfo"><span class="cname">${esc(l.item.name)}</span> <span class="muted">(${esc(l.item.store)}${l.branchName?" — فرع "+esc(l.branchName):""})</span>
+        ${l.extras.length?`<br><span class="muted">+ ${l.extras.map(x=>esc(x.name)+(x.group==="مشروبات"?" (مشروب)":"")).join("، ")}</span>`:""}
+        <br><span class="muted">سعر الوحدة ${money(l.unitPrice)}</span></span>
+        <span class="qtyctl"><button type="button" aria-label="تقليل الكمية" onclick="setQty('${l.key}',${l.qty-1})">−</button><strong>${l.qty}</strong><button type="button" aria-label="زيادة الكمية" onclick="setQty('${l.key}',${l.qty+1})">+</button></span>
+        <span class="price">${money(l.unitPrice*l.qty)}</span></div>`).join("")
+      + `<div class="carttotals"><div class="trow"><span>المجموع</span><span>${money(subtotal)}</span></div>
+         <div class="trow"><span>رسوم التوصيل</span><span>${money(DELIVERY_FEE)}</span></div>
+         <div class="trow grand"><span>الإجمالي</span><span>${money(subtotal+DELIVERY_FEE)}</span></div></div>`
+    : `<div class="empty" style="border:0;padding:22px">سلتك فارغة لسه 🛒<br>أضف أصنافًا من القائمة أعلاه وطلبك هيوصل طلقة.</div>`;
   document.getElementById("cartTotal").textContent = lines.length
     ? `الإجمالي شامل التوصيل: ${money(subtotal+DELIVERY_FEE)}` : "السلة فارغة";
   document.getElementById("placeBtn").disabled = !lines.length;
@@ -620,16 +692,25 @@ function placeOrder(){
   alert("تم استلام طلبك رقم " + order.id + " — بانتظار قبول المطعم.");
   document.getElementById("myOrders").scrollIntoView({behavior:"smooth"});
 }
+const ORDER_STEPS=["جديد","قيد التحضير","جاهز","في الطريق","تم التوصيل"];
+const STATUS_STEP={new:0,accepted:0,preparing:1,ready:2,assigned:2,picked:3,delivered:4};
+function orderStepsHtml(o){
+  if(o.status==="rejected") return "";
+  const cur=STATUS_STEP[o.status]??0;
+  return `<ol class="steps" aria-label="حالة الطلب">${ORDER_STEPS.map((label,idx)=>
+    `<li class="${idx<cur?"done":idx===cur?(o.status==="delivered"?"done":"now"):""}">${label}</li>`).join("")}</ol>`;
+}
 function renderOrders(){
   state = loadState();
   document.getElementById("myOrders").innerHTML = state.orders.length
     ? state.orders.map(o=>`<div class="card order ${o.status}" style="margin-bottom:12px">
-        <div class="row"><strong>طلب ${o.id}</strong>
+        <div class="ohead"><strong>🧾 طلب ${o.id}</strong>
         <span class="badge ${o.status==="delivered"?"done":o.status==="rejected"?"bad":""}">${STATUS[o.status]}</span>
         <span class="price">${money(o.total)}</span></div>
+        ${orderStepsHtml(o)}
         <ul class="items">${o.lines.map(l=>`<li>${esc(l.name)} × ${l.qty} — ${esc(l.store)}${l.branchName?` — فرع ${esc(l.branchName)}`:""}${(l.extras&&l.extras.length)?` <span class="muted">(+ ${l.extras.map(x=>esc(x.name)+(x.group==="مشروبات"?" (مشروب)":"")).join("، ")})</span>`:""}</li>`).join("")}</ul>
         <p class="muted">${esc(o.customer.name)} — ${esc(o.customer.address)}${o.courier?" — المندوب: "+esc(o.courier):""}</p></div>`).join("")
-    : `<div class="empty">لا توجد طلبات بعد.</div>`;
+    : `<div class="empty">لا توجد طلبات بعد 🧾<br>أول طلب ليك هيظهر هنا وتقدر تتابعه خطوة بخطوة.</div>`;
 }
 function render(){ renderCats(); renderRestaurants(); renderCuisines(); renderItems(); renderCart(); renderOrders(); }
 render();
@@ -813,16 +894,18 @@ function renderProfile(){
   const c=loadCustomer(),box=document.getElementById("profileBox");
   if(!c||!c.profile||!c.session){
     let guest=false; try{guest=sessionStorage.getItem("talqa_guest")==="1";}catch(e){}
-    if(guest){ box.style.display="";
-      box.innerHTML="<b>زائر</b><br>انت بتتصفح كزائر."
-        +'<br><button type="button" class="ghost" onclick="showAuth(\'login\')">تسجيل الدخول</button>';
+    if(guest){ box.style.display="flex";
+      box.innerHTML='<img class="plogo" src="assets/icons/icon-192.png" alt="علامة طلقة">'
+        +'<div class="pinfo"><span class="pname">زائر</span><br>انت بتتصفح كزائر.</div>'
+        +'<button type="button" class="ghost" onclick="showAuth(\'login\')">تسجيل الدخول</button>';
     } else box.style.display="none";
     return; }
   const p=c.profile;
-  box.style.display="";
-  box.innerHTML="<b>"+esc(p.name)+"</b><br>اسم المستخدم: "+esc(p.username)
-    +"<br>رقم الهاتف: "+esc(p.phone)+(p.email?"<br>الإيميل: "+esc(p.email):"")
-    +'<br><button type="button" class="ghost" onclick="logoutCustomer()">تسجيل الخروج</button>';
+  box.style.display="flex";
+  box.innerHTML='<img class="plogo" src="assets/icons/icon-192.png" alt="علامة طلقة">'
+    +'<div class="pinfo"><span class="pname">'+esc(p.name)+"</span><br>اسم المستخدم: "+esc(p.username)
+    +"<br>📱 رقم الهاتف: "+esc(p.phone)+(p.email?"<br>✉️ الإيميل: "+esc(p.email):"")+"</div>"
+    +'<button type="button" class="ghost" onclick="logoutCustomer()">تسجيل الخروج</button>';
   const n=document.getElementById("custName"),ph=document.getElementById("custPhone");
   if(n&&!n.value) n.value=p.name;
   if(ph&&!ph.value) ph.value=p.phone;
