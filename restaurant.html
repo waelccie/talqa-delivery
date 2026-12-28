@@ -283,6 +283,7 @@ function resetDemo() {
 }
 </script>
 <script src="assets/giza-restaurants-seed.js?v=20261228-5"></script>
+<script src="assets/menu-items-seed.js?v=20261228-1"></script>
 <script>
 let state = loadState();
 const RESTAURANTS_KEY = "talqa_restaurants";
@@ -671,7 +672,7 @@ if (urlRestaurant.restaurant) {
 
 const CAT_EMOJI = { restaurants:"🍽️", markets:"🥬", meat:"🥩", fish:"🐟", sweets:"🍰", pharmacies:"💊", homemade:"🏠" };
 function itemVisual(i){
-  if (typeof i.image==="string" && i.image.startsWith("data:image/"))
+  if (typeof i.image==="string" && (i.image.startsWith("data:image/")||i.image.startsWith("assets/menu-images/")||i.image.startsWith("https://")))
     return `<img class="itemimg" src="${esc(i.image)}" alt="${esc(i.name)}">`;
   const c=CATEGORIES.find(c=>c.id===i.category);
   return `<div class="tile" style="background:${c?esc(c.color):"#e8590c"}">${CAT_EMOJI[i.category]||"🍽️"}</div>`;
