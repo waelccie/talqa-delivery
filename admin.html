@@ -157,6 +157,31 @@ body.locked #loginScreen{display:flex}
     <div class="card"><h3 style="margin-top:0">📉 أقل صنف مبيعًا / غير مبيع</h3><div id="reportLeast"></div></div>
   </div>
   <div class="card" style="margin-top:14px"><h3 style="margin-top:0">مبيعات كل مطعم وفرع</h3><div id="reportByBranch"></div></div>
+  <div class="card" style="margin-top:14px" id="codedRestaurantsReport">
+    <h3 style="margin-top:0">المطاعم التي تم تكويدها</h3>
+    <p class="muted" style="margin-top:0">تقرير بالمطاعم اللي ليها كود: الإجمالي، والتوزيع حسب المنطقة، وقائمة قابلة للبحث والتصفية.</p>
+    <div class="grid" id="codedRestSummary" style="margin-bottom:14px"></div>
+    <h4 style="margin:14px 0 8px">التوزيع حسب المنطقة</h4>
+    <div id="codedRestByArea" style="margin-bottom:14px"></div>
+    <div class="row">
+      <div><label for="codedRestSearch">بحث</label><input id="codedRestSearch" placeholder="ابحث بالكود أو اسم المطعم أو المنطقة أو رقم الهاتف" oninput="renderCodedRestaurantsReport()"></div>
+      <div><label for="codedRestAreaFilter">المنطقة</label><select id="codedRestAreaFilter" onchange="renderCodedRestaurantsReport()"><option value="">كل المناطق</option></select></div>
+      <div><label for="codedRestStatusFilter">الحالة</label><select id="codedRestStatusFilter" onchange="renderCodedRestaurantsReport()"><option value="">كل الحالات</option><option value="active">المفعّلة بس</option><option value="inactive">الموقوفة بس</option><option value="pending">بانتظار التحقق بس</option></select></div>
+    </div>
+    <p class="muted" id="codedRestCount" role="status"></p>
+    <div id="codedRestList"></div>
+  </div>
+  <div class="card" style="margin-top:14px" id="restaurantContractsReport">
+    <h3 style="margin-top:0">تقرير عقود المطاعم</h3>
+    <p class="muted" style="margin-top:0">إجمالي عقود المطاعم وحالتها: ساري وموقوف ومنتهي. العقد اللي تاريخ نهايته عدى بيتحسب منتهي حتى لو حالته مكتوبة ساري.</p>
+    <div class="grid" id="restContractsSummary" style="margin-bottom:14px"></div>
+    <div class="row">
+      <div><label for="restContractsSearch">بحث</label><input id="restContractsSearch" placeholder="ابحث باسم المطعم أو رقم الهاتف" oninput="renderRestaurantContractsReport()"></div>
+      <div><label for="restContractsStatusFilter">الحالة</label><select id="restContractsStatusFilter" onchange="renderRestaurantContractsReport()"><option value="">كل الحالات</option><option value="ساري">السارية بس</option><option value="موقوف">الموقوفة بس</option><option value="منتهي">المنتهية بس</option></select></div>
+    </div>
+    <p class="muted" id="restContractsCount" role="status"></p>
+    <div id="restContractsList"></div>
+  </div>
 
   <h2 id="sec-categories">التصنيفات</h2>
   <div style="margin:0 0 14px"><button type="button" id="addCategoryBtn" class="add-category-btn" onclick="openAddCategoryForm()">+ إضافة تصنيف</button></div>
@@ -1733,12 +1758,12 @@ async function saveRestaurant(){
     if (!r) { restaurantsMsg("المطعم غير موجود.", false); return; }
     Object.assign(r, data);
     if (!saveRestaurants(list)) return;
-    cancelEditRestaurant(); renderRestaurants(); renderStats();
+    cancelEditRestaurant(); renderRestaurants(); renderStats(); renderCodedRestaurantsReport();
     restaurantsMsg("تم حفظ تعديل المطعم ✓", true);
   } else {
     list.push(Object.assign({ id: "rest"+Date.now() }, data));
     if (!saveRestaurants(list)) return;
-    cancelEditRestaurant(); renderRestaurants(); renderStats();
+    cancelEditRestaurant(); renderRestaurants(); renderStats(); renderCodedRestaurantsReport();
     restaurantsMsg("تمت إضافة المطعم ✓", true);
   }
 }
@@ -1810,7 +1835,7 @@ function deleteRestaurant(id){
   if (!confirm("حذف المطعم «"+r.name+"»؟")) return;
   if (!saveRestaurants(list.filter(r=>r.id!==id))) return;
   if (editingRestaurantId===id) cancelEditRestaurant();
-  renderRestaurants(); renderStats();
+  renderRestaurants(); renderStats(); renderCodedRestaurantsReport();
   restaurantsMsg("تم حذف المطعم ✓", true);
 }
 function toggleRestaurantActive(id, active){
@@ -1819,7 +1844,7 @@ function toggleRestaurantActive(id, active){
   if (!r) return;
   r.active = !!active;
   if (!saveRestaurants(list)) { renderRestaurants(); return; }
-  renderRestaurants();
+  renderRestaurants(); renderCodedRestaurantsReport();
   restaurantsMsg(active ? "تم تفعيل المطعم «"+r.name+"» ✓" : "تم إيقاف المطعم «"+r.name+"» ✓", true);
 }
 
@@ -1858,7 +1883,61 @@ function salesTotals(orders){
     items:orders.reduce((s,o)=>s+Number(o.subtotal!=null?o.subtotal:(Number(o.total||0)-Number(o.deliveryFee||0))),0),
     delivery:orders.reduce((s,o)=>s+Number(o.deliveryFee||0),0) };
 }
+
+function codedRestaurantArea(r, loc){
+  const names = (typeof restaurantLocationNames==="function") ? restaurantLocationNames(r, loc) : {district:r.district||"",governorate:r.governorate||""};
+  return names.district || (r.branches&&r.branches[0]&&r.branches[0].district) || names.governorate || "غير محددة";
+}
+function renderCodedRestaurantsReport(){
+  const summaryEl=document.getElementById("codedRestSummary");
+  const byAreaEl=document.getElementById("codedRestByArea");
+  const listEl=document.getElementById("codedRestList");
+  if(!summaryEl||!byAreaEl||!listEl) return;
+  const loc=(typeof loadLocations==="function") ? loadLocations() : null;
+  const coded=(typeof loadRestaurants==="function" ? loadRestaurants() : [])
+    .filter(r=>String(r.code||"").trim())
+    .map(r=>Object.assign({},r,{_area:codedRestaurantArea(r,loc)}))
+    .sort((a,b)=>String(a.code).localeCompare(String(b.code),"en",{numeric:true}));
+  const active=coded.filter(r=>r.active).length;
+  const inactive=coded.length-active;
+  const pending=coded.filter(r=>r.pendingVerification).length;
+  const card=(label,value,color)=>`<div class="card"><div class="tile" style="background:${color}">${esc(String(value).slice(0,3))}</div><h3 style="margin:0">${esc(value)}</h3><p class="muted" style="margin:4px 0 0">${label}</p></div>`;
+  summaryEl.innerHTML=card("إجمالي المطاعم المكودة",coded.length,"#e8590c")
+    +card("مطاعم مفعّلة",active,"#2b8a3e")
+    +card("مطاعم موقوفة",inactive,"#c92a2a")
+    +card("بانتظار التحقق",pending,"#1971c2");
+  const byArea={};
+  coded.forEach(r=>{ if(!byArea[r._area]) byArea[r._area]={area:r._area,total:0,active:0,inactive:0};
+    byArea[r._area].total++; if(r.active) byArea[r._area].active++; else byArea[r._area].inactive++; });
+  const areas=Object.values(byArea).sort((a,b)=>b.total-a.total||a.area.localeCompare(b.area,"ar"));
+  byAreaEl.innerHTML=areas.length
+    ? `<div class="tablewrap"><table><thead><tr><th>المنطقة</th><th>الإجمالي</th><th>مفعّلة</th><th>موقوفة</th></tr></thead><tbody>${areas.map(x=>`<tr><td>${esc(x.area)}</td><td><strong>${x.total}</strong></td><td>${x.active}</td><td>${x.inactive}</td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="muted">لا توجد مطاعم مكودة بعد.</p>`;
+  const areaSel=document.getElementById("codedRestAreaFilter");
+  if(areaSel){
+    const cur=areaSel.value;
+    areaSel.innerHTML=`<option value="">كل المناطق</option>`+areas.map(x=>`<option value="${esc(x.area)}">${esc(x.area)} (${x.total})</option>`).join("");
+    if(areas.some(x=>x.area===cur)) areaSel.value=cur;
+  }
+  const q=((document.getElementById("codedRestSearch")||{}).value||"").trim().toLowerCase();
+  const areaF=(document.getElementById("codedRestAreaFilter")||{}).value||"";
+  const statusF=(document.getElementById("codedRestStatusFilter")||{}).value||"";
+  const filtered=coded.filter(r=>{
+    if(areaF && r._area!==areaF) return false;
+    if(statusF==="active" && !r.active) return false;
+    if(statusF==="inactive" && r.active) return false;
+    if(statusF==="pending" && !r.pendingVerification) return false;
+    if(!q) return true;
+    return [r.code,r.name,r._area,r.phone,r.address].some(v=>String(v||"").toLowerCase().includes(q));
+  });
+  const countEl=document.getElementById("codedRestCount");
+  if(countEl) countEl.textContent=`المعروض ${filtered.length} من ${coded.length} مطعم مكود`+(statusF==="inactive"?` — الموقوفة كلها ${inactive}`:"");
+  listEl.innerHTML=filtered.length
+    ? `<div class="tablewrap"><table><thead><tr><th>الكود</th><th>اسم المطعم</th><th>المنطقة</th><th>رقم الهاتف</th><th>الحالة</th></tr></thead><tbody>${filtered.map(r=>`<tr><td><span class="badge" dir="ltr">${esc(r.code)}</span></td><td><strong>${esc(r.name)}</strong></td><td>${esc(r._area)}</td><td>${r.phone?`<a href="tel:${esc(r.phone)}" dir="ltr">${esc(r.phone)}</a>`:"—"}</td><td><span class="badge ${r.active?"done":"bad"}">${r.active?"مفعّل":"موقوف"}</span>${r.pendingVerification?` <span class="badge">بانتظار التحقق</span>`:""}</td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="muted">لا توجد مطاعم مكودة مطابقة للبحث/التصفية.</p>`;
+}
 function renderReports(){
+  renderCodedRestaurantsReport(); if(window.renderRestaurantContractsReport) renderRestaurantContractsReport();
   const sumEl=document.getElementById("reportSummary"); if(!sumEl) return;
   const orders=reportOrders(), ranges=reportRanges();
   const card=(label,range,color)=>{
@@ -2013,7 +2092,47 @@ function contractStatusBadge(status){
   const cls = status==="ساري" ? "badge done" : (status==="منتهي" ? "badge bad" : "badge");
   return '<span class="'+cls+'">'+esc(status||"ساري")+"</span>";
 }
+
+function contractEffectiveStatus(c){
+  if(c.status==="موقوف") return "موقوف";
+  if(c.status==="منتهي") return "منتهي";
+  if(c.endDate){
+    const today=new Date(); today.setHours(0,0,0,0);
+    const end=new Date(c.endDate+"T00:00:00");
+    if(!isNaN(end) && end<today) return "منتهي";
+  }
+  return "ساري";
+}
+function renderRestaurantContractsReport(){
+  const summaryEl=document.getElementById("restContractsSummary");
+  const listEl=document.getElementById("restContractsList");
+  if(!summaryEl||!listEl) return;
+  const contracts=loadContracts().filter(c=>c.type==="restaurant")
+    .map(c=>Object.assign({},c,{_status:contractEffectiveStatus(c)}))
+    .sort((a,b)=>String(a.endDate||"9999").localeCompare(String(b.endDate||"9999"))||String(a.name||"").localeCompare(String(b.name||""),"ar"));
+  const active=contracts.filter(c=>c._status==="ساري").length;
+  const suspended=contracts.filter(c=>c._status==="موقوف").length;
+  const expired=contracts.filter(c=>c._status==="منتهي").length;
+  const card=(label,value,color)=>`<div class="card"><div class="tile" style="background:${color}">${esc(String(value).slice(0,3))}</div><h3 style="margin:0">${esc(value)}</h3><p class="muted" style="margin:4px 0 0">${label}</p></div>`;
+  summaryEl.innerHTML=card("إجمالي عقود المطاعم",contracts.length,"#e8590c")
+    +card("عقود سارية",active,"#2b8a3e")
+    +card("عقود موقوفة",suspended,"#f08c00")
+    +card("عقود منتهية",expired,"#c92a2a");
+  const q=((document.getElementById("restContractsSearch")||{}).value||"").trim().toLowerCase();
+  const statusF=(document.getElementById("restContractsStatusFilter")||{}).value||"";
+  const filtered=contracts.filter(c=>{
+    if(statusF && c._status!==statusF) return false;
+    if(!q) return true;
+    return [c.name,c.phone,c.notes].some(v=>String(v||"").toLowerCase().includes(q));
+  });
+  const countEl=document.getElementById("restContractsCount");
+  if(countEl) countEl.textContent=`المعروض ${filtered.length} من ${contracts.length} عقد مطعم`;
+  listEl.innerHTML=filtered.length
+    ? `<div class="tablewrap"><table><thead><tr><th>اسم المطعم</th><th>الهاتف</th><th>من تاريخ</th><th>إلى تاريخ</th><th>العمولة</th><th>الحالة</th></tr></thead><tbody>${filtered.map(c=>`<tr><td><strong>${esc(c.name||"—")}</strong></td><td>${c.phone?`<a href="tel:${esc(c.phone)}" dir="ltr">${esc(c.phone)}</a>`:"—"}</td><td dir="ltr" style="text-align:right">${esc(c.startDate||"—")}</td><td dir="ltr" style="text-align:right">${esc(c.endDate||"—")}</td><td>${c.commission===""||c.commission==null?"—":esc(c.commission)+"%"}</td><td>${contractStatusBadge(c._status)}${c._status==="منتهي"&&c.status!=="منتهي"?` <span class="muted">انتهى بتاريخه</span>`:""}</td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="muted">${contracts.length?"لا توجد عقود مطاعم مطابقة للبحث/التصفية.":"لا توجد عقود مطاعم بعد."}</p>`;
+}
 function renderContracts(){
+  renderRestaurantContractsReport();
   const all = loadContracts();
   Object.keys(CONTRACT_FORMS).forEach(function(type){
     const cfg = CONTRACT_FORMS[type];
