@@ -244,7 +244,7 @@ body.locked #loginScreen{display:flex}
     <p id="restaurantsMsg" role="status"></p>
   </div>
   <div class="row">
-    <div><label for="restSearch">بحث في المطاعم</label><input id="restSearch" placeholder="ابحث باسم المطعم أو اسم المستخدم أو الهاتف أو الإيميل أو الحي" oninput="renderRestaurants()"></div>
+    <div><label for="restSearch">بحث في المطاعم</label><input id="restSearch" placeholder="ابحث بكود المطعم أو اسمه أو اسم المستخدم أو الهاتف أو الإيميل أو الحي" oninput="renderRestaurants()"></div>
     <div><label for="restActiveFilter">الحالة</label><select id="restActiveFilter" onchange="renderRestaurants()"><option value="">كل المطاعم</option><option value="active">المفعّلة بس</option><option value="inactive">الموقوفة بس</option></select></div>
   </div>
   <div class="grid" id="restaurants"></div>
@@ -518,18 +518,7 @@ function resetDemo() {
   }
 }
 </script>
-<script>/* One-time purge 2026-12-28: remove all restaurants/items, keep orders */
-(function(){try{
-  localStorage.setItem("talqa_seed_hadramawt_v1","1");
-  localStorage.setItem("talqa_seed_hadramawt_img_v2","1");
-  localStorage.setItem("talqa_seed_giza_restaurants_v1","1");
-  if(localStorage.getItem("talqa_purge_restaurants_items_v1")==="1")return;
-  localStorage.setItem("talqa_restaurants","[]");
-  var raw=localStorage.getItem("talqa_state_v1");
-  if(raw){var s=JSON.parse(raw); if(s&&typeof s==="object"){s.items=[]; if(!Array.isArray(s.orders))s.orders=[]; localStorage.setItem("talqa_state_v1",JSON.stringify(s));}}
-  localStorage.setItem("talqa_purge_restaurants_items_v1","1");
-}catch(e){}})();
-</script>
+<script src="assets/giza-restaurants-seed.js"></script>
 <script>
 let state = loadState();
 
@@ -1375,7 +1364,7 @@ function normalizeBranch(b, fallback){
 function normalizeRestaurant(r){
   if (!r || !r.id || !r.name) return null;
   return {
-    id: String(r.id), name: String(r.name),
+    id: String(r.id), code: String(r.code || ""), name: String(r.name),
     category: String(r.category || "restaurants"),
     cuisine: String(r.cuisine || ""),
     governorateId: String(r.governorateId || ""),
@@ -1396,6 +1385,8 @@ function normalizeRestaurant(r){
     closeTime: String(r.closeTime || ""),
     days: Array.isArray(r.days) ? r.days.map(String) : [],
     active: r.active !== false,
+    pendingVerification: r.pendingVerification === true,
+    seedSource: String(r.seedSource || ""),
     branches: (Array.isArray(r.branches) && r.branches.length)
       ? r.branches.map(b=>normalizeBranch(b)).filter(Boolean)
       : [normalizeBranch({ id:"main", name:"الفرع الرئيسي", address:r.address||"", district:r.district||"",
@@ -1658,7 +1649,7 @@ function renderRestaurants(){
     if (f==="inactive" && r.active) return false;
     if (!q) return true;
     const names = restaurantLocationNames(r, loc);
-    return r.name.includes(q) || (r.username||"").toLowerCase().includes(q.toLowerCase()) || (r.address||"").includes(q) || r.phone.includes(q) || (r.email||"").toLowerCase().includes(q.toLowerCase()) || names.district.includes(q) || names.governorate.includes(q)
+    return r.name.includes(q) || (r.code||"").toLowerCase().includes(q.toLowerCase()) || (r.username||"").toLowerCase().includes(q.toLowerCase()) || (r.address||"").includes(q) || r.phone.includes(q) || (r.email||"").toLowerCase().includes(q.toLowerCase()) || names.district.includes(q) || names.governorate.includes(q)
       || (r.branches||[]).some(b=>b.name.includes(q)||(b.address||"").includes(q)||(b.district||"").includes(q)||(b.phone||"").includes(q));
   });
   wrap.innerHTML = list.length ? list.map(r=>{
@@ -1669,9 +1660,9 @@ function renderRestaurants(){
       : `<div class="tile" style="background:#e8590c">${esc(r.name.trim().charAt(0) || "م")}</div>`;
     return `<div class="card" style="${r.active?"":"opacity:.65"}">${visual}
       <h3 style="margin:0">${esc(r.name)}</h3>
-      <p style="margin:8px 0"><span class="badge">${esc(catName(r.category))}</span>
+      <p style="margin:8px 0">${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:""}<span class="badge">${esc(catName(r.category))}</span>
       ${r.cuisine?`<span class="badge">المطبخ ${esc(r.cuisine)}</span>`:""}
-      <span class="badge ${r.active?"done":"bad"}">${r.active?"مفعّل":"موقوف"}</span></p>
+      <span class="badge ${r.active?"done":"bad"}">${r.active?"مفعّل":"موقوف"}</span>${r.pendingVerification&&!r.active?`<span class="badge">بانتظار التحقق</span>`:""}</p>
       ${place?`<p class="muted" style="margin:4px 0">📍 ${esc(place)}</p>`:`<p class="muted" style="margin:4px 0">المحافظة والحي غير محددين</p>`}
       ${r.address?`<p class="muted" style="margin:4px 0">🏠 ${esc(r.address)}</p>`:""}
       ${restaurantHoursText(r)?`<p class="muted" style="margin:4px 0">🕐 مواعيد الفتح: ${esc(restaurantHoursText(r))}</p>`:""}

@@ -136,18 +136,7 @@ function resetDemo() {
   }
 }
 </script>
-<script>/* One-time purge 2026-12-28: remove all restaurants/items, keep orders */
-(function(){try{
-  localStorage.setItem("talqa_seed_hadramawt_v1","1");
-  localStorage.setItem("talqa_seed_hadramawt_img_v2","1");
-  localStorage.setItem("talqa_seed_giza_restaurants_v1","1");
-  if(localStorage.getItem("talqa_purge_restaurants_items_v1")==="1")return;
-  localStorage.setItem("talqa_restaurants","[]");
-  var raw=localStorage.getItem("talqa_state_v1");
-  if(raw){var s=JSON.parse(raw); if(s&&typeof s==="object"){s.items=[]; if(!Array.isArray(s.orders))s.orders=[]; localStorage.setItem("talqa_state_v1",JSON.stringify(s));}}
-  localStorage.setItem("talqa_purge_restaurants_items_v1","1");
-}catch(e){}})();
-</script>
+<script src="assets/giza-restaurants-seed.js"></script>
 <script>
 let state = loadState();
 let activeCat = "restaurants", activeCuisine = "الكل";
