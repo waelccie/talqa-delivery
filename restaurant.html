@@ -185,6 +185,19 @@ th,td{border-bottom:1px solid #ffe8cc;padding:10px;text-align:right;vertical-ali
   </section>
   <section data-panel="settings" hidden>
   <h2 id="sec-settings">الإعدادات</h2>
+  <div class="card" style="margin-bottom:14px">
+    <h3 style="margin-top:0">تسجيل الدخول بفاير بيز</h3>
+    <p class="muted">حساب المطعم في فاير بيز لحماية البيانات بعد قفل الصلاحيات. الجلسة بتفضل محفوظة وبتتشارك بين الصفحات.</p>
+    <div class="row">
+      <div><label for="fbRestEmail">الإيميل</label><input id="fbRestEmail" type="email" autocomplete="username" placeholder="restaurant@example.com" dir="ltr" style="text-align:left"></div>
+      <div><label for="fbRestPassword">كلمة السر</label><input id="fbRestPassword" type="password" autocomplete="current-password" placeholder="كلمة السر"></div>
+    </div>
+    <div class="row">
+      <button type="button" id="fbRestLoginBtn">دخول بفاير بيز</button>
+      <button type="button" class="ghost" id="fbRestLogoutBtn">تسجيل خروج فاير بيز</button>
+    </div>
+    <p id="fbRestMsg" role="status"></p>
+  </div>
   <h3 style="margin:0 0 10px">اسم المستخدم – كلمة السر – الصلاحيات</h3>
   <div class="card">
     <div class="row">
@@ -293,7 +306,7 @@ try{
   document.write('<script src="assets/menu-items-seed.js?v=20261228-1"><\/script>');
 }</script>
 <script src="assets/firebase-config.js?v=20261228-1"></script>
-<script src="assets/firebase-sync.js?v=20261228-2"></script>
+<script src="assets/firebase-sync.js?v=20261228-3"></script>
 <script>
 let state = loadState();
 const RESTAURANTS_KEY = "talqa_restaurants";
@@ -1199,5 +1212,35 @@ window.addEventListener("storage", function(e){
   if(e.key==="talqa_categories"){ CATEGORIES=loadCategories(); renderCategoryOptions(); onStoreChange(); }
   render();
 });
+</script>
+
+<script>
+/* Firebase sign-in card (shared session via firebase-sync.js) */
+(function(){
+  var P="fbRest";
+  function msg(t,ok){ var el=document.getElementById(P+"Msg"); if(el){ el.style.color=ok?"#2b8a3e":"#c92a2a"; el.textContent=t; } }
+  function render(){
+    var a=window.TalqaFirebase && TalqaFirebase.auth;
+    if(a && a.email) msg("مسجل بفاير بيز: "+a.email,true);
+    else if(a && a.isAnonymous) msg("مسجل كزائر مجهول — سجل بحسابك لحماية بياناتك.",false);
+  }
+  window.addEventListener("talqa-auth-changed",render); render();
+  var lb=document.getElementById(P+"LoginBtn");
+  if(lb) lb.addEventListener("click",async function(){
+    var email=document.getElementById(P+"Email").value.trim();
+    var pw=document.getElementById(P+"Password").value;
+    if(!email||!pw){ msg("اكتب الإيميل وكلمة السر.",false); return; }
+    lb.disabled=true; msg("جارٍ تسجيل الدخول…",true);
+    try{ await TalqaFirebase.signIn(email,pw);
+      document.getElementById(P+"Password").value=""; render();
+    }catch(err){ msg((err&&err.message)||"الإيميل أو كلمة السر غلط.",false);
+      document.getElementById(P+"Password").value="";
+    }finally{ lb.disabled=false; }
+  });
+  var ob=document.getElementById(P+"LogoutBtn");
+  if(ob) ob.addEventListener("click",async function(){
+    await TalqaFirebase.signOut(); msg("تم تسجيل الخروج من فاير بيز ✓",true);
+  });
+})();
 </script>
 </body></html>

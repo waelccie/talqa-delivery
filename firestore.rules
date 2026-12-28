@@ -1,0 +1,65 @@
+rules_version = '2';
+
+// طلقة Talqa — قواعد Firestore المقفلة (مسودة، لم تُنشر بعد)
+// المشروع: talqa-6b8ab — مجموعة talqa_state، مستند لكل مفتاح.
+//
+// قبل النشر لازم:
+//   1) تفعيل مزوّد Anonymous في Firebase Console > Authentication
+//      (حتى تستمر كتابة طلبات الزوار/العملاء بعد القفل).
+//   2) التأكد أن حساب الأدمن waelmcsa2012@gmail.com يقدر يسجل دخول
+//      من لوحة التحكم (زر «دخول الأدمن بفاير بيز»).
+//   3) نشر هذه القواعد من Console > Firestore > Rules، ثم اختبار:
+//      زائر يطلب من صفحة العميل، والأدمن يعدل مطعمًا/صنفًا.
+//
+// قيد معروف (limitation): talqa_state_v1 فيه الأصناف + الطلبات معًا
+// في مستند واحد، فلا يمكن فصل صلاحيات الطلبات عن الأصناف هنا:
+// القراءة عامة (العميل يحتاج الأصناف) والكتابة لأي مستخدم مسجل
+// (بما فيه الزائر المجهول) حتى لا تنكسر الطلبات. يعني نظريًا أي
+// مسجل يقدر يكتب المستند كله. الإصلاح الجذري في المرحلة التالية:
+// نقل الطلبات لمجموعة orders مستقلة، مستند لكل طلب، بقواعد:
+// العميل ينشئ/يقرأ طلباته فقط (request.auth.uid)، المطعم يقرأ
+// ويعدل طلبات مطعمه، السائق طلبات التوصيل المسندة له، والأدمن الكل،
+// وتبقى الأصناف في مستند كتالوج كتابته للأدمن/المطعم فقط.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'waelmcsa2012@gmail.com';
+    }
+    function isSignedIn() {
+      return request.auth != null; // يشمل الزائر المجهول
+    }
+    // نفس تحقق الحقول في القواعد المؤقتة الحالية
+    function validStateDoc() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['value', 'encoding', 'bytes',
+                               'updatedAt', 'serverUpdatedAt', 'source'])
+        && d.value is string && d.value.size() < 950000
+        && d.encoding in ['plain', 'gzip-base64']
+        && d.bytes is int
+        && d.updatedAt is int
+        && d.source is string && d.source.size() < 100;
+    }
+    function isCatalogKey(key) {
+      return key in ['talqa_restaurants', 'talqa_categories',
+                     'talqa_locations', 'talqa_settings'];
+    }
+
+    match /talqa_state/{key} {
+      // الكتالوج: قراءة عامة، كتابة للأدمن فقط
+      allow read: if isCatalogKey(key) || key == 'talqa_state_v1';
+      allow create, update: if validStateDoc() && (
+        (isCatalogKey(key) && isAdmin())
+        || (key == 'talqa_state_v1' && isSignedIn())
+      );
+      allow delete: if false;
+    }
+
+    // كل ما عدا ذلك ممنوع
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

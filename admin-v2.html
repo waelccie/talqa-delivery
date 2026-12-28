@@ -93,18 +93,29 @@ body.locked #loginScreen{display:flex}
 </style></head>
 <body class="locked">
 <div id="loginScreen">
-  <form class="login-card" id="loginForm" autocomplete="on">
+  <div class="login-card">
     <div class="logo">طلقة</div>
     <h1>تسجيل الدخول</h1>
     <p class="sub">لوحة تحكم الأدمن — خروج تلقائي بعد دقيقة بدون نشاط</p>
-    <label for="loginUsername">اسم المستخدم</label>
-    <input id="loginUsername" autocomplete="username" placeholder="مثال: admin أو وائل">
-    <label for="loginPassword">كلمة السر</label>
-    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة السر">
-    <button type="submit" id="loginBtn">دخول</button>
-    <p id="loginMsg" role="status"></p>
-    <p class="muted" style="text-align:center">الدخول الافتراضي: admin / admin123</p>
-  </form>
+    <form id="fbLoginForm" autocomplete="on">
+      <label for="fbLoginEmail">إيميل الأدمن (فاير بيز)</label>
+      <input id="fbLoginEmail" type="email" autocomplete="username" value="waelmcsa2012@gmail.com" dir="ltr" style="text-align:left">
+      <label for="fbLoginPassword">كلمة سر فاير بيز</label>
+      <input id="fbLoginPassword" type="password" autocomplete="current-password" placeholder="كلمة السر">
+      <button type="submit" id="fbLoginBtn">دخول الأدمن بفاير بيز</button>
+      <p id="fbLoginMsg" role="status" style="font-weight:700;text-align:center;min-height:22px"></p>
+    </form>
+    <p class="muted" style="text-align:center;margin:4px 0 12px">— أو الدخول المحلي (مرحلة انتقالية) —</p>
+    <form id="loginForm" autocomplete="on">
+      <label for="loginUsername">اسم المستخدم</label>
+      <input id="loginUsername" autocomplete="username" placeholder="مثال: admin أو وائل">
+      <label for="loginPassword">كلمة السر</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة السر">
+      <button type="submit" id="loginBtn">دخول</button>
+      <p id="loginMsg" role="status"></p>
+      <p class="muted" style="text-align:center">الدخول الافتراضي: admin / admin123</p>
+    </form>
+  </div>
 </div>
 <aside class="sidebar" aria-label="القائمة الجانبية"><div class="brand"><strong>طلقة</strong><span>لوحة تحكم الأدمن</span></div><ul>
 <li class="has-sublinks" id="sidebarZone"><a href="#" aria-expanded="false" onclick="return sidebarToggleZone(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="lbl">المنطقة</span><span class="chev">›</span></a><ul class="sublinks"><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-country')"><span class="lbl">الدولة</span></a></li><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-governorates')"><span class="lbl">المحافظات</span></a></li><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-districts')"><span class="lbl">الأحياء</span></a></li></ul></li>
@@ -126,7 +137,7 @@ body.locked #loginScreen{display:flex}
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-backup')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v13c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-13"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg></span><span class="lbl">النسخ الاحتياطي</span></a></li>
 </ul></aside>
 <header><h1 id="appTitle">طلقة — لوحة تحكم الأدمن</h1><p>إحصائيات، إدارة الطلبات والأصناف والتصنيفات</p>
-<nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a href="restaurant.html">المطاعم</a><a href="delivery.html">الدليفري</a><a class="active" href="admin.html">الأدمن</a><span id="currentUser"></span><span id="sessionCountdown"></span><button type="button" id="logoutBtn" onclick="logout(false)">تسجيل خروج</button></nav></header>
+<nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a href="restaurant.html">المطاعم</a><a href="delivery.html">الدليفري</a><a class="active" href="admin.html">الأدمن</a><span id="currentUser"></span><span id="fbAuthState" style="color:#fff;opacity:.92;align-self:center;font-size:13px;font-weight:700"></span><span id="sessionCountdown"></span><button type="button" id="logoutBtn" onclick="logout(false)">تسجيل خروج</button></nav></header>
 <main>
   <h2 id="sec-stats">الإحصائيات</h2>
   <div class="grid" id="stats"></div>
@@ -589,7 +600,7 @@ try{
   document.write('<script src="assets/menu-items-seed.js?v=20261228-1"><\/script>');
 }</script>
 <script src="assets/firebase-config.js?v=20261228-1"></script>
-<script src="assets/firebase-sync.js?v=20261228-2"></script>
+<script src="assets/firebase-sync.js?v=20261228-3"></script>
 <script>
 let state = loadState();
 
@@ -2633,6 +2644,7 @@ function enterDashboard(user){
 }
 function logout(auto){
   const wasLoggedIn=!!currentUser;
+  if(window.TalqaFirebase && TalqaFirebase.signOut) TalqaFirebase.signOut();
   currentUser=null;
   clearTimers();
   try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
@@ -2661,6 +2673,38 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
   msg.textContent="";
   document.getElementById("loginPassword").value="";
   enterDashboard(user);
+});
+/* ---- Firebase admin login (transition: alongside local login) ---- */
+function renderFbAuthState(){
+  const el=document.getElementById("fbAuthState"); if(!el) return;
+  const a=window.TalqaFirebase && TalqaFirebase.auth;
+  el.textContent = a && a.email ? "فاير بيز: "+a.email
+    : a && a.isAnonymous ? "فاير بيز: زائر مجهول" : "";
+}
+window.addEventListener("talqa-auth-changed", renderFbAuthState);
+renderFbAuthState();
+document.getElementById("fbLoginForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  const email=document.getElementById("fbLoginEmail").value.trim();
+  const password=document.getElementById("fbLoginPassword").value;
+  const msg=document.getElementById("fbLoginMsg");
+  if(!email || !password){ msg.style.color="#c92a2a"; msg.textContent="اكتب الإيميل وكلمة السر."; return; }
+  const btn=document.getElementById("fbLoginBtn");
+  btn.disabled=true; msg.style.color="#868e96"; msg.textContent="جارٍ تسجيل الدخول بفاير بيز…";
+  try{
+    await TalqaFirebase.signIn(email, password);
+    document.getElementById("fbLoginPassword").value="";
+    msg.textContent="";
+    const adminUser=loadUsers().find(u=>u.username.toLowerCase()==="admin")
+      || {username:"admin",displayName:"المدير",permissions:["admin"],visibleSections:ALL_SECTIONS.slice()};
+    enterDashboard(adminUser);
+    renderFbAuthState();
+  }catch(err){
+    msg.style.color="#c92a2a";
+    msg.textContent=(err && err.message) || "الإيميل أو كلمة السر غلط.";
+    document.getElementById("fbLoginPassword").value="";
+    document.getElementById("fbLoginPassword").focus();
+  }finally{ btn.disabled=false; }
 });
 /* Restore session only if still within the 1-minute inactivity window */
 (function restoreSession(){
