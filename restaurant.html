@@ -336,16 +336,7 @@ function loadAllRestaurants(){
       });
     }
   }catch(e){}
-  const seen={}, seed=[];
-  (loadState().items||[]).forEach(i=>{
-    if(!i.store||seen[i.store]) return; seen[i.store]=true;
-    const r={id:"rest"+(seed.length+1),name:i.store,category:i.category||"restaurants",
-      cuisine:i.cuisine||"",governorate:"",district:"",phone:"",email:"",username:"",passwordHash:"",address:"",mapsUrl:"",
-      openTime:"",closeTime:"",days:[],active:true};
-    r.branches=[mainBranchOf(r)]; seed.push(r);
-  });
-  try{ localStorage.setItem(RESTAURANTS_KEY,JSON.stringify(seed)); }catch(e){}
-  return seed;
+  return [];
 }
 function saveAllRestaurants(list){
   try{ localStorage.setItem(RESTAURANTS_KEY,JSON.stringify(list)); return true; }

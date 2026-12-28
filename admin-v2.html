@@ -1402,22 +1402,7 @@ function loadRestaurants(){
       if (Array.isArray(arr)) return arr.map(normalizeRestaurant).filter(Boolean);
     }
   } catch(e) {}
-  // First run only: seed from the demo stores already in the items,
-  // so the list is not empty. Deleting all later stays empty ([] is stored).
-  const seen = {};
-  const seed = [];
-  (state.items || []).forEach(function(i){
-    if (!i.store || seen[i.store]) return;
-    seen[i.store] = true;
-    seed.push(normalizeRestaurant({
-      id: "rest" + (seed.length + 1), name: i.store,
-      category: i.category || "restaurants", cuisine: i.cuisine || "",
-      governorateId: "", districtId: "", governorate: "", district: "",
-      phone: "", email: "", username: "", passwordHash: "", address: "", mapsUrl: "", lat: "", lng: "", logo: "", image: "", openTime: "", closeTime: "", days: [], active: true
-    }));
-  });
-  try { localStorage.setItem(RESTAURANTS_KEY, JSON.stringify(seed)); } catch(e) {}
-  return seed;
+  return [];
 }
 function saveRestaurants(list){
   try { localStorage.setItem(RESTAURANTS_KEY, JSON.stringify(list)); return true; }
