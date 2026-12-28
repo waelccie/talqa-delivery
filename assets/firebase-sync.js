@@ -7,7 +7,14 @@
      (صور بطاقات/رخص)، talqa_session، talqa_courier، talqa_backup_meta،
      وأعلام البذور.
    - لو فاير بيز غير متاح أو القواعد تمنع الوصول، يكمل النموذج الأولي
-     العمل من localStorage كما هو، وتظهر الحالة في لوحة التحكم. */
+     العمل من localStorage كما هو، وتظهر الحالة في لوحة التحكم.
+   المصادقة (Auth): تسجيل دخول بالإيميل/كلمة السر للأدمن والمطاعم
+   والسائقين عبر TalqaFirebase.signIn/signOut، وحالة الجلسة في
+   TalqaFirebase.auth. على صفحات العميل/الرئيسية فقط، لو لا يوجد
+   مستخدم مسجل، يُنشأ دخول مجهول (Anonymous) حتى تستمر كتابة
+   الطلبات بعد قفل قواعد Firestore — يتطلب تفعيل مزوّد Anonymous
+   في Firebase Console قبل نشر القواعد المقفلة. كلمات السر لا
+   تُحفظ أبدًا في أي مكان هنا. */
 (function () {
   "use strict";
 
@@ -84,6 +91,30 @@
       .pipeThrough(new DecompressionStream("gzip"));
     return new Response(stream).text();
   }
+  /* رسائل خطأ المصادقة بالعربية */
+  function authErrorArabic(code) {
+    var map = {
+      "auth/invalid-credential": "الإيميل أو كلمة السر غلط.",
+      "auth/wrong-password": "كلمة السر غلط.",
+      "auth/user-not-found": "لا يوجد حساب بهذا الإيميل.",
+      "auth/invalid-email": "صيغة الإيميل غير صحيحة.",
+      "auth/user-disabled": "هذا الحساب موقوف.",
+      "auth/too-many-requests": "محاولات كثيرة، استنى شوية وحاول تاني.",
+      "auth/network-request-failed": "لا يوجد اتصال بالإنترنت.",
+      "auth/operation-not-allowed": "تسجيل الدخول غير مفعّل في فاير بيز.",
+      "auth/admin-restricted-operation": "الدخول المجهول غير مفعّل في فاير بيز."
+    };
+    return map[code] || "حصلت مشكلة في تسجيل الدخول، حاول تاني.";
+  }
+  /* صفحات العميل فقط يُسمح فيها بالدخول المجهول */
+  function isCustomerPage(pathname) {
+    return /(^|\/)customer\.html$/.test(pathname || "") ||
+           /(^|\/)index\.html$/.test(pathname || "") ||
+           pathname === "/" || pathname === "";
+  }
+  function shouldAnonymous(pathname, user) {
+    return isCustomerPage(pathname) && !user;
+  }
   /* قرار المزامنة لمفتاح واحد عند التحميل */
   function decideSync(o) {
     if (!o.hasRemote) return o.hasLocal ? "push-local" : "none";
@@ -101,7 +132,8 @@
       SYNC_KEYS: SYNC_KEYS, MAX_DOC_VALUE: MAX_DOC_VALUE,
       hashStr: hashStr, byteLen: byteLen,
       encodeValue: encodeValue, decodeValue: decodeValue,
-      decideSync: decideSync
+      decideSync: decideSync, authErrorArabic: authErrorArabic,
+      isCustomerPage: isCustomerPage, shouldAnonymous: shouldAnonymous
     };
   }
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -111,9 +143,87 @@
   var api = {
     status: "connecting", lastSync: null,
     projectId: config ? config.projectId : null,
-    skipped: [], error: null
+    skipped: [], error: null,
+    /* حالة المصادقة: {user, uid, email, isAnonymous, ready} */
+    auth: { user: null, uid: null, email: null, isAnonymous: false, ready: false }
   };
   window.TalqaFirebase = api;
+
+  /* ---------- المصادقة ---------- */
+  var auth = null;             /* firebase.auth() بعد تحميل SDK */
+  var authReadyResolve = null;
+  var authReady = new Promise(function (res) { authReadyResolve = res; });
+  api.authReady = authReady;
+  var anonAttempted = false;
+
+  function setAuthUser(user) {
+    api.auth.user = user || null;
+    api.auth.uid = user ? user.uid : null;
+    api.auth.email = user ? (user.email || null) : null;
+    api.auth.isAnonymous = !!(user && user.isAnonymous);
+    api.auth.ready = true;
+    if (authReadyResolve) { authReadyResolve(api.auth); authReadyResolve = null; }
+    try {
+      window.dispatchEvent(new CustomEvent("talqa-auth-changed",
+        { detail: { uid: api.auth.uid, email: api.auth.email,
+                    isAnonymous: api.auth.isAnonymous } }));
+    } catch (e) {}
+    renderPill();
+  }
+  function authLabel() {
+    if (!api.auth.ready) return "المصادقة: جارٍ التحقق…";
+    if (api.auth.email) return "مسجل بفاير بيز: " + api.auth.email;
+    if (api.auth.isAnonymous) return "مسجل كزائر مجهول";
+    return "غير مسجل بفاير بيز";
+  }
+  /* دخول مجهول لصفحات العميل فقط، مرة واحدة، وبدون كسر التجربة
+     لو مزوّد Anonymous غير مفعّل بعد في الكونسول. */
+  function ensureAnonymous() {
+    if (!auth || !shouldAnonymous(location.pathname, api.auth.user))
+      return Promise.resolve(api.auth);
+    if (anonAttempted) return authReady;
+    anonAttempted = true;
+    return auth.signInAnonymously().then(function () { return api.auth; })
+      .catch(function (e) {
+        console.warn("[TalqaFirebase] anonymous sign-in failed:",
+          e && e.code, authErrorArabic(e && e.code));
+        return api.auth; /* يكمل محليًا؛ القواعد الحالية مفتوحة */
+      });
+  }
+  /* قبل أي كتابة: لو لا مستخدم وعلى صفحة عميل، جرّب الدخول المجهول
+     حتى لا تُرفض كتابة الطلبات بعد قفل القواعد. */
+  function ensureAuthForWrite() {
+    if (!auth) return Promise.resolve(api.auth);
+    return authReady.then(function () { return ensureAnonymous(); });
+  }
+  api.ensureAuthForWrite = ensureAuthForWrite;
+  api.signIn = function (email, password) {
+    return authReady.then(function () {
+      if (!auth) {
+        var err = new Error("فاير بيز لسه بيتحمّل، استنى ثواني وحاول تاني.");
+        err.code = "auth/not-ready"; throw err;
+      }
+      return auth.signInWithEmailAndPassword(
+        String(email || "").trim(), String(password || ""));
+    }).then(function (cred) {
+      setAuthUser(cred.user);
+      return api.auth;
+    }).catch(function (e) {
+      var err = new Error(authErrorArabic(e && e.code));
+      err.code = (e && e.code) || "auth/unknown";
+      throw err;
+    });
+  };
+  api.signOut = function () {
+    if (!auth) return Promise.resolve(api.auth);
+    anonAttempted = false;
+    return auth.signOut().then(function () {
+      /* onAuthStateChanged قد يكون رجّعنا زائرًا مجهولًا خلاص؛
+         لا نمسحه. على صفحة العميل نرجع مجهولين حتى تستمر الطلبات */
+      if (!api.auth.isAnonymous) setAuthUser(null);
+      return ensureAnonymous();
+    }).catch(function () { return api.auth; });
+  };
 
   var origSet = Storage.prototype.setItem;
   var origGet = Storage.prototype.getItem;
@@ -158,6 +268,7 @@
       (api.skipped.length ? " (مفتاح كبير لم يُزامَن)" : "");
     pill.style.background = m[1];
     pill.title = "Firebase: " + (api.projectId || "") +
+      " — " + authLabel() +
       (api.lastSync ? " — آخر مزامنة " + new Date(api.lastSync).toLocaleTimeString("ar-EG") : "") +
       (api.error ? " — " + api.error : "");
   }
@@ -199,7 +310,9 @@
   function pushKey(key) {
     var raw = lsGet(key);
     if (raw == null) return Promise.resolve(false);
-    return encodeValue(raw).then(function (enc) {
+    return ensureAuthForWrite().then(function () {
+      return encodeValue(raw);
+    }).then(function (enc) {
       if (!enc) {
         if (api.skipped.indexOf(key) === -1) api.skipped.push(key);
         console.warn("[TalqaFirebase] تخطي " + key + ": أكبر من حد Firestore");
@@ -262,10 +375,15 @@
       document.head.appendChild(s);
     });
   }
-  var sdkReady = (typeof firebase !== "undefined" && firebase.firestore)
+  var sdkReady = (typeof firebase !== "undefined" && firebase.firestore && firebase.auth)
     ? Promise.resolve()
     : loadScript(SDK_BASE + "firebase-app-compat.js")
-        .then(function () { return loadScript(SDK_BASE + "firebase-firestore-compat.js"); });
+        .then(function () {
+          return Promise.all([
+            loadScript(SDK_BASE + "firebase-firestore-compat.js"),
+            loadScript(SDK_BASE + "firebase-auth-compat.js")
+          ]);
+        });
 
   var timeout = new Promise(function (_, reject) {
     setTimeout(function () { reject(new Error("timeout")); }, 12000);
@@ -274,6 +392,16 @@
   Promise.race([sdkReady, timeout]).then(function () {
     if (!firebase.apps.length) firebase.initializeApp(config);
     db = firebase.firestore();
+    try {
+      auth = firebase.auth();
+      auth.onAuthStateChanged(function (user) {
+        setAuthUser(user);
+        if (!user) ensureAnonymous();
+      });
+    } catch (e) {
+      console.warn("[TalqaFirebase] auth init failed", e);
+      setAuthUser(null);
+    }
     /* جلب كل مستند لوحده: قواعد الأمان تسمح بقراءة مفاتيح محددة
        ولا تسمح بسرد المجموعة كلها */
     return Promise.race([
@@ -330,6 +458,7 @@
     listenLive();
   }).catch(function (e) {
     initialDone = true; /* النموذج يكمل محليًا؛ الرفع يُعاد عند عودة الاتصال */
+    if (!api.auth.ready) setAuthUser(null);
     handleError(e);
   });
 
