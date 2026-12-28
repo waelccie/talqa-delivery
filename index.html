@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e8590c"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="طلقة">
 <title>طلقة — Talqa</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff8f0;color:#212529;direction:rtl}
 header{background:linear-gradient(135deg,#e8590c,#f08c00);color:#fff;padding:18px 20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 header h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.92}
@@ -100,4 +100,9 @@ function resetDemo() {
 </script>
 <script src="assets/firebase-config.js?v=20261228-1"></script>
 <script src="assets/firebase-sync.js?v=20261228-2"></script>
+<script>/* PWA: register service worker (web only, not inside the Android app shell) */
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+</script>
 </body></html>
