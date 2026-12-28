@@ -63,6 +63,7 @@ body{padding-inline-start:var(--sidebar-w)}
 .sidebar .ic{flex:0 0 22px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center}
 .sidebar .ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .sidebar .lbl{flex:1}
+.sidebar .notif-badge{flex:0 0 auto;background:#c92a2a;color:#fff;border-radius:999px;min-width:28px;padding:2px 8px;text-align:center;font-size:13px;font-weight:800;line-height:1.5}
 .sidebar .chev{flex:0 0 auto;opacity:.9;font-size:18px;line-height:1;transform:scaleX(-1);transition:transform .2s}
 .sidebar li.open .chev{transform:scaleX(-1) rotate(90deg)}
 .sidebar .sublinks{display:none;list-style:none;margin:0;padding:0 0 6px;background:rgba(0,0,0,.18)}
@@ -121,7 +122,7 @@ body.locked #loginScreen{display:flex}
 <li><a href="#" onclick="return sidebarPlaceholder(event,this,'بطاقات الهدايا')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="4"/><path d="M6 14v7h12v-7M12 10v11M12 10s-4.5.2-4.5-2.6C7.5 5 12 5.5 12 10zm0 0s4.5.2 4.5-2.6C16.5 5 12 5.5 12 10z"/></svg></span><span class="lbl">بطاقات الهدايا</span></a></li>
 <li><a href="#" onclick="return sidebarPlaceholder(event,this,'الكوبونات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5V8z"/><path d="M13 7v2M13 11v2M13 15v2"/></svg></span><span class="lbl">الكوبونات</span></a></li>
 <li><a href="#" onclick="return sidebarPlaceholder(event,this,'المستندات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><span class="lbl">المستندات</span></a></li>
-<li><a href="#" onclick="return sidebarPlaceholder(event,this,'الإشعارات')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><span class="lbl">الإشعارات</span><span class="chev">›</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-notifications')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><span class="lbl">الإشعارات</span><span class="notif-badge" id="notificationsBadge" hidden aria-label="عدد الإشعارات"></span><span class="chev">›</span></a></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-backup')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v13c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-13"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg></span><span class="lbl">النسخ الاحتياطي</span></a></li>
 </ul></aside>
 <header><h1 id="appTitle">طلقة — لوحة تحكم الأدمن</h1><p>إحصائيات، إدارة الطلبات والأصناف والتصنيفات</p>
@@ -481,6 +482,20 @@ body.locked #loginScreen{display:flex}
     <div class="row"><button type="button" onclick="addContract('driver')">+ إضافة عقد سائق</button></div>
     <p id="cdMsg" role="status" style="font-weight:700"></p>
     <div id="contractsDriverList"></div>
+  </div>
+
+  <h2 id="sec-notifications">الإشعارات</h2>
+  <div class="card" style="margin-bottom:14px" id="notificationsAlerts">
+    <h3 style="margin-top:0">⚠️ تنبيه: مطاعم ناقصة بيانات</h3>
+    <p class="muted" style="margin-top:0">نفس تنبيهات نقص البيانات: عقد غير مكوّد أو نسخة عقد غير مرفوعة، أو رقم هاتف ناقص، أو عنوان ناقص.</p>
+    <div class="grid" id="notificationsSummary" style="margin-bottom:14px"></div>
+    <div class="row">
+      <div><label for="notificationsSearch">بحث</label><input id="notificationsSearch" placeholder="ابحث بالكود أو اسم المطعم أو المنطقة" oninput="renderMissingDataAlerts()"></div>
+      <div><label for="notificationsTypeFilter">نوع النقص</label><select id="notificationsTypeFilter" onchange="renderMissingDataAlerts()"><option value="">كل أنواع النقص</option><option value="noContract">العقد غير مكوّد</option><option value="contractNotUploaded">نسخة العقد غير مرفوعة</option><option value="phone">رقم الهاتف ناقص</option><option value="address">العنوان ناقص</option></select></div>
+      <div><label for="notificationsAreaFilter">المنطقة</label><select id="notificationsAreaFilter" onchange="renderMissingDataAlerts()"><option value="">كل المناطق</option></select></div>
+    </div>
+    <p class="muted" id="notificationsCount" role="status"></p>
+    <div id="notificationsList"></div>
   </div>
 
   <h2 id="sec-backup">النسخ الاحتياطي</h2>
@@ -2157,6 +2172,40 @@ function missingDataPhones(v){
     .map(x=>x.startsWith("20")&&x.length>10?x.slice(2):x)
     .filter(x=>x.length>=8);
 }
+
+function renderNotificationsAlerts(rows,countKey,card){
+  const badge=document.getElementById("notificationsBadge");
+  if(badge){ badge.textContent=rows.length; badge.hidden=!rows.length; badge.setAttribute("aria-label","عدد الإشعارات: "+rows.length); }
+  const summaryEl=document.getElementById("notificationsSummary");
+  const listEl=document.getElementById("notificationsList");
+  if(!summaryEl||!listEl) return;
+  summaryEl.innerHTML=card("مطاعم ناقصة بيانات",rows.length,"#c92a2a")
+    +card("العقد غير مكوّد",countKey("noContract"),"#e8590c")
+    +card("نسخة العقد غير مرفوعة",countKey("contractNotUploaded"),"#f08c00")
+    +card("رقم الهاتف ناقص",countKey("phone"),"#1971c2")
+    +card("العنوان ناقص",countKey("address"),"#6741d9");
+  const areas=[...new Set(rows.map(r=>r._area))].sort((a,b)=>a.localeCompare(b,"ar"));
+  const areaSel=document.getElementById("notificationsAreaFilter");
+  if(areaSel){
+    const cur=areaSel.value;
+    areaSel.innerHTML=`<option value="">كل المناطق</option>`+areas.map(a=>`<option value="${esc(a)}">${esc(a)} (${rows.filter(r=>r._area===a).length})</option>`).join("");
+    if(areas.includes(cur)) areaSel.value=cur;
+  }
+  const q=((document.getElementById("notificationsSearch")||{}).value||"").trim().toLowerCase();
+  const typeF=(document.getElementById("notificationsTypeFilter")||{}).value||"";
+  const areaF=(document.getElementById("notificationsAreaFilter")||{}).value||"";
+  const filtered=rows.filter(r=>{
+    if(areaF && r._area!==areaF) return false;
+    if(typeF && !r._missing.some(m=>m.key===typeF)) return false;
+    if(!q) return true;
+    return [r.code,r.name,r._area].concat(r._missing.map(m=>m.label)).some(v=>String(v||"").toLowerCase().includes(q));
+  });
+  const countEl=document.getElementById("notificationsCount");
+  if(countEl) countEl.textContent=`المعروض ${filtered.length} من ${rows.length} إشعار نقص بيانات`;
+  listEl.innerHTML=filtered.length
+    ? `<div class="tablewrap"><table><thead><tr><th>الكود</th><th>اسم المطعم</th><th>المنطقة</th><th>البيانات الناقصة</th></tr></thead><tbody>${filtered.map(r=>`<tr><td>${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:"—"}</td><td><strong>${esc(r.name)}</strong></td><td>${esc(r._area)}</td><td>${r._missing.map(m=>`<span class="badge bad">⚠️ ${esc(m.label)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="muted">${rows.length?"لا توجد إشعارات مطابقة للبحث/التصفية.":"✅ لا توجد إشعارات: كل المطاعم بياناتها كاملة."}</p>`;
+}
 function renderMissingDataAlerts(){
   const summaryEl=document.getElementById("missingDataSummary");
   const listEl=document.getElementById("missingDataList");
@@ -2191,6 +2240,7 @@ function renderMissingDataAlerts(){
     +card("نسخة العقد غير مرفوعة",countKey("contractNotUploaded"),"#f08c00")
     +card("رقم الهاتف ناقص",countKey("phone"),"#1971c2")
     +card("العنوان ناقص",countKey("address"),"#6741d9");
+  renderNotificationsAlerts(rows,countKey,card);
   const areas=[...new Set(rows.map(r=>r._area))].sort((a,b)=>a.localeCompare(b,"ar"));
   const areaSel=document.getElementById("missingDataAreaFilter");
   if(areaSel){
@@ -2313,13 +2363,13 @@ let lastActivityAt = 0;
 let lastSessionWrite = 0;
 
 const SECTION_HEADINGS = { stats:"sec-stats", reports:"sec-reports", categories:"sec-categories", orders:"sec-orders",
-  items:"sec-items", restaurants:"sec-restaurants", contracts:"sec-contracts", settings:"sec-settings", users:"sec-users", locations:"sec-locations", zone:"sec-locations", backup:"sec-backup" };
+  items:"sec-items", restaurants:"sec-restaurants", contracts:"sec-contracts", settings:"sec-settings", users:"sec-users", locations:"sec-locations", zone:"sec-locations", notifications:"sec-notifications", backup:"sec-backup" };
 const SIDEBAR_SECTION_BY_LABEL = { "المنطقة":"zone", "التحكم في الوصول":"users", "المستخدمون / العملاء":"users",
   "الملاك / البائعون":"items", "المطاعم":"restaurants", "السائقون":"drivers", "العقود":"contracts", "عقود المطاعم":"contracts", "عقود السائقين":"contracts", "التقارير":"reports", "التقارير والحسابات":"reports",
   "التصنيفات":"categories", "الأطعمة":"items", "السمات":"items", "الطلبات":"orders",
   "بطاقات الهدايا":"coupons", "الكوبونات":"coupons", "المستندات":"reports", "الإشعارات":"notifications", "النسخ الاحتياطي":"backup" };
 const PLACEHOLDER_SECTION_BY_TITLE = { "السائقون":"drivers", "السمات":"items", "بطاقات الهدايا":"coupons",
-  "الكوبونات":"coupons", "المستندات":"reports", "الإشعارات":"notifications" };
+  "الكوبونات":"coupons", "المستندات":"reports" };
 
 function djb2Hash(pw){ let h=5381; for(let i=0;i<pw.length;i++) h=((h<<5)+h+pw.charCodeAt(i))>>>0; return "djb2:"+h.toString(16); }
 async function verifyPassword(pw, stored){
