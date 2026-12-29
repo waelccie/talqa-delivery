@@ -1825,7 +1825,7 @@ function collectBranches(){
     if(!name){ restaurantsMsg("اكتب اسم الفرع، أو احذف خانة الفرع الفاضية.", false); row.querySelector(".brName").focus(); return null; }
     if(seen.has(name.toLowerCase())){ restaurantsMsg("في فرعين بنفس الاسم «"+name+"» — غيّر اسم واحد منهم.", false); return null; }
     seen.add(name.toLowerCase());
-    if(phone && !/^[0-9+\s-]{7,20}$/.test(phone)){ restaurantsMsg("اكتب رقم هاتف صحيح لفرع «"+name+"».", false); return null; }
+    if(phone && !/^[0-9+\s-]{5,20}$/.test(phone)){ restaurantsMsg("اكتب رقم هاتف صحيح لفرع «"+name+"».", false); return null; }
     branches.push({ id: row.dataset.branchId, name, address, district, governorate:"", phone, mapsUrl,
       openTime: row.querySelector(".brOpen").value||"", closeTime: row.querySelector(".brClose").value||"",
       days: [], active: row.querySelector(".brActive").checked });
@@ -1978,7 +1978,7 @@ async function saveRestaurant(){
   const days = Array.from(document.querySelectorAll(".restDay:checked")).map(x=>x.value);
   const active = document.getElementById("restActive").checked;
   if (!name) { restaurantsMsg("اكتب اسم المطعم.", false); document.getElementById("restName").focus(); return; }
-  if (phone && !/^[0-9+\s-]{7,20}$/.test(phone)) { restaurantsMsg("اكتب رقم هاتف صحيح (أرقام بس).", false); document.getElementById("restPhone").focus(); return; }
+  if (phone && !/^[0-9+\s-]{5,20}$/.test(phone)) { restaurantsMsg("اكتب رقم هاتف صحيح (أرقام بس).", false); document.getElementById("restPhone").focus(); return; }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { restaurantsMsg("اكتب إيميل مطعم صحيح، أو سيبه فاضي.", false); document.getElementById("restEmail").focus(); return; }
   if (username && !/^[\u0600-\u06FFA-Za-z0-9._-]+$/.test(username)) { restaurantsMsg("اسم مستخدم المطعم عربي أو إنجليزي وأرقام و . _ - بس، من غير مسافات.", false); document.getElementById("restUsername").focus(); return; }
   if (password && !username) { restaurantsMsg("اكتب اسم مستخدم المطعم مع كلمة المرور.", false); document.getElementById("restUsername").focus(); return; }
