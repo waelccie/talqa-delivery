@@ -602,6 +602,7 @@ try{
 }</script>
 <script src="assets/firebase-config.js?v=20261228-1"></script>
 <script src="assets/firebase-sync.js?v=20261228-3"></script>
+<script src="assets/restaurant-names-seed.js?v=20261229-1"></script>
 <script>
 let state = loadState();
 
@@ -1575,7 +1576,7 @@ function normalizeBranch(b, fallback){
 function normalizeRestaurant(r){
   if (!r || !r.id || !r.name) return null;
   return {
-    id: String(r.id), code: String(r.code || ""), name: String(r.name), nameAr: String(r.nameAr || ""), nameEn: String(r.nameEn || ""),
+    id: String(r.id), code: String(r.code || ""), name: String(r.name), nameAr: String(r.nameAr || (typeof RESTAURANT_NAME_SEED!=="undefined" && RESTAURANT_NAME_SEED[r.code] ? RESTAURANT_NAME_SEED[r.code][0] : "")), nameEn: String(r.nameEn || (typeof RESTAURANT_NAME_SEED!=="undefined" && RESTAURANT_NAME_SEED[r.code] ? RESTAURANT_NAME_SEED[r.code][1] : "")),
     category: String(r.category || "restaurants"),
     cuisine: String(r.cuisine || ""),
     governorateId: String(r.governorateId || ""),
