@@ -46,6 +46,13 @@ th{background:#fff4e6}
 #usersMsg{font-weight:700}
 #locationsMsg{font-weight:700}
 #restaurantsMsg{font-weight:700}
+.bulk-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff8f0;border:1px solid #ffe8cc;border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.bulk-bar label{display:inline-flex;gap:6px;align-items:center;font-weight:800;cursor:pointer}
+.bulk-bar input[type=checkbox],.rest-select{width:20px;height:20px;accent-color:#e8590c;cursor:pointer;flex:0 0 auto}
+.bulk-bar button:disabled{opacity:.45;cursor:not-allowed}
+#bulkRestCount{font-weight:800;color:#08245B}
+.rest-card-head{display:flex;gap:10px;align-items:flex-start}
+.rest-card-head h3{flex:1}
 .tablewrap{overflow-x:auto}
 
 /* Talqa admin sidebar — deep navy/teal (not screenshot sky blue) */
@@ -303,6 +310,13 @@ body.locked #loginScreen{display:flex}
   <div class="row">
     <div><label for="restSearch">بحث في المطاعم</label><input id="restSearch" placeholder="ابحث بكود المطعم أو اسمه أو اسم المستخدم أو الهاتف أو الإيميل أو الحي" oninput="restSearchChanged()"></div>
     <div><label for="restActiveFilter">الحالة</label><select id="restActiveFilter" onchange="restFilterChanged()"><option value="">كل المطاعم</option><option value="active">المفعّلة بس</option><option value="inactive">الموقوفة بس</option></select></div>
+  </div>
+  <div class="bulk-bar" id="bulkRestBar">
+    <label><input type="checkbox" id="bulkRestSelectAll" onchange="toggleSelectAllVisibleRestaurants(this.checked)"> تحديد كل الظاهر</label>
+    <span id="bulkRestCount">المحدد: 0</span>
+    <button type="button" id="bulkRestActivateBtn" onclick="bulkSetRestaurantsActive(true)" disabled>✅ تفعيل المحدد</button>
+    <button type="button" class="red" id="bulkRestDeactivateBtn" onclick="bulkSetRestaurantsActive(false)" disabled>⏸️ إيقاف المحدد</button>
+    <button type="button" class="ghost" id="bulkRestClearBtn" onclick="clearRestaurantSelection()" disabled>إلغاء التحديد</button>
   </div>
   <div class="grid" id="restaurants"></div>
 
@@ -1833,6 +1847,48 @@ function toggleBranchActive(restId, branchId, active){
   renderRestaurants();
   restaurantsMsg((active?"تم تفعيل فرع «":"تم إيقاف فرع «")+b.name+"» ✓", true);
 }
+const selectedRestaurantIds = new Set();
+let visibleRestaurantIds = [];
+function updateBulkRestaurantBar(){
+  const count = selectedRestaurantIds.size;
+  const el = document.getElementById("bulkRestCount");
+  if (el) el.textContent = "المحدد: " + count;
+  ["bulkRestActivateBtn","bulkRestDeactivateBtn","bulkRestClearBtn"].forEach(id=>{
+    const b=document.getElementById(id); if(b) b.disabled = count===0;
+  });
+  const all = document.getElementById("bulkRestSelectAll");
+  if (all) {
+    const visSelected = visibleRestaurantIds.filter(id=>selectedRestaurantIds.has(id)).length;
+    all.checked = visibleRestaurantIds.length>0 && visSelected===visibleRestaurantIds.length;
+    all.indeterminate = visSelected>0 && visSelected<visibleRestaurantIds.length;
+    all.disabled = visibleRestaurantIds.length===0;
+  }
+}
+function toggleRestaurantSelected(id, checked){
+  if (checked) selectedRestaurantIds.add(id); else selectedRestaurantIds.delete(id);
+  updateBulkRestaurantBar();
+}
+function toggleSelectAllVisibleRestaurants(checked){
+  visibleRestaurantIds.forEach(id=>{ if(checked) selectedRestaurantIds.add(id); else selectedRestaurantIds.delete(id); });
+  renderRestaurants();
+}
+function clearRestaurantSelection(){
+  selectedRestaurantIds.clear();
+  renderRestaurants();
+}
+function bulkSetRestaurantsActive(active){
+  if (!selectedRestaurantIds.size) return;
+  const list = loadRestaurants();
+  let changed = 0;
+  list.forEach(r=>{
+    if (selectedRestaurantIds.has(r.id) && !!r.active !== !!active) { r.active = !!active; changed++; }
+  });
+  const total = selectedRestaurantIds.size;
+  if (changed && !saveRestaurants(list)) { renderRestaurants(); return; }
+  selectedRestaurantIds.clear();
+  renderRestaurants(); renderStats(); renderCodedRestaurantsReport();
+  restaurantsMsg((active?"تم تفعيل ":"تم إيقاف ") + changed + " مطعم من " + total + " محدد ✓" + (changed<total ? " (الباقي كان "+(active?"مفعّل":"موقوف")+" أصلًا)" : ""), true);
+}
 function renderRestaurants(){
   const wrap = document.getElementById("restaurants");
   if (!wrap) return;
@@ -1849,6 +1905,7 @@ function renderRestaurants(){
       || (r.branches||[]).some(b=>b.name.includes(q)||(b.address||"").includes(q)||(b.district||"").includes(q)||(b.phone||"").includes(q));
   });
   const visibleRests = list.slice(0, restVisibleCount);
+  visibleRestaurantIds = visibleRests.map(r=>r.id);
   const restaurantMenus = loadRestaurantMenus();
   wrap.innerHTML = list.length ? visibleRests.map(r=>{
     const names = restaurantLocationNames(r, loc);
@@ -1857,7 +1914,7 @@ function renderRestaurants(){
       ? `<img loading="lazy" decoding="async" src="${esc(r.logo||r.image)}" alt="${esc(r.name)}" style="width:100%;height:120px;object-fit:cover;border-radius:14px;margin-bottom:10px">`
       : `<div class="tile" style="background:#e8590c">${esc(r.name.trim().charAt(0) || "م")}</div>`;
     return `<div class="card" style="${r.active?"":"opacity:.65"}">${visual}
-      <h3 style="margin:0">${esc(r.name)}</h3>
+      <div class="rest-card-head"><input type="checkbox" class="rest-select" ${selectedRestaurantIds.has(r.id)?"checked":""} onchange="toggleRestaurantSelected('${esc(r.id)}',this.checked)" aria-label="تحديد ${esc(r.name)}"><h3 style="margin:0">${esc(r.name)}</h3></div>
       <p style="margin:8px 0">${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:""}<span class="badge">${esc(catName(r.category))}</span>
       ${r.cuisine?`<span class="badge">المطبخ ${esc(r.cuisine)}</span>`:""}
       <span class="badge ${r.active?"done":"bad"}">${r.active?"مفعّل":"موقوف"}</span>${r.pendingVerification&&!r.active?`<span class="badge">بانتظار التحقق</span>`:""}</p>
@@ -1900,6 +1957,7 @@ function renderRestaurants(){
         <button class="red" onclick="deleteRestaurant('${esc(r.id)}')">حذف</button>
       </div></div>`;
   }).join("") + moreListHtml(list.length, visibleRests.length, "showMoreRestaurants()", "مطعم") : `<div class="empty">لا توجد مطاعم${q||f?" مطابقة للبحث/التصفية":" بعد — ضيف أول مطعم من النموذج اللي فوق"}.</div>`;
+  updateBulkRestaurantBar();
 }
 async function saveRestaurant(){
   const name = document.getElementById("restName").value.trim();
@@ -2033,6 +2091,7 @@ function deleteRestaurant(id){
   if (!r) return;
   if (!confirm("حذف المطعم «"+r.name+"»؟")) return;
   if (!saveRestaurants(list.filter(r=>r.id!==id))) return;
+  selectedRestaurantIds.delete(id);
   const menusAfterDelete = loadRestaurantMenus();
   if (menusAfterDelete[id]) { delete menusAfterDelete[id]; saveRestaurantMenus(menusAfterDelete); }
   if (editingRestaurantId===id) cancelEditRestaurant();
