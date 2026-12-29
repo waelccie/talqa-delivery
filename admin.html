@@ -2587,7 +2587,7 @@ window.addEventListener("storage", function(e){ if(e.key===CONTRACTS_KEY && type
 <script>
 /* ---- Login, session, 1-minute inactivity auto-logout, visibleSections ---- */
 const SESSION_KEY = "talqa_session";
-const INACTIVITY_MS = 60 * 1000; // 1 minute
+const INACTIVITY_MS = 0; // auto-logout disabled
 let currentUser = null;
 let inactivityTimer = null;
 let countdownTimer = null;
@@ -2670,13 +2670,13 @@ function clearTimers(){
 }
 function updateCountdown(){
   const el=document.getElementById("sessionCountdown");
-  if(!el || !currentUser) return;
+  if(!el || !currentUser) return; el.textContent=""; return; // auto-logout disabled
   const remain=Math.max(0, Math.ceil((INACTIVITY_MS-(Date.now()-lastActivityAt))/1000));
   el.textContent="خروج تلقائي بعد "+remain+" ثانية بدون نشاط";
   if(remain<=0) logout(true);
 }
 function armInactivityTimer(){
-  clearTimers();
+  clearTimers(); return; // auto-logout disabled
   inactivityTimer=setTimeout(function(){ logout(true); }, INACTIVITY_MS);
   countdownTimer=setInterval(updateCountdown, 1000);
   updateCountdown();
@@ -2769,7 +2769,7 @@ document.getElementById("fbLoginForm").addEventListener("submit", async function
 (function restoreSession(){
   let s=null;
   try{ s=JSON.parse(sessionStorage.getItem(SESSION_KEY)||"null"); }catch(e){}
-  if(s && s.username && Date.now()-(s.lastActivity||0) < INACTIVITY_MS){
+  if(s && s.username){
     const user=loadUsers().find(u=>u.username.toLowerCase()===String(s.username).toLowerCase());
     if(user){ enterDashboard(user); lastActivityAt=s.lastActivity; saveSession(); armInactivityTimer(); return; }
   }
