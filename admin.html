@@ -247,7 +247,8 @@ body.locked #loginScreen{display:flex}
     <h3 style="margin-top:0">إضافة / تعديل مطعم</h3>
     <p class="muted">ضيف المطاعم بنفسك: اسم المطعم وإيميله وعنوانه وموقعه على الخريطة واللوجو ومواعيد الفتح.</p>
     <div class="row">
-      <div><label for="restName">اسم المطعم</label><input id="restName" placeholder="مثال: مندي حضرموت" oninput="updateRestaurantMapPreview()"></div>
+      <div><label for="restNameAr">اسم المطعم بالعربي</label><input id="restNameAr" placeholder="مثال: مندي حضرموت" oninput="updateRestaurantMapPreview()"></div>
+      <div><label for="restNameEn">اسم المطعم بالإنجليزي</label><input id="restNameEn" dir="ltr" style="text-align:left" placeholder="e.g. Mandi Hadramout" oninput="updateRestaurantMapPreview()"></div>
       <div><label for="restCategory">التصنيف</label><select id="restCategory"></select></div>
       <div><label for="restCuisine">المطبخ</label><select id="restCuisine"></select></div>
     </div>
@@ -1588,7 +1589,7 @@ function normalizeBranch(b, fallback){
 function normalizeRestaurant(r){
   if (!r || !r.id || !r.name) return null;
   return {
-    id: String(r.id), code: String(r.code || ""), name: String(r.name),
+    id: String(r.id), code: String(r.code || ""), name: String(r.name), nameAr: String(r.nameAr || ""), nameEn: String(r.nameEn || ""),
     category: String(r.category || "restaurants"),
     cuisine: String(r.cuisine || ""),
     governorateId: String(r.governorateId || ""),
@@ -1761,7 +1762,7 @@ function updateRestaurantMapPreview(){
   const govSel = document.getElementById("restGovernorate");
   const distSel = document.getElementById("restDistrict");
   link.href = restaurantMapsUrl({
-    name: document.getElementById("restName").value.trim(),
+    name: document.getElementById("restNameAr").value.trim() || document.getElementById("restNameEn").value.trim(),
     address: document.getElementById("restAddress").value.trim(),
     mapsUrl: document.getElementById("restMapsUrl").value.trim(),
     lat: document.getElementById("restLat").value, lng: document.getElementById("restLng").value,
@@ -1901,7 +1902,7 @@ function renderRestaurants(){
     if (f==="inactive" && r.active) return false;
     if (!q) return true;
     const names = restaurantLocationNames(r, loc);
-    return r.name.includes(q) || (r.code||"").toLowerCase().includes(q.toLowerCase()) || (r.username||"").toLowerCase().includes(q.toLowerCase()) || (r.address||"").includes(q) || r.phone.includes(q) || (r.email||"").toLowerCase().includes(q.toLowerCase()) || names.district.includes(q) || names.governorate.includes(q)
+    return r.name.includes(q) || (r.nameAr||"").includes(q) || (r.nameEn||"").toLowerCase().includes(q.toLowerCase()) || (r.code||"").toLowerCase().includes(q.toLowerCase()) || (r.username||"").toLowerCase().includes(q.toLowerCase()) || (r.address||"").includes(q) || r.phone.includes(q) || (r.email||"").toLowerCase().includes(q.toLowerCase()) || names.district.includes(q) || names.governorate.includes(q)
       || (r.branches||[]).some(b=>b.name.includes(q)||(b.address||"").includes(q)||(b.district||"").includes(q)||(b.phone||"").includes(q));
   });
   const visibleRests = list.slice(0, restVisibleCount);
@@ -1914,7 +1915,7 @@ function renderRestaurants(){
       ? `<img loading="lazy" decoding="async" src="${esc(r.logo||r.image)}" alt="${esc(r.name)}" style="width:100%;height:120px;object-fit:cover;border-radius:14px;margin-bottom:10px">`
       : `<div class="tile" style="background:#e8590c">${esc(r.name.trim().charAt(0) || "م")}</div>`;
     return `<div class="card" style="${r.active?"":"opacity:.65"}">${visual}
-      <div class="rest-card-head"><input type="checkbox" class="rest-select" ${selectedRestaurantIds.has(r.id)?"checked":""} onchange="toggleRestaurantSelected('${esc(r.id)}',this.checked)" aria-label="تحديد ${esc(r.name)}"><h3 style="margin:0">${esc(r.name)}</h3></div>
+      <div class="rest-card-head"><input type="checkbox" class="rest-select" ${selectedRestaurantIds.has(r.id)?"checked":""} onchange="toggleRestaurantSelected('${esc(r.id)}',this.checked)" aria-label="تحديد ${esc(r.name)}"><h3 style="margin:0">${esc(r.nameAr||r.name)}</h3>${r.nameEn && r.nameEn!==(r.nameAr||r.name) ? `<p class="muted" dir="ltr" style="margin:2px 0;text-align:left">${esc(r.nameEn)}</p>` : ""}</div>
       <p style="margin:8px 0">${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:""}<span class="badge">${esc(catName(r.category))}</span>
       ${r.cuisine?`<span class="badge">المطبخ ${esc(r.cuisine)}</span>`:""}
       <span class="badge ${r.active?"done":"bad"}">${r.active?"مفعّل":"موقوف"}</span>${r.pendingVerification&&!r.active?`<span class="badge">بانتظار التحقق</span>`:""}</p>
@@ -1960,7 +1961,9 @@ function renderRestaurants(){
   updateBulkRestaurantBar();
 }
 async function saveRestaurant(){
-  const name = document.getElementById("restName").value.trim();
+  const nameAr = document.getElementById("restNameAr").value.trim();
+  const nameEn = document.getElementById("restNameEn").value.trim();
+  const name = nameAr || nameEn;
   const category = document.getElementById("restCategory").value || "restaurants";
   const cuisine = document.getElementById("restCuisine").value || "";
   const governorateId = document.getElementById("restGovernorate").value || "";
@@ -1977,7 +1980,7 @@ async function saveRestaurant(){
   const closeTime = document.getElementById("restCloseTime").value || "";
   const days = Array.from(document.querySelectorAll(".restDay:checked")).map(x=>x.value);
   const active = document.getElementById("restActive").checked;
-  if (!name) { restaurantsMsg("اكتب اسم المطعم.", false); document.getElementById("restName").focus(); return; }
+  if (!name) { restaurantsMsg("اكتب اسم المطعم بالعربي أو الإنجليزي", false); document.getElementById("restNameAr").focus(); return; }
   if (phone && !/^[0-9+\s-]{5,20}$/.test(phone)) { restaurantsMsg("اكتب رقم هاتف صحيح (أرقام بس).", false); document.getElementById("restPhone").focus(); return; }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { restaurantsMsg("اكتب إيميل مطعم صحيح، أو سيبه فاضي.", false); document.getElementById("restEmail").focus(); return; }
   if (username && !/^[\u0600-\u06FFA-Za-z0-9._-]+$/.test(username)) { restaurantsMsg("اسم مستخدم المطعم عربي أو إنجليزي وأرقام و . _ - بس، من غير مسافات.", false); document.getElementById("restUsername").focus(); return; }
@@ -1989,7 +1992,8 @@ async function saveRestaurant(){
   const loc = loadLocations();
   const names = restaurantLocationNames({governorateId, districtId, governorate:"", district:""}, loc);
   const list = loadRestaurants();
-  if (list.some(r=>r.name.trim().toLowerCase()===name.toLowerCase() && (r.districtId||"")===districtId && r.id!==editingRestaurantId)) {
+  const dupNames = [nameAr, nameEn].filter(Boolean).map(x=>x.toLowerCase());
+  if (list.some(r=>[r.nameAr, r.nameEn, r.name].filter(Boolean).some(n=>dupNames.includes(n.trim().toLowerCase())) && (r.districtId||"")===districtId && r.id!==editingRestaurantId)) {
     restaurantsMsg("المطعم ده موجود بالفعل في نفس الحي.", false); return;
   }
   if (username && list.some(r=>(r.username||"").toLowerCase()===username.toLowerCase() && r.id!==editingRestaurantId)) {
@@ -2002,7 +2006,7 @@ async function saveRestaurant(){
   const branches = collectBranches();
   if (branches === null) return;
   const passwordHash = !username ? "" : (password ? await hashPassword(password) : (existingRestaurant ? (existingRestaurant.passwordHash || "") : ""));
-  const data = { name, category, cuisine, governorateId, districtId, branches,
+  const data = { name, nameAr, nameEn, category, cuisine, governorateId, districtId, branches,
     governorate: names.governorate, district: names.district,
     phone, email, username, passwordHash, address, mapsUrl, lat, lng, logo: pendingRestaurantImage || "", image: pendingRestaurantImage || "", openTime, closeTime, days, active };
   const restId = editingRestaurantId || ("rest" + Date.now());
@@ -2028,7 +2032,8 @@ function editRestaurant(id){
   editingRestaurantId = id;
   renderRestaurantCategoryOptions();
   renderRestaurantLocationOptions();
-  document.getElementById("restName").value = r.name;
+  document.getElementById("restNameAr").value = r.nameAr || (/[\u0600-\u06FF]/.test(r.name||"") ? r.name : "");
+  document.getElementById("restNameEn").value = r.nameEn || (!/[\u0600-\u06FF]/.test(r.name||"") ? (r.name||"") : "");
   document.getElementById("restCategory").value = CATEGORIES.some(c=>c.id===r.category) ? r.category : "restaurants";
   document.getElementById("restCuisine").value = r.cuisine || "";
   document.getElementById("restGovernorate").value = r.governorateId || "";
@@ -2056,13 +2061,14 @@ function editRestaurant(id){
   document.getElementById("restSaveBtn").textContent = "حفظ التعديل";
   document.getElementById("restCancelBtn").style.display = "";
   document.getElementById("addRestaurantForm").scrollIntoView({behavior:"smooth", block:"start"});
-  document.getElementById("restName").focus();
+  document.getElementById("restNameAr").focus();
   restaurantsMsg("بتعدّل المطعم: " + r.name, true);
 }
 function cancelEditRestaurant(){
   editingRestaurantId = null;
   setBranchRows([]);
-  document.getElementById("restName").value = "";
+  document.getElementById("restNameAr").value = "";
+  document.getElementById("restNameEn").value = "";
   document.getElementById("restCuisine").value = "";
   document.getElementById("restGovernorate").value = "";
   renderRestaurantDistrictOptions();
