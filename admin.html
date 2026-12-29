@@ -204,11 +204,11 @@ body.locked #loginScreen{display:flex}
 
   <div class="card" style="margin-top:14px" id="missingDataAlertsReport">
     <h3 style="margin-top:0">⚠️ تنبيه: مطاعم ناقصة بيانات</h3>
-    <p class="muted" style="margin-top:0">تنبيه بالمطاعم اللي ناقصها عقد مكوّد أو نسخة عقد مرفوعة، أو رقم هاتف، أو عنوان. العقد بيتربط بالمطعم بالاسم أو رقم الهاتف.</p>
+    <p class="muted" style="margin-top:0">تنبيه بالمطاعم اللي ناقصها عقد مكوّد أو نسخة عقد مرفوعة، أو رقم هاتف، أو عنوان. العقد بيتربط بالمطعم بالاسم أو رقم الهاتف أو اللوجو ناقص.</p>
     <div class="grid" id="missingDataSummary" style="margin-bottom:14px"></div>
     <div class="row">
       <div><label for="missingDataSearch">بحث</label><input id="missingDataSearch" placeholder="ابحث بالكود أو اسم المطعم أو المنطقة" oninput="debouncedMissingRender()"></div>
-      <div><label for="missingDataTypeFilter">نوع النقص</label><select id="missingDataTypeFilter" onchange="renderMissingDataAlerts()"><option value="">كل أنواع النقص</option><option value="noContract">العقد غير مكوّد</option><option value="contractNotUploaded">نسخة العقد غير مرفوعة</option><option value="phone">رقم الهاتف ناقص</option><option value="address">العنوان ناقص</option></select></div>
+      <div><label for="missingDataTypeFilter">نوع النقص</label><select id="missingDataTypeFilter" onchange="renderMissingDataAlerts()"><option value="">كل أنواع النقص</option><option value="noContract">العقد غير مكوّد</option><option value="contractNotUploaded">نسخة العقد غير مرفوعة</option><option value="phone">رقم الهاتف ناقص</option><option value="address">العنوان ناقص</option><option value="logo">اللوجو ناقص</option></select></div>
       <div><label for="missingDataAreaFilter">المنطقة</label><select id="missingDataAreaFilter" onchange="renderMissingDataAlerts()"><option value="">كل المناطق</option></select></div>
     </div>
     <p class="muted" id="missingDataCount" role="status"></p>
@@ -519,11 +519,11 @@ body.locked #loginScreen{display:flex}
   <h2 id="sec-notifications">الإشعارات</h2>
   <div class="card" style="margin-bottom:14px" id="notificationsAlerts">
     <h3 style="margin-top:0">⚠️ تنبيه: مطاعم ناقصة بيانات</h3>
-    <p class="muted" style="margin-top:0">نفس تنبيهات نقص البيانات: عقد غير مكوّد أو نسخة عقد غير مرفوعة، أو رقم هاتف ناقص، أو عنوان ناقص.</p>
+    <p class="muted" style="margin-top:0">نفس تنبيهات نقص البيانات: عقد غير مكوّد أو نسخة عقد غير مرفوعة، أو رقم هاتف ناقص، أو عنوان ناقص أو اللوجو ناقص.</p>
     <div class="grid" id="notificationsSummary" style="margin-bottom:14px"></div>
     <div class="row">
       <div><label for="notificationsSearch">بحث</label><input id="notificationsSearch" placeholder="ابحث بالكود أو اسم المطعم أو المنطقة" oninput="debouncedMissingRender()"></div>
-      <div><label for="notificationsTypeFilter">نوع النقص</label><select id="notificationsTypeFilter" onchange="renderMissingDataAlerts()"><option value="">كل أنواع النقص</option><option value="noContract">العقد غير مكوّد</option><option value="contractNotUploaded">نسخة العقد غير مرفوعة</option><option value="phone">رقم الهاتف ناقص</option><option value="address">العنوان ناقص</option></select></div>
+      <div><label for="notificationsTypeFilter">نوع النقص</label><select id="notificationsTypeFilter" onchange="renderMissingDataAlerts()"><option value="">كل أنواع النقص</option><option value="noContract">العقد غير مكوّد</option><option value="contractNotUploaded">نسخة العقد غير مرفوعة</option><option value="phone">رقم الهاتف ناقص</option><option value="address">العنوان ناقص</option><option value="logo">اللوجو ناقص</option></select></div>
       <div><label for="notificationsAreaFilter">المنطقة</label><select id="notificationsAreaFilter" onchange="renderMissingDataAlerts()"><option value="">كل المناطق</option></select></div>
     </div>
     <p class="muted" id="notificationsCount" role="status"></p>
@@ -2415,7 +2415,8 @@ function renderNotificationsAlerts(rows,countKey,card){
     +card("العقد غير مكوّد",countKey("noContract"),"#e8590c")
     +card("نسخة العقد غير مرفوعة",countKey("contractNotUploaded"),"#f08c00")
     +card("رقم الهاتف ناقص",countKey("phone"),"#1971c2")
-    +card("العنوان ناقص",countKey("address"),"#6741d9");
+    +card("العنوان ناقص",countKey("address"),"#6741d9")
+    +card("اللوجو ناقص",countKey("logo"),"#0ca678");
   const areas=[...new Set(rows.map(r=>r._area))].sort((a,b)=>a.localeCompare(b,"ar"));
   const areaSel=document.getElementById("notificationsAreaFilter");
   if(areaSel){
@@ -2461,6 +2462,7 @@ function renderMissingDataAlerts(){
       else if(!contract.fileData || String(contract.fileData).indexOf("data:")!==0) missing.push({key:"contractNotUploaded",label:"نسخة العقد غير مرفوعة"});
       if(!phones.length) missing.push({key:"phone",label:"رقم الهاتف ناقص"});
       if(!addresses.length) missing.push({key:"address",label:"العنوان ناقص"});
+      if(!(r.logo||r.image)) missing.push({key:"logo",label:"اللوجو ناقص"});
       return Object.assign({},r,{_area:area,_missing:missing});
     })
     .filter(r=>r._missing.length)
@@ -2471,7 +2473,8 @@ function renderMissingDataAlerts(){
     +card("العقد غير مكوّد",countKey("noContract"),"#e8590c")
     +card("نسخة العقد غير مرفوعة",countKey("contractNotUploaded"),"#f08c00")
     +card("رقم الهاتف ناقص",countKey("phone"),"#1971c2")
-    +card("العنوان ناقص",countKey("address"),"#6741d9");
+    +card("العنوان ناقص",countKey("address"),"#6741d9")
+    +card("اللوجو ناقص",countKey("logo"),"#0ca678");
   renderNotificationsAlerts(rows,countKey,card);
   const areas=[...new Set(rows.map(r=>r._area))].sort((a,b)=>a.localeCompare(b,"ar"));
   const areaSel=document.getElementById("missingDataAreaFilter");
