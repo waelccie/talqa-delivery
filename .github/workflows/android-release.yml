@@ -1,0 +1,40 @@
+name: Build Talqa Android (signed release AAB)
+on:
+  workflow_dispatch:
+    inputs:
+      version_code: {description: "versionCode", required: true, default: "1"}
+      version_name: {description: "versionName", required: true, default: "1.0"}
+jobs:
+  build-release-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: android-app/package-lock.json}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21}
+      - uses: android-actions/setup-android@v3
+      - name: Fail if secrets missing
+        env: {KS: "${{ secrets.TALQA_KEYSTORE_BASE64 }}"}
+        run: |
+          if [ -z "$KS" ]; then echo "::error::secret missing"; exit 1; fi
+      - name: Decode keystore
+        env: {KS: "${{ secrets.TALQA_KEYSTORE_BASE64 }}"}
+        run: echo "$KS" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+      - name: Install and sync
+        working-directory: android-app
+        run: |
+          npm ci
+          npm run sync
+      - name: Build signed AAB
+        working-directory: android-app/android
+        env:
+          TALQA_KEYSTORE_PATH: ${{ runner.temp }}/upload-keystore.jks
+          TALQA_KEYSTORE_PASSWORD: ${{ secrets.TALQA_KEYSTORE_PASSWORD }}
+          TALQA_KEY_ALIAS: ${{ secrets.TALQA_KEY_ALIAS }}
+          TALQA_KEY_PASSWORD: ${{ secrets.TALQA_KEY_PASSWORD }}
+          TALQA_VERSION_CODE: ${{ inputs.version_code }}
+          TALQA_VERSION_NAME: ${{ inputs.version_name }}
+        run: ./gradlew bundleRelease
+      - uses: actions/upload-artifact@v4
+        with: {name: talqa-release-aab, path: android-app/android/app/build/outputs/bundle/release/app-release.aab, if-no-files-found: error}
