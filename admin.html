@@ -2443,7 +2443,7 @@ function renderNotificationsAlerts(rows,countKey,card){
   const countEl=document.getElementById("notificationsCount");
   if(countEl) countEl.textContent=`المعروض ${filtered.length} من ${rows.length} إشعار نقص بيانات`;
   listEl.innerHTML=filtered.length
-    ? `<div class="tablewrap"><table><thead><tr><th>الكود</th><th>اسم المطعم</th><th>المنطقة</th><th>البيانات الناقصة</th></tr></thead><tbody>${filtered.slice(0,REPORT_ROW_CAP).map(r=>`<tr><td>${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:"—"}</td><td><strong>${esc(r.name)}</strong></td><td>${esc(r._area)}</td><td>${r._missing.map(m=>`<span class="badge bad">⚠️ ${esc(m.label)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div>` + reportCapNote(filtered.length)
+    ? `<div class="tablewrap"><table><thead><tr><th>الكود</th><th>اسم المطعم</th><th>المنطقة</th><th>البيانات الناقصة</th></tr></thead><tbody>${filtered.slice(0,REPORT_ROW_CAP).map(r=>`<tr><td>${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:"—"}</td><td><button type="button" style="background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:right" onclick="editRestaurant('${esc(r.id)}')"><strong>${esc(r.name)}</strong></button></td><td>${esc(r._area)}</td><td>${r._missing.map(m=>`<span class="badge bad">⚠️ ${esc(m.label)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div>` + reportCapNote(filtered.length)
     : `<p class="muted">${rows.length?"لا توجد إشعارات مطابقة للبحث/التصفية.":"✅ لا توجد إشعارات: كل المطاعم بياناتها كاملة."}</p>`;
 }
 function renderMissingDataAlerts(){
@@ -2502,7 +2502,7 @@ function renderMissingDataAlerts(){
   const countEl=document.getElementById("missingDataCount");
   if(countEl) countEl.textContent=`المعروض ${filtered.length} من ${rows.length} مطعم ناقص بيانات`;
   listEl.innerHTML=filtered.length
-    ? `<div class="tablewrap"><table><thead><tr><th>الكود</th><th>اسم المطعم</th><th>المنطقة</th><th>البيانات الناقصة</th></tr></thead><tbody>${filtered.slice(0,REPORT_ROW_CAP).map(r=>`<tr><td>${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:"—"}</td><td><strong>${esc(r.name)}</strong></td><td>${esc(r._area)}</td><td>${r._missing.map(m=>`<span class="badge bad">⚠️ ${esc(m.label)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div>` + reportCapNote(filtered.length)
+    ? `<div class="tablewrap"><table><thead><tr><th>الكود</th><th>اسم المطعم</th><th>المنطقة</th><th>البيانات الناقصة</th></tr></thead><tbody>${filtered.slice(0,REPORT_ROW_CAP).map(r=>`<tr><td>${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:"—"}</td><td><button type="button" style="background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:right" onclick="editRestaurant('${esc(r.id)}')"><strong>${esc(r.name)}</strong></button></td><td>${esc(r._area)}</td><td>${r._missing.map(m=>`<span class="badge bad">⚠️ ${esc(m.label)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div>` + reportCapNote(filtered.length)
     : `<p class="muted">${rows.length?"لا توجد مطاعم مطابقة للبحث/التصفية.":"✅ كل المطاعم بياناتها كاملة: العقود مكوّدة ومرفوعة، وأرقام الهواتف والعناوين موجودة."}</p>`;
 }
 
