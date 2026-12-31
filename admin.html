@@ -130,7 +130,7 @@ body.locked #loginScreen{display:flex}
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-users')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.2.2 3.6 1.6 4 4.4"/></svg></span><span class="lbl">المستخدمون / العملاء</span></a></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-items')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l1.2-5h13.6L20 10"/><path d="M4 10a2.6 2.6 0 0 0 5.3 0 2.6 2.6 0 0 0 5.4 0 2.6 2.6 0 0 0 5.3 0"/><path d="M5.5 13.5V20h13v-6.5"/><path d="M9.5 20v-4h5v4"/></svg></span><span class="lbl">الملاك / البائعون</span><span class="chev">›</span></a></li>
 <li><a href="#" onclick="return sidebarGoRestaurants(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 12v9"/><path d="M17 3c-1.8 1.5-2.5 4-2.5 6.5 0 2 .8 3 2.5 3V21M17 3v18"/></svg></span><span class="lbl">المطاعم</span></a></li>
-<li><a href="#" onclick="return sidebarPlaceholder(event,this,'السائقون')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3.4"/><circle cx="18" cy="17" r="3.4"/><path d="M6 17l3.5-7h4L18 17M9.5 10H7M13.5 10L12 6H9.5"/></svg></span><span class="lbl">السائقون</span><span class="chev">›</span></a></li>
+<li><a href="#" onclick="return sidebarGo(event,this,'sec-drivers')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3.4"/><circle cx="18" cy="17" r="3.4"/><path d="M6 17l3.5-7h4L18 17M9.5 10H7M13.5 10L12 6H9.5"/></svg></span><span class="lbl">السائقون</span><span class="chev">›</span></a></li>
 <li class="has-sublinks" id="sidebarContracts"><a href="#" aria-expanded="false" onclick="return sidebarToggleContracts(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><span class="lbl">العقود</span><span class="chev">›</span></a><ul class="sublinks"><li><a href="#" onclick="return sidebarGo(event,this,'contracts-restaurants')"><span class="lbl">عقود المطاعم</span></a></li><li><a href="#" onclick="return sidebarGo(event,this,'contracts-drivers')"><span class="lbl">عقود السائقين</span></a></li></ul></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-reports')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg></span><span class="lbl">التقارير والحسابات</span></a></li>
 <li><a href="#" onclick="return sidebarGoCategories(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span class="lbl">التصنيفات</span></a></li>
@@ -171,6 +171,12 @@ body.locked #loginScreen{display:flex}
     <p class="muted" style="margin:0">إجمالي المبيعات = مجموع الطلبات شامل رسوم التوصيل، وبجانبه مبيعات الأصناف بدون التوصيل. اختر «فترة مخصصة» وحدد التاريخين عشان التفاصيل والكارت المخصص يتحسبوا عليها.</p>
   </div>
   <div class="grid" id="reportSummary" style="margin-bottom:14px"></div>
+  <div class="card" style="margin-bottom:14px" id="dailyDeliveredReport">
+    <h3 style="margin-top:0">📅 تقرير الطلبات اليومي — المسلّمة والتي لم تُستقبل</h3>
+    <p class="muted" style="margin-top:0">عدد الطلبات المسلّمة وإجمالي الفلوس كل يوم (آخر 14 يوم)، محسوب بتاريخ التسليم الفعلي، والإجمالي شامل رسوم التوصيل. وبجانبه عدد الطلبات التي لم يستقبلها المطعم بعد (جديد — بانتظار قبول المطعم)، وعدد الطلبات التي لم تصل للعميل، والمرفوضة — ودول محسوبين بتاريخ إنشاء الطلب وحالته الحالية.</p>
+    <div class="grid" id="dailyDeliveredSummary" style="margin-bottom:14px"></div>
+    <div id="dailyDeliveredTable"></div>
+  </div>
   <div class="row" style="align-items:start">
     <div class="card"><h3 style="margin-top:0">🏆 أكثر صنف مبيعًا</h3><div id="reportBest"></div></div>
     <div class="card"><h3 style="margin-top:0">📉 أقل صنف مبيعًا / غير مبيع</h3><div id="reportLeast"></div></div>
@@ -204,11 +210,11 @@ body.locked #loginScreen{display:flex}
 
   <div class="card" style="margin-top:14px" id="missingDataAlertsReport">
     <h3 style="margin-top:0">⚠️ تنبيه: مطاعم ناقصة بيانات</h3>
-    <p class="muted" style="margin-top:0">تنبيه بالمطاعم اللي ناقصها عقد مكوّد أو نسخة عقد مرفوعة، أو رقم هاتف، أو عنوان. العقد بيتربط بالمطعم بالاسم أو رقم الهاتف أو اللوجو ناقص.</p>
+    <p class="muted" style="margin-top:0">تنبيه بالمطاعم اللي ناقصها عقد مكوّد أو نسخة عقد مرفوعة، أو رقم هاتف، أو عنوان. العقد بيتربط بالمطعم بالاسم أو رقم الهاتف.</p>
     <div class="grid" id="missingDataSummary" style="margin-bottom:14px"></div>
     <div class="row">
       <div><label for="missingDataSearch">بحث</label><input id="missingDataSearch" placeholder="ابحث بالكود أو اسم المطعم أو المنطقة" oninput="debouncedMissingRender()"></div>
-      <div><label for="missingDataTypeFilter">نوع النقص</label><select id="missingDataTypeFilter" onchange="renderMissingDataAlerts()"><option value="">كل أنواع النقص</option><option value="noContract">العقد غير مكوّد</option><option value="contractNotUploaded">نسخة العقد غير مرفوعة</option><option value="phone">رقم الهاتف ناقص</option><option value="address">العنوان ناقص</option><option value="logo">اللوجو ناقص</option></select></div>
+      <div><label for="missingDataTypeFilter">نوع النقص</label><select id="missingDataTypeFilter" onchange="renderMissingDataAlerts()"><option value="">كل أنواع النقص</option><option value="noContract">العقد غير مكوّد</option><option value="contractNotUploaded">نسخة العقد غير مرفوعة</option><option value="phone">رقم الهاتف ناقص</option><option value="address">العنوان ناقص</option></select></div>
       <div><label for="missingDataAreaFilter">المنطقة</label><select id="missingDataAreaFilter" onchange="renderMissingDataAlerts()"><option value="">كل المناطق</option></select></div>
     </div>
     <p class="muted" id="missingDataCount" role="status"></p>
@@ -247,8 +253,7 @@ body.locked #loginScreen{display:flex}
     <h3 style="margin-top:0">إضافة / تعديل مطعم</h3>
     <p class="muted">ضيف المطاعم بنفسك: اسم المطعم وإيميله وعنوانه وموقعه على الخريطة واللوجو ومواعيد الفتح.</p>
     <div class="row">
-      <div><label for="restNameAr">اسم المطعم بالعربي</label><input id="restNameAr" placeholder="مثال: مندي حضرموت" oninput="updateRestaurantMapPreview()"></div>
-      <div><label for="restNameEn">اسم المطعم بالإنجليزي</label><input id="restNameEn" dir="ltr" style="text-align:left" placeholder="e.g. Mandi Hadramout" oninput="updateRestaurantMapPreview()"></div>
+      <div><label for="restName">اسم المطعم</label><input id="restName" placeholder="مثال: مندي حضرموت" oninput="updateRestaurantMapPreview()"></div>
       <div><label for="restCategory">التصنيف</label><select id="restCategory"></select></div>
       <div><label for="restCuisine">المطبخ</label><select id="restCuisine"></select></div>
     </div>
@@ -342,6 +347,9 @@ body.locked #loginScreen{display:flex}
     </div>
     <div class="row">
       <div><label for="setDeliveryFee">رسوم التوصيل</label><input id="setDeliveryFee" type="number" min="0" step="1" placeholder="25"></div>
+      <div><label for="setDriverBonus">بونص السائق لكل طلب مسلّم (ج.م)</label><input id="setDriverBonus" type="number" min="0" step="1" placeholder="0"></div>
+      <div><label for="setDriverTarget">هدف حافز السائق الشهري (طلب)</label><input id="setDriverTarget" type="number" min="0" step="1" placeholder="0"></div>
+      <div><label for="setDriverIncentive">مبلغ الحافز عند إكمال الهدف (ج.م)</label><input id="setDriverIncentive" type="number" min="0" step="1" placeholder="0"></div>
       <div><label for="setPhone">هاتف التواصل</label><input id="setPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
       <div><label for="setEmail">بريد التواصل</label><input id="setEmail" type="email" dir="ltr" style="text-align:left" placeholder="name@example.com"></div>
     </div>
@@ -400,6 +408,44 @@ body.locked #loginScreen{display:flex}
     <div class="tablewrap"><table>
       <thead><tr><th>اسم المستخدم</th><th>الاسم الظاهر</th><th>الصلاحيات</th><th>يقدر يشوف</th><th>إجراءات</th></tr></thead>
       <tbody id="usersBody"></tbody>
+    </table></div>
+  </div>
+
+
+  <h3 id="sec-drivers" style="margin:22px 0 10px">حسابات السائقين</h3>
+  <div class="card">
+    <p class="muted" style="margin-top:0">كل سائق ليه حسابه: <strong>صورة</strong> + اسم مستخدم + <strong>كود موظف</strong> + كلمة سر، وبيسجل بيهم التلاتة في تطبيق السائق. الحسابات محفوظة على الجهاز ده ومش بتتزامن، عشان بصمات كلمات السر ما تتنشرش.</p>
+    <div class="row">
+      <div><label for="driverDisplay">اسم السائق</label><input id="driverDisplay" placeholder="مثال: محمد حسين"></div>
+      <div><label for="driverUsername">اسم المستخدم</label><input id="driverUsername" placeholder="مثال: mohamed1" autocomplete="off"></div>
+      <div><label for="driverCode">كود الموظف</label><input id="driverCode" placeholder="DRV-001" dir="ltr" style="text-align:left" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="driverPhone">هاتف السائق (اختياري)</label><input id="driverPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
+      <div><label for="driverVehicle">نوع المركبة</label><select id="driverVehicle">
+        <option value="">اختار نوع المركبة</option>
+        <option value="car">سيارة</option>
+        <option value="motorcycle">موتوسيكل</option>
+        <option value="bicycle">عجلة</option>
+        <option value="scooter">سكوتر</option>
+      </select></div>
+      <div><label for="driverPassword">كلمة السر</label><input id="driverPassword" type="password" placeholder="كلمة السر" autocomplete="new-password"></div>
+      <div style="align-self:end"><label><input type="checkbox" id="driverActive" checked style="width:auto"> الحساب مفعّل (يقدر يسجل دخول)</label></div>
+    </div>
+    <div class="row">
+      <div><label for="driverPhoto">صورة السائق</label><input id="driverPhoto" type="file" accept="image/*" onchange="previewDriverPhoto(this)"></div>
+      <div style="flex:0 0 auto;align-self:end"><img id="driverPhotoPreview" alt="صورة السائق" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #ffd8a8"></div>
+      <div style="flex:0 0 auto;align-self:end"><button type="button" class="ghost" id="driverPhotoRemoveBtn" style="display:none" onclick="removeDriverPhoto()">حذف الصورة</button></div>
+    </div>
+    <p class="muted">الصورة بتتصغّر تلقائيًا وبتتخزن مع حساب السائق على الجهاز ده، وبتظهر في حسابه في تطبيق السائق. كلمة السر مطلوبة للسائق الجديد، وسيبها فاضية عند التعديل لو مش عايز تغيّرها. كود الموظف لازم يكون فريد لكل سائق.</p>
+    <div class="row">
+      <button id="driverSaveBtn" onclick="saveDriver()">إضافة سائق</button>
+      <button class="ghost" id="driverCancelBtn" onclick="cancelEditDriver()" style="display:none">إلغاء التعديل</button>
+    </div>
+    <p id="driversMsg" role="status"></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>الصورة</th><th>كود الموظف</th><th>اسم المستخدم</th><th>اسم السائق</th><th>المركبة</th><th>الهاتف</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+      <tbody id="driversBody"></tbody>
     </table></div>
   </div>
 
@@ -520,11 +566,11 @@ body.locked #loginScreen{display:flex}
   <h2 id="sec-notifications">الإشعارات</h2>
   <div class="card" style="margin-bottom:14px" id="notificationsAlerts">
     <h3 style="margin-top:0">⚠️ تنبيه: مطاعم ناقصة بيانات</h3>
-    <p class="muted" style="margin-top:0">نفس تنبيهات نقص البيانات: عقد غير مكوّد أو نسخة عقد غير مرفوعة، أو رقم هاتف ناقص، أو عنوان ناقص أو اللوجو ناقص.</p>
+    <p class="muted" style="margin-top:0">نفس تنبيهات نقص البيانات: عقد غير مكوّد أو نسخة عقد غير مرفوعة، أو رقم هاتف ناقص، أو عنوان ناقص.</p>
     <div class="grid" id="notificationsSummary" style="margin-bottom:14px"></div>
     <div class="row">
       <div><label for="notificationsSearch">بحث</label><input id="notificationsSearch" placeholder="ابحث بالكود أو اسم المطعم أو المنطقة" oninput="debouncedMissingRender()"></div>
-      <div><label for="notificationsTypeFilter">نوع النقص</label><select id="notificationsTypeFilter" onchange="renderMissingDataAlerts()"><option value="">كل أنواع النقص</option><option value="noContract">العقد غير مكوّد</option><option value="contractNotUploaded">نسخة العقد غير مرفوعة</option><option value="phone">رقم الهاتف ناقص</option><option value="address">العنوان ناقص</option><option value="logo">اللوجو ناقص</option></select></div>
+      <div><label for="notificationsTypeFilter">نوع النقص</label><select id="notificationsTypeFilter" onchange="renderMissingDataAlerts()"><option value="">كل أنواع النقص</option><option value="noContract">العقد غير مكوّد</option><option value="contractNotUploaded">نسخة العقد غير مرفوعة</option><option value="phone">رقم الهاتف ناقص</option><option value="address">العنوان ناقص</option></select></div>
       <div><label for="notificationsAreaFilter">المنطقة</label><select id="notificationsAreaFilter" onchange="renderMissingDataAlerts()"><option value="">كل المناطق</option></select></div>
     </div>
     <p class="muted" id="notificationsCount" role="status"></p>
@@ -604,6 +650,7 @@ function resetDemo() {
   }
 }
 </script>
+<script src="assets/restaurant-logos.js?v=20261229-1"></script>
 <script>/* تحميل ملفات البذرة فقط عند الحاجة: بعد الزرع لا تُحمَّل ولا تُحلَّل (453KB) في كل فتح */
 try{
   if(!(localStorage.getItem("talqa_seed_giza_restaurants_v3")||localStorage.getItem("talqa_seed_giza_restaurants_v2"))||!localStorage.getItem("talqa_seed_giza_restaurants_v5"))
@@ -614,9 +661,9 @@ try{
   document.write('<script src="assets/giza-restaurants-seed.js?v=20261228-5"><\/script>');
   document.write('<script src="assets/menu-items-seed.js?v=20261228-1"><\/script>');
 }</script>
+<script src="assets/role-auth.js?v=20261231-2"></script>
 <script src="assets/firebase-config.js?v=20261228-1"></script>
 <script src="assets/firebase-sync.js?v=20261228-3"></script>
-<script src="assets/restaurant-names-seed.js?v=20261229-1"></script>
 <script>
 let state = loadState();
 
@@ -908,7 +955,7 @@ function renderItems(){
 
 /* ---- Settings (localStorage: talqa_settings) ---- */
 const SETTINGS_KEY = "talqa_settings";
-const DEFAULT_SETTINGS = { appName: "طلقة", deliveryFee: 25, currency: "ج.م", acceptingOrders: true, phone: "", email: "" };
+const DEFAULT_SETTINGS = { appName: "طلقة", deliveryFee: 25, currency: "ج.م", acceptingOrders: true, phone: "", email: "", driverBonusPerOrder: 0, driverIncentiveTargetOrders: 0, driverIncentiveAmount: 0 };
 let settings = loadSettings();
 function loadSettings(){
   try {
@@ -938,6 +985,9 @@ function renderSettings(){
   document.getElementById("setAccepting").checked = !!settings.acceptingOrders;
   document.getElementById("setPhone").value = settings.phone;
   document.getElementById("setEmail").value = settings.email;
+  document.getElementById("setDriverBonus").value = settings.driverBonusPerOrder || 0;
+  document.getElementById("setDriverTarget").value = settings.driverIncentiveTargetOrders || 0;
+  document.getElementById("setDriverIncentive").value = settings.driverIncentiveAmount || 0;
   applySettings();
 }
 function saveSettings(){
@@ -954,6 +1004,9 @@ function saveSettings(){
     acceptingOrders: document.getElementById("setAccepting").checked,
     phone: document.getElementById("setPhone").value.trim(),
     email: email,
+    driverBonusPerOrder: Math.max(0, Number(document.getElementById("setDriverBonus").value) || 0),
+    driverIncentiveTargetOrders: Math.max(0, Number(document.getElementById("setDriverTarget").value) || 0),
+    driverIncentiveAmount: Math.max(0, Number(document.getElementById("setDriverIncentive").value) || 0),
   };
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   msg.style.color = "#2b8a3e";
@@ -1133,6 +1186,112 @@ function deleteUser(id){
   usersMsg("تم حذف المستخدم ✓", true);
 }
 /* renderUsers deferred until login (see talqaInitDashboard) */
+
+/* ---- Driver accounts: username + employee code + password (localStorage: talqa_drivers) ---- */
+let editingDriverId = null;
+let pendingDriverPhoto; /* undefined = زي ما هي، "" = حذف، data URL = صورة جديدة */
+function showDriverPhotoPreview(photo){
+  const img=document.getElementById("driverPhotoPreview"), btn=document.getElementById("driverPhotoRemoveBtn");
+  if(photo){ img.src=photo; img.style.display=""; btn.style.display=""; }
+  else { img.removeAttribute("src"); img.style.display="none"; btn.style.display="none"; }
+}
+async function previewDriverPhoto(input){
+  const file=input.files&&input.files[0]; if(!file) return;
+  try{ pendingDriverPhoto=await TalqaRoleAuth.processDriverPhoto(file); showDriverPhotoPreview(pendingDriverPhoto); driversMsg("الصورة جاهزة — اضغط حفظ عشان تتسجل مع حساب السائق.", true); }
+  catch(e){ input.value=""; driversMsg(e.message||"ما قدرناش نقرا الصورة.", false); }
+}
+function removeDriverPhoto(){
+  pendingDriverPhoto=""; document.getElementById("driverPhoto").value=""; showDriverPhotoPreview("");
+  driversMsg("الصورة هتتحذف لما تحفظ حساب السائق.", true);
+}
+function driversMsg(text, ok){
+  const m = document.getElementById("driversMsg");
+  m.style.color = ok ? "#2b8a3e" : "#c92a2a";
+  m.textContent = text;
+}
+function renderDrivers(){
+  const drivers = TalqaRoleAuth.loadDrivers();
+  const codeInput = document.getElementById("driverCode");
+  if (codeInput && !editingDriverId && !codeInput.value.trim())
+    codeInput.value = TalqaRoleAuth.nextEmployeeCode(drivers);
+  document.getElementById("driversBody").innerHTML = drivers.length
+    ? drivers.map(d=>`<tr>
+        <td>${d.photo&&TalqaRoleAuth.validDriverPhoto(d.photo)?`<img src="${esc(d.photo)}" alt="صورة ${esc(d.displayName||"السائق")}" style="width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid #ffd8a8">`:`<span class="badge" style="width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px">${esc((d.displayName||"س").trim().charAt(0)||"س")}</span>`}</td>
+        <td dir="ltr" style="text-align:right"><strong>${esc(TalqaRoleAuth.normalizeEmployeeCode(d.employeeCode))}</strong></td>
+        <td dir="ltr" style="text-align:right">${esc(d.username)}</td>
+        <td>${esc(d.displayName||"—")}</td>
+        <td>${esc(TalqaRoleAuth.vehicleLabel(d.vehicleType)||"—")}</td>
+        <td dir="ltr" style="text-align:right">${esc(d.phone||"—")}</td>
+        <td>${d.active===false?'<span class="badge">موقوف</span>':'<span class="badge">مفعّل</span>'}</td>
+        <td><div class="row" style="flex-wrap:nowrap">
+          <button class="ghost" onclick="editDriver('${esc(d.id)}')">تعديل</button>
+          <button class="red" onclick="deleteDriver('${esc(d.id)}')">حذف</button>
+        </div></td></tr>`).join("")
+    : `<tr><td colspan="8" class="muted">لا يوجد سائقون بعد — ضيف أول سائق من فوق.</td></tr>`;
+}
+async function saveDriver(){
+  const password = document.getElementById("driverPassword").value;
+  const input = {
+    id: editingDriverId || "",
+    displayName: document.getElementById("driverDisplay").value,
+    username: document.getElementById("driverUsername").value,
+    employeeCode: document.getElementById("driverCode").value,
+    phone: document.getElementById("driverPhone").value,
+    vehicleType: document.getElementById("driverVehicle").value,
+    photo: pendingDriverPhoto,
+    active: document.getElementById("driverActive").checked
+  };
+  if (!input.vehicleType) { driversMsg("اختار نوع مركبة السائق: سيارة أو موتوسيكل أو عجلة أو سكوتر.", false); return; }
+  try {
+    const passwordHash = password ? await TalqaRoleAuth.hashPassword(password) : "";
+    const result = TalqaRoleAuth.upsertDriver(TalqaRoleAuth.loadDrivers(), input, passwordHash);
+    TalqaRoleAuth.saveDrivers(result.drivers);
+    const wasEditing = !!editingDriverId;
+    cancelEditDriver(); renderDrivers();
+    driversMsg((wasEditing ? "تم حفظ تعديل السائق ✓ " : "تمت إضافة السائق ✓ ") +
+      result.driver.displayName + " — كود الموظف: " + result.driver.employeeCode + " — المركبة: " + TalqaRoleAuth.vehicleLabel(result.driver.vehicleType), true);
+  } catch(e) { driversMsg(e.message || "ما قدرناش نحفظ حساب السائق.", false); }
+}
+function editDriver(id){
+  const d = TalqaRoleAuth.loadDrivers().find(x=>String(x.id)===String(id));
+  if (!d) return;
+  editingDriverId = d.id;
+  document.getElementById("driverDisplay").value = d.displayName||"";
+  document.getElementById("driverUsername").value = d.username||"";
+  document.getElementById("driverCode").value = TalqaRoleAuth.normalizeEmployeeCode(d.employeeCode);
+  document.getElementById("driverPhone").value = d.phone||"";
+  document.getElementById("driverVehicle").value = d.vehicleType||"";
+  document.getElementById("driverPassword").value = "";
+  document.getElementById("driverPassword").placeholder = "سيبها فاضية لو مش هتغيّرها";
+  pendingDriverPhoto = undefined; document.getElementById("driverPhoto").value = ""; showDriverPhotoPreview(d.photo||"");
+  document.getElementById("driverActive").checked = d.active!==false;
+  document.getElementById("driverSaveBtn").textContent = "حفظ التعديل";
+  document.getElementById("driverCancelBtn").style.display = "";
+  document.getElementById("driverDisplay").focus();
+  driversMsg("بتعدّل السائق: " + d.displayName + " (" + TalqaRoleAuth.normalizeEmployeeCode(d.employeeCode) + ")", true);
+}
+function cancelEditDriver(){
+  editingDriverId = null;
+  pendingDriverPhoto = undefined; showDriverPhotoPreview("");
+  ["driverDisplay","driverUsername","driverCode","driverPhone","driverVehicle","driverPassword","driverPhoto"].forEach(function(id){
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("driverPassword").placeholder = "كلمة السر";
+  document.getElementById("driverActive").checked = true;
+  document.getElementById("driverSaveBtn").textContent = "إضافة سائق";
+  document.getElementById("driverCancelBtn").style.display = "none";
+}
+function deleteDriver(id){
+  const drivers = TalqaRoleAuth.loadDrivers();
+  const d = drivers.find(x=>String(x.id)===String(id));
+  if (!d) return;
+  if (!confirm("حذف حساب السائق «"+d.displayName+"» ("+TalqaRoleAuth.normalizeEmployeeCode(d.employeeCode)+")؟ مش هيقدر يسجل دخول بعدها.")) return;
+  TalqaRoleAuth.saveDrivers(drivers.filter(x=>String(x.id)!==String(id)));
+  if (editingDriverId===d.id) cancelEditDriver();
+  renderDrivers();
+  driversMsg("تم حذف حساب السائق ✓", true);
+}
+/* renderDrivers deferred until login (see talqaInitDashboard) */
 
 
 /* ---- Locations: country / governorates / districts (localStorage: talqa_locations) ---- */
@@ -1590,7 +1749,7 @@ function normalizeBranch(b, fallback){
 function normalizeRestaurant(r){
   if (!r || !r.id || !r.name) return null;
   return {
-    id: String(r.id), code: String(r.code || ""), name: String(r.name), nameAr: String(r.nameAr || (typeof RESTAURANT_NAME_SEED!=="undefined" && RESTAURANT_NAME_SEED[r.code] ? RESTAURANT_NAME_SEED[r.code][0] : "")), nameEn: String(r.nameEn || (typeof RESTAURANT_NAME_SEED!=="undefined" && RESTAURANT_NAME_SEED[r.code] ? RESTAURANT_NAME_SEED[r.code][1] : "")),
+    id: String(r.id), code: String(r.code || ""), name: String(r.name),
     category: String(r.category || "restaurants"),
     cuisine: String(r.cuisine || ""),
     governorateId: String(r.governorateId || ""),
@@ -1605,8 +1764,8 @@ function normalizeRestaurant(r){
     mapsUrl: String(r.mapsUrl || ""),
     lat: (r.lat===""||r.lat==null||isNaN(Number(r.lat))) ? "" : Number(r.lat),
     lng: (r.lng===""||r.lng==null||isNaN(Number(r.lng))) ? "" : Number(r.lng),
-    logo: (typeof (r.logo||r.image)==="string" && (r.logo||r.image).startsWith("data:image/")) ? (r.logo||r.image) : "",
-    image: (typeof (r.logo||r.image)==="string" && (r.logo||r.image).startsWith("data:image/")) ? (r.logo||r.image) : "",
+    logo: (typeof (r.logo||r.image)==="string" && /^(data:image\/|assets\/|https:\/\/)/.test(r.logo||r.image)) ? (r.logo||r.image) : "",
+    image: (typeof (r.logo||r.image)==="string" && /^(data:image\/|assets\/|https:\/\/)/.test(r.logo||r.image)) ? (r.logo||r.image) : "",
     openTime: String(r.openTime || ""),
     closeTime: String(r.closeTime || ""),
     days: Array.isArray(r.days) ? r.days.map(String) : [],
@@ -1763,7 +1922,7 @@ function updateRestaurantMapPreview(){
   const govSel = document.getElementById("restGovernorate");
   const distSel = document.getElementById("restDistrict");
   link.href = restaurantMapsUrl({
-    name: document.getElementById("restNameAr").value.trim() || document.getElementById("restNameEn").value.trim(),
+    name: document.getElementById("restName").value.trim(),
     address: document.getElementById("restAddress").value.trim(),
     mapsUrl: document.getElementById("restMapsUrl").value.trim(),
     lat: document.getElementById("restLat").value, lng: document.getElementById("restLng").value,
@@ -1827,7 +1986,7 @@ function collectBranches(){
     if(!name){ restaurantsMsg("اكتب اسم الفرع، أو احذف خانة الفرع الفاضية.", false); row.querySelector(".brName").focus(); return null; }
     if(seen.has(name.toLowerCase())){ restaurantsMsg("في فرعين بنفس الاسم «"+name+"» — غيّر اسم واحد منهم.", false); return null; }
     seen.add(name.toLowerCase());
-    if(phone && !/^[0-9+\s-]{5,20}$/.test(phone)){ restaurantsMsg("اكتب رقم هاتف صحيح لفرع «"+name+"».", false); return null; }
+    if(phone && !/^[0-9+\s-]{7,20}$/.test(phone)){ restaurantsMsg("اكتب رقم هاتف صحيح لفرع «"+name+"».", false); return null; }
     branches.push({ id: row.dataset.branchId, name, address, district, governorate:"", phone, mapsUrl,
       openTime: row.querySelector(".brOpen").value||"", closeTime: row.querySelector(".brClose").value||"",
       days: [], active: row.querySelector(".brActive").checked });
@@ -1903,7 +2062,7 @@ function renderRestaurants(){
     if (f==="inactive" && r.active) return false;
     if (!q) return true;
     const names = restaurantLocationNames(r, loc);
-    return r.name.includes(q) || (r.nameAr||"").includes(q) || (r.nameEn||"").toLowerCase().includes(q.toLowerCase()) || (r.code||"").toLowerCase().includes(q.toLowerCase()) || (r.username||"").toLowerCase().includes(q.toLowerCase()) || (r.address||"").includes(q) || r.phone.includes(q) || (r.email||"").toLowerCase().includes(q.toLowerCase()) || names.district.includes(q) || names.governorate.includes(q)
+    return r.name.includes(q) || (r.code||"").toLowerCase().includes(q.toLowerCase()) || (r.username||"").toLowerCase().includes(q.toLowerCase()) || (r.address||"").includes(q) || r.phone.includes(q) || (r.email||"").toLowerCase().includes(q.toLowerCase()) || names.district.includes(q) || names.governorate.includes(q)
       || (r.branches||[]).some(b=>b.name.includes(q)||(b.address||"").includes(q)||(b.district||"").includes(q)||(b.phone||"").includes(q));
   });
   const visibleRests = list.slice(0, restVisibleCount);
@@ -1913,10 +2072,10 @@ function renderRestaurants(){
     const names = restaurantLocationNames(r, loc);
     const place = [names.district, names.governorate].filter(Boolean).join("، ");
     const visual = (r.logo||r.image)
-      ? `<img loading="lazy" decoding="async" src="${esc(r.logo||r.image)}" alt="${esc(r.name)}" style="width:100%;height:120px;object-fit:cover;border-radius:14px;margin-bottom:10px">`
+      ? `<img loading="lazy" decoding="async" src="${esc(r.logo||r.image)}" alt="لوجو ${esc(r.name)}" onerror="this.onerror=null;this.outerHTML='<div class=&quot;tile&quot; style=&quot;background:#e8590c&quot;>'+this.alt.replace(/^لوجو /,'').trim().charAt(0)+'</div>'" style="width:100%;height:120px;object-fit:contain;background:#fff;border:1px solid #F3F4F6;border-radius:14px;margin-bottom:10px">`
       : `<div class="tile" style="background:#e8590c">${esc(r.name.trim().charAt(0) || "م")}</div>`;
     return `<div class="card" style="${r.active?"":"opacity:.65"}">${visual}
-      <div class="rest-card-head"><input type="checkbox" class="rest-select" ${selectedRestaurantIds.has(r.id)?"checked":""} onchange="toggleRestaurantSelected('${esc(r.id)}',this.checked)" aria-label="تحديد ${esc(r.name)}"><h3 style="margin:0">${esc(r.nameAr||r.name)}</h3>${r.nameEn && r.nameEn!==(r.nameAr||r.name) ? `<p class="muted" dir="ltr" style="margin:2px 0;text-align:left">${esc(r.nameEn)}</p>` : ""}</div>
+      <div class="rest-card-head"><input type="checkbox" class="rest-select" ${selectedRestaurantIds.has(r.id)?"checked":""} onchange="toggleRestaurantSelected('${esc(r.id)}',this.checked)" aria-label="تحديد ${esc(r.name)}"><h3 style="margin:0">${esc(r.name)}</h3></div>
       <p style="margin:8px 0">${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:""}<span class="badge">${esc(catName(r.category))}</span>
       ${r.cuisine?`<span class="badge">المطبخ ${esc(r.cuisine)}</span>`:""}
       <span class="badge ${r.active?"done":"bad"}">${r.active?"مفعّل":"موقوف"}</span>${r.pendingVerification&&!r.active?`<span class="badge">بانتظار التحقق</span>`:""}</p>
@@ -1962,9 +2121,7 @@ function renderRestaurants(){
   updateBulkRestaurantBar();
 }
 async function saveRestaurant(){
-  const nameAr = document.getElementById("restNameAr").value.trim();
-  const nameEn = document.getElementById("restNameEn").value.trim();
-  const name = nameAr || nameEn;
+  const name = document.getElementById("restName").value.trim();
   const category = document.getElementById("restCategory").value || "restaurants";
   const cuisine = document.getElementById("restCuisine").value || "";
   const governorateId = document.getElementById("restGovernorate").value || "";
@@ -1981,8 +2138,8 @@ async function saveRestaurant(){
   const closeTime = document.getElementById("restCloseTime").value || "";
   const days = Array.from(document.querySelectorAll(".restDay:checked")).map(x=>x.value);
   const active = document.getElementById("restActive").checked;
-  if (!name) { restaurantsMsg("اكتب اسم المطعم بالعربي أو الإنجليزي", false); document.getElementById("restNameAr").focus(); return; }
-  if (phone && !/^[0-9+\s-]{5,20}$/.test(phone)) { restaurantsMsg("اكتب رقم هاتف صحيح (أرقام بس).", false); document.getElementById("restPhone").focus(); return; }
+  if (!name) { restaurantsMsg("اكتب اسم المطعم.", false); document.getElementById("restName").focus(); return; }
+  if (phone && !/^[0-9+\s-]{7,20}$/.test(phone)) { restaurantsMsg("اكتب رقم هاتف صحيح (أرقام بس).", false); document.getElementById("restPhone").focus(); return; }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { restaurantsMsg("اكتب إيميل مطعم صحيح، أو سيبه فاضي.", false); document.getElementById("restEmail").focus(); return; }
   if (username && !/^[\u0600-\u06FFA-Za-z0-9._-]+$/.test(username)) { restaurantsMsg("اسم مستخدم المطعم عربي أو إنجليزي وأرقام و . _ - بس، من غير مسافات.", false); document.getElementById("restUsername").focus(); return; }
   if (password && !username) { restaurantsMsg("اكتب اسم مستخدم المطعم مع كلمة المرور.", false); document.getElementById("restUsername").focus(); return; }
@@ -1993,8 +2150,7 @@ async function saveRestaurant(){
   const loc = loadLocations();
   const names = restaurantLocationNames({governorateId, districtId, governorate:"", district:""}, loc);
   const list = loadRestaurants();
-  const dupNames = [nameAr, nameEn].filter(Boolean).map(x=>x.toLowerCase());
-  if (list.some(r=>[r.nameAr, r.nameEn, r.name].filter(Boolean).some(n=>dupNames.includes(n.trim().toLowerCase())) && (r.districtId||"")===districtId && r.id!==editingRestaurantId)) {
+  if (list.some(r=>r.name.trim().toLowerCase()===name.toLowerCase() && (r.districtId||"")===districtId && r.id!==editingRestaurantId)) {
     restaurantsMsg("المطعم ده موجود بالفعل في نفس الحي.", false); return;
   }
   if (username && list.some(r=>(r.username||"").toLowerCase()===username.toLowerCase() && r.id!==editingRestaurantId)) {
@@ -2007,7 +2163,7 @@ async function saveRestaurant(){
   const branches = collectBranches();
   if (branches === null) return;
   const passwordHash = !username ? "" : (password ? await hashPassword(password) : (existingRestaurant ? (existingRestaurant.passwordHash || "") : ""));
-  const data = { name, nameAr, nameEn, category, cuisine, governorateId, districtId, branches,
+  const data = { name, category, cuisine, governorateId, districtId, branches,
     governorate: names.governorate, district: names.district,
     phone, email, username, passwordHash, address, mapsUrl, lat, lng, logo: pendingRestaurantImage || "", image: pendingRestaurantImage || "", openTime, closeTime, days, active };
   const restId = editingRestaurantId || ("rest" + Date.now());
@@ -2033,8 +2189,7 @@ function editRestaurant(id){
   editingRestaurantId = id;
   renderRestaurantCategoryOptions();
   renderRestaurantLocationOptions();
-  document.getElementById("restNameAr").value = r.nameAr || (/[\u0600-\u06FF]/.test(r.name||"") ? r.name : "");
-  document.getElementById("restNameEn").value = r.nameEn || (!/[\u0600-\u06FF]/.test(r.name||"") ? (r.name||"") : "");
+  document.getElementById("restName").value = r.name;
   document.getElementById("restCategory").value = CATEGORIES.some(c=>c.id===r.category) ? r.category : "restaurants";
   document.getElementById("restCuisine").value = r.cuisine || "";
   document.getElementById("restGovernorate").value = r.governorateId || "";
@@ -2062,14 +2217,13 @@ function editRestaurant(id){
   document.getElementById("restSaveBtn").textContent = "حفظ التعديل";
   document.getElementById("restCancelBtn").style.display = "";
   document.getElementById("addRestaurantForm").scrollIntoView({behavior:"smooth", block:"start"});
-  document.getElementById("restNameAr").focus();
+  document.getElementById("restName").focus();
   restaurantsMsg("بتعدّل المطعم: " + r.name, true);
 }
 function cancelEditRestaurant(){
   editingRestaurantId = null;
   setBranchRows([]);
-  document.getElementById("restNameAr").value = "";
-  document.getElementById("restNameEn").value = "";
+  document.getElementById("restName").value = "";
   document.getElementById("restCuisine").value = "";
   document.getElementById("restGovernorate").value = "";
   renderRestaurantDistrictOptions();
@@ -2203,7 +2357,49 @@ function renderCodedRestaurantsReport(){
     ? `<div class="tablewrap"><table><thead><tr><th>الكود</th><th>اسم المطعم</th><th>المنطقة</th><th>رقم الهاتف</th><th>الحالة</th></tr></thead><tbody>${filtered.slice(0,REPORT_ROW_CAP).map(r=>`<tr><td><span class="badge" dir="ltr">${esc(r.code)}</span></td><td><strong>${esc(r.name)}</strong></td><td>${esc(r._area)}</td><td>${r.phone?`<a href="tel:${esc(r.phone)}" dir="ltr">${esc(r.phone)}</a>`:"—"}</td><td><span class="badge ${r.active?"done":"bad"}">${r.active?"مفعّل":"موقوف"}</span>${r.pendingVerification?` <span class="badge">بانتظار التحقق</span>`:""}</td></tr>`).join("")}</tbody></table></div>` + reportCapNote(filtered.length)
     : `<p class="muted">لا توجد مطاعم مكودة مطابقة للبحث/التصفية.</p>`;
 }
+/* تقرير يومي: المسلّمة بتاريخ التسليم (deliveredAt) أو الإنشاء لو مش موجود،
+   والتي لم تُستقبل/لم تصل للعميل بتاريخ الإنشاء وحالتها الحالية */
+function dailyDeliveredRows(orders, days, now){
+  const today=startOfDay(now||new Date()), rows=[];
+  const inDay=(o,field,from,to)=>{const t=new Date(o[field]||0).getTime();return t>=from.getTime()&&t<to.getTime();};
+  for(let i=0;i<(days||14);i++){
+    const from=new Date(today); from.setDate(today.getDate()-i);
+    const to=new Date(from.getTime()+864e5);
+    const day=(orders||[]).filter(o=>o.status==="delivered"&&(inDay(o,"deliveredAt",from,to)||(!o.deliveredAt&&inDay(o,"createdAt",from,to))));
+    const created=(orders||[]).filter(o=>inDay(o,"createdAt",from,to));
+    const notReceived=created.filter(o=>o.status==="new").length;
+    const rejected=created.filter(o=>o.status==="rejected").length;
+    const notDelivered=created.filter(o=>o.status!=="delivered").length;
+    const t=salesTotals(day);
+    rows.push({date:from,count:t.count,total:t.total,items:t.items,delivery:t.delivery,
+      average:t.count?t.total/t.count:0,isToday:i===0,
+      createdCount:created.length,notReceived,rejected,notDelivered,
+      inProgress:notDelivered-notReceived-rejected});
+  }
+  return rows;
+}
+function renderDailyDeliveredReport(){
+  const sumEl=document.getElementById("dailyDeliveredSummary"), tableEl=document.getElementById("dailyDeliveredTable");
+  if(!sumEl||!tableEl) return;
+  const rows=dailyDeliveredRows(state.orders||[],14);
+  const today=rows[0], period=rows.reduce((a,r)=>({count:a.count+r.count,total:a.total+r.total,
+    notReceived:a.notReceived+r.notReceived,rejected:a.rejected+r.rejected,notDelivered:a.notDelivered+r.notDelivered}),
+    {count:0,total:0,notReceived:0,rejected:0,notDelivered:0});
+  const card=(label,value,sub,color)=>`<div class="card"><div class="tile" style="background:${color}">${esc(String(value).slice(0,3))}</div><h3 style="margin:0">${esc(value)}</h3><p class="muted" style="margin:4px 0 0">${label}<br>${sub}</p></div>`;
+  sumEl.innerHTML=card("طلبات مسلّمة النهارده",today.count+" طلب","إجمالي فلوس النهارده "+money(today.total),"#e8590c")
+    +card("إجمالي فلوس النهارده",money(today.total),"أصناف "+money(today.items)+" + توصيل "+money(today.delivery),"#2b8a3e")
+    +card("طلبات مسلّمة آخر 14 يوم",period.count+" طلب","إجمالي فلوس الـ14 يوم "+money(period.total),"#1971c2")
+    +card("متوسط قيمة الطلب النهارده",today.count?money(today.average):"—",today.count?"من "+today.count+" طلب مسلّم":"لسه مفيش طلبات مسلّمة النهارده","#f08c00")
+    +card("طلبات لم يستقبلها المطعم النهارده",today.notReceived+" طلب","جديد — بانتظار قبول المطعم · مرفوضة النهارده "+today.rejected+" طلب","#c92a2a")
+    +card("طلبات لم تصل للعميل النهارده",today.notDelivered+" طلب","منها بانتظار قبول المطعم "+today.notReceived+" · شغالة "+today.inProgress+" · مرفوضة "+today.rejected,"#a61e4d")
+    +card("طلبات لم يستقبلها المطعم آخر 14 يوم",period.notReceived+" طلب","طلبات لم تصل للعميل آخر 14 يوم "+period.notDelivered+" طلب · مرفوضة "+period.rejected,"#862e9c");
+  const fmt=d=>d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  tableEl.innerHTML=`<div class="tablewrap"><table><thead><tr><th>اليوم</th><th>عدد الطلبات المسلّمة</th><th>عدد الطلبات التي لم يستقبلها المطعم</th><th>عدد الطلبات التي لم تصل للعميل</th><th>مرفوضة</th><th>إجمالي الفلوس</th><th>الأصناف</th><th>رسوم التوصيل</th><th>متوسط الطلب</th></tr></thead><tbody>${
+    rows.map(r=>`<tr${r.isToday?' style="background:#fff4e6;font-weight:700"':""}><td>${esc(fmt(r.date))}${r.isToday?' <span class="badge">النهارده</span>':""}</td><td><strong>${r.count}</strong></td><td><strong>${r.notReceived}</strong></td><td><strong>${r.notDelivered}</strong></td><td>${r.rejected}</td><td><strong>${money(r.total)}</strong></td><td>${money(r.items)}</td><td>${money(r.delivery)}</td><td>${r.count?money(r.average):"—"}</td></tr>`).join("")
+  }<tr style="background:#f8f9fa;font-weight:700"><td>إجمالي آخر 14 يوم</td><td>${period.count}</td><td>${period.notReceived}</td><td>${period.notDelivered}</td><td>${period.rejected}</td><td>${money(period.total)}</td><td>${money(rows.reduce((a,r)=>a+r.items,0))}</td><td>${money(rows.reduce((a,r)=>a+r.delivery,0))}</td><td>${period.count?money(period.total/period.count):"—"}</td></tr></tbody></table></div>`;
+}
 function renderReports(){
+  renderDailyDeliveredReport();
   renderCodedRestaurantsReport(); if(window.renderRestaurantContractsReport) renderRestaurantContractsReport(); if(window.renderMissingDataAlerts) renderMissingDataAlerts();
   const sumEl=document.getElementById("reportSummary"); if(!sumEl) return;
   const orders=reportOrders(), ranges=reportRanges();
@@ -2267,7 +2463,7 @@ let talqaInitDone=false, talqaRenderTimer=null;
 window.talqaInitDashboard=function(){
   if(talqaInitDone) return; talqaInitDone=true;
   state=loadState(); renderCategoryOptions(); renderStats(); renderOrders();
-  const tasks=[renderReports,renderCategories,renderRestaurants,renderItems,renderUsers,renderLocations,function(){ if(window.renderContracts) renderContracts(); }];
+  const tasks=[renderReports,renderCategories,renderRestaurants,renderItems,renderUsers,renderDrivers,renderLocations,function(){ if(window.renderContracts) renderContracts(); }];
   const idle=window.requestIdleCallback||function(cb){return setTimeout(cb,50);};
   (function next(){ const t=tasks.shift(); if(!t) return; idle(function(){ try{t();}catch(e){} next(); },{timeout:800}); })();
 };
@@ -2276,6 +2472,7 @@ window.addEventListener("storage", function(e){
   if(!talqaInitDone) return; // nothing rendered yet; init will read fresh data
   if(e.key===SETTINGS_KEY){ settings = loadSettings(); renderSettings(); return; }
   if(e.key===USERS_KEY){ renderUsers(); return; }
+  if(e.key===TalqaRoleAuth.DRIVERS_KEY){ renderDrivers(); return; }
   if(e.key===LOCATIONS_KEY){ renderLocations(); renderRestaurantLocationOptions(); return; }
   if(e.key===RESTAURANTS_KEY){ renderRestaurants(); renderStats(); return; }
   if(e.key===CATEGORIES_KEY){ CATEGORIES = loadCategories(); renderCategories(); renderCategoryOptions(); return; }
@@ -2422,8 +2619,7 @@ function renderNotificationsAlerts(rows,countKey,card){
     +card("العقد غير مكوّد",countKey("noContract"),"#e8590c")
     +card("نسخة العقد غير مرفوعة",countKey("contractNotUploaded"),"#f08c00")
     +card("رقم الهاتف ناقص",countKey("phone"),"#1971c2")
-    +card("العنوان ناقص",countKey("address"),"#6741d9")
-    +card("اللوجو ناقص",countKey("logo"),"#0ca678");
+    +card("العنوان ناقص",countKey("address"),"#6741d9");
   const areas=[...new Set(rows.map(r=>r._area))].sort((a,b)=>a.localeCompare(b,"ar"));
   const areaSel=document.getElementById("notificationsAreaFilter");
   if(areaSel){
@@ -2443,7 +2639,7 @@ function renderNotificationsAlerts(rows,countKey,card){
   const countEl=document.getElementById("notificationsCount");
   if(countEl) countEl.textContent=`المعروض ${filtered.length} من ${rows.length} إشعار نقص بيانات`;
   listEl.innerHTML=filtered.length
-    ? `<div class="tablewrap"><table><thead><tr><th>الكود</th><th>اسم المطعم</th><th>المنطقة</th><th>البيانات الناقصة</th></tr></thead><tbody>${filtered.slice(0,REPORT_ROW_CAP).map(r=>`<tr><td>${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:"—"}</td><td><button type="button" style="background:none;border:0;padding:0;color:#e8590c;text-decoration:underline;font:inherit;font-weight:700;cursor:pointer;text-align:right" onclick="editRestaurant('${esc(r.id)}')"><strong>${esc(r.name)}</strong></button> <button type="button" style="background:#e8590c;color:#fff;border:0;border-radius:8px;padding:4px 12px;font-size:13px;font-weight:700;cursor:pointer" onclick="editRestaurant('${esc(r.id)}')">تعديل</button></td><td>${esc(r._area)}</td><td>${r._missing.map(m=>`<span class="badge bad">⚠️ ${esc(m.label)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div>` + reportCapNote(filtered.length)
+    ? `<div class="tablewrap"><table><thead><tr><th>الكود</th><th>اسم المطعم</th><th>المنطقة</th><th>البيانات الناقصة</th></tr></thead><tbody>${filtered.slice(0,REPORT_ROW_CAP).map(r=>`<tr><td>${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:"—"}</td><td><strong>${esc(r.name)}</strong></td><td>${esc(r._area)}</td><td>${r._missing.map(m=>`<span class="badge bad">⚠️ ${esc(m.label)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div>` + reportCapNote(filtered.length)
     : `<p class="muted">${rows.length?"لا توجد إشعارات مطابقة للبحث/التصفية.":"✅ لا توجد إشعارات: كل المطاعم بياناتها كاملة."}</p>`;
 }
 function renderMissingDataAlerts(){
@@ -2469,7 +2665,6 @@ function renderMissingDataAlerts(){
       else if(!contract.fileData || String(contract.fileData).indexOf("data:")!==0) missing.push({key:"contractNotUploaded",label:"نسخة العقد غير مرفوعة"});
       if(!phones.length) missing.push({key:"phone",label:"رقم الهاتف ناقص"});
       if(!addresses.length) missing.push({key:"address",label:"العنوان ناقص"});
-      if(!(r.logo||r.image)) missing.push({key:"logo",label:"اللوجو ناقص"});
       return Object.assign({},r,{_area:area,_missing:missing});
     })
     .filter(r=>r._missing.length)
@@ -2480,8 +2675,7 @@ function renderMissingDataAlerts(){
     +card("العقد غير مكوّد",countKey("noContract"),"#e8590c")
     +card("نسخة العقد غير مرفوعة",countKey("contractNotUploaded"),"#f08c00")
     +card("رقم الهاتف ناقص",countKey("phone"),"#1971c2")
-    +card("العنوان ناقص",countKey("address"),"#6741d9")
-    +card("اللوجو ناقص",countKey("logo"),"#0ca678");
+    +card("العنوان ناقص",countKey("address"),"#6741d9");
   renderNotificationsAlerts(rows,countKey,card);
   const areas=[...new Set(rows.map(r=>r._area))].sort((a,b)=>a.localeCompare(b,"ar"));
   const areaSel=document.getElementById("missingDataAreaFilter");
@@ -2502,7 +2696,7 @@ function renderMissingDataAlerts(){
   const countEl=document.getElementById("missingDataCount");
   if(countEl) countEl.textContent=`المعروض ${filtered.length} من ${rows.length} مطعم ناقص بيانات`;
   listEl.innerHTML=filtered.length
-    ? `<div class="tablewrap"><table><thead><tr><th>الكود</th><th>اسم المطعم</th><th>المنطقة</th><th>البيانات الناقصة</th></tr></thead><tbody>${filtered.slice(0,REPORT_ROW_CAP).map(r=>`<tr><td>${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:"—"}</td><td><button type="button" style="background:none;border:0;padding:0;color:#e8590c;text-decoration:underline;font:inherit;font-weight:700;cursor:pointer;text-align:right" onclick="editRestaurant('${esc(r.id)}')"><strong>${esc(r.name)}</strong></button> <button type="button" style="background:#e8590c;color:#fff;border:0;border-radius:8px;padding:4px 12px;font-size:13px;font-weight:700;cursor:pointer" onclick="editRestaurant('${esc(r.id)}')">تعديل</button></td><td>${esc(r._area)}</td><td>${r._missing.map(m=>`<span class="badge bad">⚠️ ${esc(m.label)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div>` + reportCapNote(filtered.length)
+    ? `<div class="tablewrap"><table><thead><tr><th>الكود</th><th>اسم المطعم</th><th>المنطقة</th><th>البيانات الناقصة</th></tr></thead><tbody>${filtered.slice(0,REPORT_ROW_CAP).map(r=>`<tr><td>${r.code?`<span class="badge" dir="ltr">${esc(r.code)}</span>`:"—"}</td><td><strong>${esc(r.name)}</strong></td><td>${esc(r._area)}</td><td>${r._missing.map(m=>`<span class="badge bad">⚠️ ${esc(m.label)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div>` + reportCapNote(filtered.length)
     : `<p class="muted">${rows.length?"لا توجد مطاعم مطابقة للبحث/التصفية.":"✅ كل المطاعم بياناتها كاملة: العقود مكوّدة ومرفوعة، وأرقام الهواتف والعناوين موجودة."}</p>`;
 }
 
@@ -2597,7 +2791,7 @@ window.addEventListener("storage", function(e){ if(e.key===CONTRACTS_KEY && type
 <script>
 /* ---- Login, session, 1-minute inactivity auto-logout, visibleSections ---- */
 const SESSION_KEY = "talqa_session";
-const INACTIVITY_MS = 0; // auto-logout disabled
+const INACTIVITY_MS = 60 * 1000; // 1 minute
 let currentUser = null;
 let inactivityTimer = null;
 let countdownTimer = null;
@@ -2605,12 +2799,12 @@ let lastActivityAt = 0;
 let lastSessionWrite = 0;
 
 const SECTION_HEADINGS = { stats:"sec-stats", reports:"sec-reports", categories:"sec-categories", orders:"sec-orders",
-  items:"sec-items", restaurants:"sec-restaurants", contracts:"sec-contracts", settings:"sec-settings", users:"sec-users", locations:"sec-locations", zone:"sec-locations", notifications:"sec-notifications", backup:"sec-backup" };
+  items:"sec-items", restaurants:"sec-restaurants", contracts:"sec-contracts", settings:"sec-settings", users:"sec-users", drivers:"sec-drivers", locations:"sec-locations", zone:"sec-locations", notifications:"sec-notifications", backup:"sec-backup" };
 const SIDEBAR_SECTION_BY_LABEL = { "المنطقة":"zone", "التحكم في الوصول":"users", "المستخدمون / العملاء":"users",
   "الملاك / البائعون":"items", "المطاعم":"restaurants", "السائقون":"drivers", "العقود":"contracts", "عقود المطاعم":"contracts", "عقود السائقين":"contracts", "التقارير":"reports", "التقارير والحسابات":"reports",
   "التصنيفات":"categories", "الأطعمة":"items", "السمات":"items", "الطلبات":"orders",
   "بطاقات الهدايا":"coupons", "الكوبونات":"coupons", "المستندات":"reports", "الإشعارات":"notifications", "النسخ الاحتياطي":"backup" };
-const PLACEHOLDER_SECTION_BY_TITLE = { "السائقون":"drivers", "السمات":"items", "بطاقات الهدايا":"coupons",
+const PLACEHOLDER_SECTION_BY_TITLE = { "السمات":"items", "بطاقات الهدايا":"coupons",
   "الكوبونات":"coupons", "المستندات":"reports" };
 
 function djb2Hash(pw){ let h=5381; for(let i=0;i<pw.length;i++) h=((h<<5)+h+pw.charCodeAt(i))>>>0; return "djb2:"+h.toString(16); }
@@ -2680,13 +2874,13 @@ function clearTimers(){
 }
 function updateCountdown(){
   const el=document.getElementById("sessionCountdown");
-  if(!el || !currentUser) return; el.textContent=""; return; // auto-logout disabled
+  if(!el || !currentUser) return;
   const remain=Math.max(0, Math.ceil((INACTIVITY_MS-(Date.now()-lastActivityAt))/1000));
   el.textContent="خروج تلقائي بعد "+remain+" ثانية بدون نشاط";
   if(remain<=0) logout(true);
 }
 function armInactivityTimer(){
-  clearTimers(); return; // auto-logout disabled
+  clearTimers();
   inactivityTimer=setTimeout(function(){ logout(true); }, INACTIVITY_MS);
   countdownTimer=setInterval(updateCountdown, 1000);
   updateCountdown();
@@ -2779,7 +2973,7 @@ document.getElementById("fbLoginForm").addEventListener("submit", async function
 (function restoreSession(){
   let s=null;
   try{ s=JSON.parse(sessionStorage.getItem(SESSION_KEY)||"null"); }catch(e){}
-  if(s && s.username){
+  if(s && s.username && Date.now()-(s.lastActivity||0) < INACTIVITY_MS){
     const user=loadUsers().find(u=>u.username.toLowerCase()===String(s.username).toLowerCase());
     if(user){ enterDashboard(user); lastActivityAt=s.lastActivity; saveSession(); armInactivityTimer(); return; }
   }

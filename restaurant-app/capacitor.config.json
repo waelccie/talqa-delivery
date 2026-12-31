@@ -1,0 +1,9 @@
+{
+  "android": {
+    "backgroundColor": "#fff8f0"
+  },
+  "appId": "com.talqa.egypt.restaurant",
+  "appName": "طلقة مطعم",
+  "backgroundColor": "#fff8f0",
+  "webDir": "www"
+}

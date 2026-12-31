@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">طلقة سائق</string>
+    <string name="title_activity_main">طلقة سائق</string>
+    <string name="package_name">com.talqa.egypt.driver</string>
+    <string name="custom_url_scheme">com.talqa.egypt.driver</string>
+</resources>

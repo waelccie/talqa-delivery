@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">طلقة مطعم</string>
+    <string name="title_activity_main">طلقة مطعم</string>
+    <string name="package_name">com.talqa.egypt.restaurant</string>
+    <string name="custom_url_scheme">com.talqa.egypt.restaurant</string>
+</resources>

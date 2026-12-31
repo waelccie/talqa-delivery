@@ -1,193 +1,78 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>طلقة — تطبيق المطاعم</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff8f0;color:#212529;direction:rtl}
-header{background:linear-gradient(135deg,#e8590c,#f08c00);color:#fff;padding:18px 20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.15)}
-header h1{margin:2px 0 0;font-size:clamp(32px,5vw,44px);line-height:1.2;overflow-wrap:anywhere}header p{margin:4px 0 0;opacity:.92}header .header-kicker{margin:0;font-size:15px;font-weight:800;opacity:.95}
-nav{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.2);padding:6px 14px;border-radius:999px;font-weight:600}nav a.active{background:#fff;color:#e8590c}
-main{max-width:1100px;margin:0 auto;padding:20px}
-h2{margin:24px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.card{background:#fff;border:1px solid #ffe8cc;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-.tile{width:54px;height:54px;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;margin-bottom:10px}
-.price{color:#e8590c;font-weight:800;font-size:18px}.muted{color:#868e96;font-size:14px}
-button{background:#e8590c;color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:inherit}
-button:hover{background:#d9480f}button.ghost{background:#fff;color:#e8590c;border:1px solid #e8590c}button.green{background:#2b8a3e}button.red{background:#c92a2a}button:disabled{opacity:.5;cursor:default}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{background:#fff;border:1px solid #ffd8a8;border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:600}.chip.active{background:#e8590c;color:#fff}
-input,select,textarea{width:100%;padding:10px;border:1px solid #dee2e6;border-radius:10px;font-family:inherit;margin:4px 0 12px;background:#fff}
-label{font-weight:700;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
-.badge{display:inline-block;background:#fff4e6;color:#e8590c;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+<title>طلقة — كاشير المطعم</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#F3F4F6;color:#212529;direction:rtl}
+header{background:#08245B;color:#fff;padding:18px 20px;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.92}
+nav{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.16);padding:6px 14px;border-radius:999px;font-weight:600}nav a.active{background:#FF6A00}
+main{max-width:1000px;margin:0 auto;padding:18px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.badge{display:inline-block;background:#fff4e6;color:#d9480f;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
 .badge.done{background:#ebfbee;color:#2b8a3e}.badge.bad{background:#fff5f5;color:#c92a2a}
-.cartbar{position:sticky;bottom:14px;background:#212529;color:#fff;border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
-.empty{text-align:center;color:#868e96;padding:36px;background:#fff;border-radius:16px;border:1px dashed #ffd8a8}
-.order{border-inline-start:5px solid #f08c00}.order.delivered{border-inline-start-color:#2b8a3e}.order.rejected{border-inline-start-color:#c92a2a;opacity:.7}
-ul.items{margin:8px 0;padding-inline-start:18px}footer{text-align:center;color:#868e96;padding:24px;font-size:14px}
-.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
-.hub a{text-decoration:none;color:inherit}.hub .card{transition:transform .15s}.hub .card:hover{transform:translateY(-3px)}
-.itemimg{width:100%;height:150px;object-fit:cover;border-radius:14px;margin-bottom:10px;display:block}
-.extras{margin:8px 0;padding:10px;background:#fff8f0;border:1px solid #ffe8cc;border-radius:12px}
-.extras label{display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0}
-.extras input[type=checkbox]{width:auto;margin:0}
-html,body{direction:rtl;text-align:right}
-h2,h3{scroll-margin-top:24px}
-aside.sidebar{position:fixed;top:0;right:0;bottom:0;width:232px;background:linear-gradient(180deg,#7a2e0e,#e8590c);color:#fff;padding:22px 16px;z-index:20;overflow-y:auto;box-shadow:-2px 0 12px rgba(0,0,0,.15)}
-aside.sidebar .side-title{font-size:22px;font-weight:800;margin:0 0 4px}
-aside.sidebar .side-sub{opacity:.9;margin:0 0 18px;font-size:14px}
-header,main,footer{margin-right:232px}
-aside.sidebar nav{margin-top:0;flex-direction:column;align-items:stretch}
-aside.sidebar nav a{display:block;text-align:right;padding:12px 16px;border-radius:12px;font-size:17px}
-aside.sidebar nav a.active{background:#fff;color:#e8590c}
-aside.sidebar .subnav{flex-direction:column;align-items:stretch;margin-top:16px;border-top:1px solid rgba(255,255,255,.35);padding-top:14px}
-aside.sidebar .subnav a{display:block;text-align:right}
-[data-panel][hidden]{display:none}
-@media(max-width:900px){
-  aside.sidebar{position:sticky;top:0;width:auto;padding:12px 14px;overflow:visible}
-  aside.sidebar .side-title{font-size:18px;display:inline-block;margin-left:10px}
-  aside.sidebar .side-sub{display:none}
-  header,main,footer{margin-right:0}
-  aside.sidebar nav{flex-direction:row;flex-wrap:wrap}
-  aside.sidebar nav a{flex:1;text-align:center;padding:9px 8px;font-size:15px}
-  aside.sidebar .subnav{flex-direction:row;flex-wrap:wrap;margin-top:8px;padding-top:8px}
-  aside.sidebar .subnav a{text-align:center}
-  header{position:static}
-}
-.subnav{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
-.subnav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600}
-.perms{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 14px}
-.perms label{display:flex;gap:6px;align-items:center;font-weight:600}
-.perms input{width:auto;margin:0}
-.tablewrap{overflow-x:auto;margin-top:14px}
-table{width:100%;border-collapse:collapse;min-width:640px}
-th,td{border-bottom:1px solid #ffe8cc;padding:10px;text-align:right;vertical-align:top}
+.price{color:#FF6A00;font-weight:800;font-size:19px}.muted{color:#868e96;font-size:14px}
+button{background:#FF6A00;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-family:inherit}
+button.green{background:#2b8a3e}button.red{background:#c92a2a}button.ghost{background:#fff;color:#FF6A00;border:1px solid #FF6A00}
+input,select{width:100%;padding:11px;border:1px solid #dee2e6;border-radius:10px;font-family:inherit;margin:4px 0 10px;background:#fff}
+label{font-weight:700;font-size:14px}ul.items{margin:8px 0;padding-inline-start:18px}
+.empty{text-align:center;color:#868e96;padding:32px;background:#fff;border-radius:16px;border:1px dashed #ffd8a8}
+.order{border-inline-start:5px solid #FFB000}.order.delivered{border-inline-start-color:#2b8a3e}.order.rejected{border-inline-start-color:#c92a2a;opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px}.stat strong{display:block;font-size:24px;color:#08245B}.stat span{color:#868e96;font-size:14px}
+.diff-ok{color:#2b8a3e;font-weight:800}.diff-bad{color:#c92a2a;font-weight:800}
+details.card summary{cursor:pointer;font-weight:800;color:#08245B}
+footer{text-align:center;color:#868e96;padding:20px;font-size:14px}
+#loginScreen{display:none;min-height:70vh;align-items:center;justify-content:center;padding:20px}
+body.locked #loginScreen{display:flex}body.locked #appMain{display:none}
+.login-card{background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:28px;width:min(420px,100%);box-shadow:0 10px 34px rgba(8,36,91,.14)}
+.login-card h2{text-align:center;color:#08245B;margin:4px 0}.login-card .sub{text-align:center;color:#868e96;margin:0 0 18px}
+.login-card button{width:100%;padding:13px;font-size:17px}#loginMsg{font-weight:700;text-align:center;min-height:22px}
 </style></head>
-<body>
-<aside class="sidebar"><p class="side-title">طلقة</p><p class="side-sub">المطاعم والمحلات</p><nav aria-label="قائمة المطاعم"><a href="#sec-branches" data-panel-link="branches" onclick="return showPanel('branches',this)">فروع المطعم</a><a href="#sec-items" data-panel-link="items" onclick="return showPanel('items',this)">الأصناف</a><a href="#sec-reports" data-panel-link="reports" onclick="return showPanel('reports',this)">البرنامج الحسابي — التقارير والمبيعات</a><a href="#sec-settings" data-panel-link="settings" onclick="return showPanel('settings',this)">الإعدادات</a></nav>
-<div class="subnav"><a href="#formTitle" onclick="return showPanel('items',null,'formTitle')">إضافة صنف جديد</a><a href="#sec-myitems" onclick="return showPanel('items',null,'sec-myitems')">أصنافي</a><a href="#sec-orders" onclick="return showPanel('items',null,'sec-orders')">الطلبات الواردة</a><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></div></aside>
-<header><p class="header-kicker">طلقة — المطاعم والمحلات</p><h1 id="restaurantHeaderName">المطاعم والمحلات</h1><p>فروع المطعم — الأصناف — البرنامج الحسابي — الإعدادات</p>
-</header>
-<main>
-  <section data-panel="branches">
-  <h2 id="sec-branches">فروع المطعم</h2>
-  <div class="card" style="margin-bottom:14px">
-    <p class="muted" style="margin-top:0">المطعم الواحد ممكن يكون له أكثر من فرع — اختر المطعم وضيف كل فرع باسمه وعنوانه وحيّه وهاتفه وموقعه ومواعيده، والعميل هيختار الفرع وهو بيطلب.</p>
-    <label for="branchRestSelect">اختر المطعم</label>
-    <select id="branchRestSelect" onchange="onBranchRestaurantChange()"></select>
-    <div class="row" style="align-items:end">
-      <div style="flex:2"><label for="restEmail">إيميل المطعم (اختياري)</label><input id="restEmail" type="email" dir="ltr" style="text-align:left" placeholder="name@example.com" autocomplete="email"></div>
-      <div style="flex:0 0 auto"><button type="button" class="ghost" onclick="saveRestaurantEmail()" style="margin-bottom:12px">حفظ إيميل المطعم</button></div>
-    </div>
-    <div class="row" style="align-items:end">
-      <div><label for="restUsername">اسم مستخدم المطعم (اختياري)</label><input id="restUsername" placeholder="مثال: wael أو وائل" autocomplete="username"></div>
-      <div><label for="restPassword">كلمة مرور المطعم</label><input id="restPassword" type="password" placeholder="سيبها فاضية لو مش عايز تغيّرها" autocomplete="new-password"></div>
-      <div style="flex:0 0 auto"><button type="button" class="ghost" onclick="saveRestaurantCredentials()" style="margin-bottom:12px">حفظ اسم المستخدم وكلمة المرور</button></div>
-    </div>
-    <h3 id="branchFormTitle">إضافة فرع جديد</h3>
-    <div class="row">
-      <div><label for="brName">اسم الفرع</label><input id="brName" placeholder="مثال: فرع مدينة نصر"></div>
-      <div><label for="brDistrict">الحي</label><input id="brDistrict" list="brDistrictList" placeholder="— اختار الحي —"><datalist id="brDistrictList"></datalist></div>
-      <div><label for="brPhone">هاتف الفرع</label><input id="brPhone" type="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx"></div>
-    </div>
-    <div class="row">
-      <div style="flex:2"><label for="brAddress">عنوان الفرع</label><input id="brAddress" placeholder="الشارع، علامة مميزة — أو كود عنوان جوجل: 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214"></div>
-      <div style="flex:2"><label for="brMapsUrl">موقع الفرع على خريطة جوجل — رابط أو كود عنوان (اختياري)</label><input id="brMapsUrl" type="text" dir="ltr" style="text-align:left" placeholder="https://maps.google.com/... أو 394Q+GG3, Madinat Al-Amal, Nasr City, Cairo Governorate 4453214"></div>
-    </div>
-    <div class="row">
-      <div><label for="brOpen">مواعيد فتح الفرع — من</label><input id="brOpen" type="time" value="09:00"></div>
-      <div><label for="brClose">إلى</label><input id="brClose" type="time" value="23:00"></div>
-      <div style="flex:0 0 auto"><label style="display:flex;gap:6px;align-items:center;padding:10px 0"><input type="checkbox" id="brActive" checked style="width:auto;margin:0"> الفرع مفعّل</label></div>
-    </div>
-    <div class="row">
-      <button type="button" id="branchSaveBtn" onclick="saveBranch()">+ إضافة فرع</button>
-      <button type="button" class="ghost" id="branchCancelBtn" onclick="cancelEditBranch()" style="display:none">إلغاء التعديل</button>
-    </div>
-    <p id="branchesMsg" role="status"></p>
-  </div>
-  <div class="grid" id="branchesList"></div>
-
-  </section>
-  <section data-panel="items" hidden>
-  <h2 id="sec-items">الأصناف</h2>
-  <h3 id="formTitle">إضافة صنف جديد</h3>
+<body class="locked">
+<header><h1>طلقة — كاشير المطعم</h1><p>الطلبات فقط + موازنة آخر اليوم</p>
+<nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a class="active" href="restaurant.html">المطعم</a><a href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></nav></header>
+<div id="loginScreen">
+  <form class="login-card" id="cashierLoginForm" autocomplete="on">
+    <h2>دخول كاشير المطعم</h2>
+    <p class="sub">ادخل باسم المستخدم وكلمة السر بتوع مطعمك — هتشوف طلبات مطعمك وموازنة آخر اليوم بس.</p>
+    <label for="cashierUsername">اسم المستخدم</label>
+    <input id="cashierUsername" autocomplete="username" placeholder="اسم مستخدم المطعم">
+    <label for="cashierPassword">كلمة السر</label>
+    <input id="cashierPassword" type="password" autocomplete="current-password" placeholder="كلمة السر">
+    <button type="submit" id="cashierLoginBtn">دخول</button>
+    <p id="loginMsg" role="status"></p>
+    <p class="muted" style="text-align:center;margin:0">اسم المستخدم وكلمة السر بيحددهم الأدمن من بيانات المطعم في لوحة التحكم.</p>
+  </form>
+</div>
+<main id="appMain">
   <div class="card">
-    <div class="row">
-      <div><label for="fStoreSelect">اختر المحل / المطعم</label>
-        <select id="fStoreSelect" onchange="onStoreChange()"></select>
-        <div id="fStoreManualWrap" style="display:none">
-          <label for="fStore">اسم المطعم الجديد</label>
-          <input id="fStore" placeholder="مثال: مندي حضرموت">
-        </div>
-        <p class="muted" id="fStoreHint" style="margin:-6px 0 12px"></p>
-        <div id="fBranchWrap" style="display:none">
-          <label for="fBranchSelect">اختر الفرع</label>
-          <select id="fBranchSelect"></select>
-        </div>
-      </div>
-      <div><label>اسم الصنف</label><input id="fName" placeholder="مثال: مندي لحم"></div>
-    </div>
-    <div class="row">
-      <div><label>التصنيف الأساسي</label><select id="fCat"></select></div>
-      <div><label>المطبخ (للمطاعم)</label><select id="fCuisine"></select></div>
-      <div><label>السعر (ج.م)</label><input id="fPrice" type="number" min="1" placeholder="100"></div>
-    </div>
-    <label>الوصف</label><input id="fDesc" placeholder="وصف قصير للصنف">
-    <div class="row">
-      <div><label for="fImage">صورة الأكلة (اختياري — ادخلها باليد)</label>
-        <input id="fImage" type="file" accept="image/*" onchange="handleItemImage(this)">
-        <p class="muted" id="fImageMsg" style="margin:-6px 0 12px"></p></div>
-      <div style="flex:0 0 auto">
-        <img id="fImagePreview" alt="معاينة صورة الأكلة" style="display:none;width:96px;height:96px;object-fit:cover;border-radius:14px;border:1px solid #e9ecef">
-        <div><button type="button" class="ghost" id="fImageRemoveBtn" onclick="removeItemImage()" style="display:none;margin-top:6px">حذف الصورة</button></div>
-      </div>
-    </div>
-    <h3>الإضافات (ادخلها باليد)</h3>
-    <p class="muted">مثال: جبنة زيادة، صوص حار، بطاطس — كل إضافة باسمها وسعرها.</p>
-    <div id="extrasRows"></div>
-    <button type="button" class="ghost" onclick="addExtraRow()">+ إضافة إضافة</button>
-    <div class="row" style="margin-top:14px"><button id="saveItemBtn" onclick="saveItem()">إضافة الصنف</button><button type="button" class="ghost" id="cancelEditBtn" onclick="cancelEdit()" style="display:none">إلغاء التعديل</button></div>
+    <div class="row"><div><strong id="cashierIdentity">—</strong>
+    <p class="muted" style="margin:4px 0 0">الكاشير يشوف طلبات مطعمه بس.</p></div>
+    <button type="button" class="ghost" style="flex:0 0 auto" onclick="cashierLogout()">تسجيل خروج</button></div>
   </div>
 
-  <h3 id="sec-myitems">أصنافي</h3>
-  <div class="grid" id="items"></div>
-
-  <h2 id="sec-orders">الطلبات الواردة</h2>
+  <h2>الطلبات</h2>
   <div id="orders"></div>
 
-  </section>
-  <section data-panel="reports" hidden>
-  <h2 id="sec-reports">البرنامج الحسابي — التقارير والمبيعات</h2>
-  <div class="card" style="margin-bottom:14px">
+  <h2>موازنة آخر اليوم</h2>
+  <div class="grid" id="eodStats"></div>
+  <div class="card" style="margin-top:14px">
+    <p class="muted" style="margin-top:0">توتال البيع = قيمة أصناف المطعم في طلبات اليوم المسلّمة. رسوم التوصيل منفصلة ومش داخلة في توتال بيع المطعم.</p>
+    <label for="counted">المبلغ المعدود في الدرج (ج.م)</label>
+    <input id="counted" type="number" min="0" step="0.01" inputmode="decimal" placeholder="اكتب المبلغ المعدود" oninput="renderEod()">
+    <p id="balanceResult" role="status"></p>
     <div class="row">
-      <div><label for="rReportRest">المطعم</label>
-        <select id="rReportRest" onchange="renderReportsRest()"></select></div>
-      <div><label for="rReportBasis">حساب المبيعات على أساس</label>
-        <select id="rReportBasis" onchange="renderReportsRest()">
-          <option value="delivered" selected>الطلبات المسلّمة بس (مبيعات فعلية)</option>
-          <option value="all">كل الطلبات عدا المرفوضة</option>
-        </select></div>
-      <div><label for="rReportPeriod">فترة التفاصيل (الأكثر/الأقل مبيعًا والفروع)</label>
-        <select id="rReportPeriod" onchange="renderReportsRest()">
-          <option value="all" selected>كل الوقت</option>
-          <option value="today">اليوم</option>
-          <option value="week">الأسبوع الحالي (من السبت)</option>
-          <option value="month">الشهر الحالي</option>
-          <option value="custom">فترة مخصصة (من — إلى)</option>
-        </select></div>
-      <div><label for="rReportFrom">من تاريخ</label><input id="rReportFrom" type="date" onchange="renderReportsRest()"></div>
-      <div><label for="rReportTo">إلى تاريخ</label><input id="rReportTo" type="date" onchange="renderReportsRest()"></div>
+      <button type="button" class="green" onclick="closeDay()">إقفال اليوم وحفظ الموازنة</button>
     </div>
-    <p class="muted" style="margin:0" id="rReportNote">التقارير مفلترة على المطعم المختار — مبيعات أصنافه وفروعه بس، ورسوم التوصيل مش بتتنسب لمطعم أو فرع معين. اختر «كل المطاعم» عشان الإجمالي يبقى شامل رسوم التوصيل زي لوحة الأدمن.</p>
+    <p id="closeMsg" role="status"></p>
+    <div id="lastClosing"></div>
   </div>
-  <div class="grid" id="rReportSummary" style="margin-bottom:14px"></div>
-  <div class="row" style="align-items:start">
-    <div class="card"><h3 style="margin-top:0">🏆 أكثر صنف مبيعًا</h3><div id="rReportBest"></div></div>
-    <div class="card"><h3 style="margin-top:0">📉 أقل صنف مبيعًا / غير مبيع</h3><div id="rReportLeast"></div></div>
-  </div>
-  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">مبيعات كل مطعم وفرع</h3><div id="rReportByBranch"></div></div>
-  </section>
-  <section data-panel="settings" hidden>
-  <h2 id="sec-settings">الإعدادات</h2>
-  <div class="card" style="margin-bottom:14px">
-    <h3 style="margin-top:0">تسجيل الدخول بفاير بيز</h3>
-    <p class="muted">حساب المطعم في فاير بيز لحماية البيانات بعد قفل الصلاحيات. الجلسة بتفضل محفوظة وبتتشارك بين الصفحات.</p>
+
+  <details class="card">
+    <summary>تسجيل الدخول بفاير بيز</summary>
+    <p class="muted">حساب المطعم لحماية البيانات. الجلسة محفوظة ومتشاركة بين الصفحات.</p>
     <div class="row">
       <div><label for="fbRestEmail">الإيميل</label><input id="fbRestEmail" type="email" autocomplete="username" placeholder="restaurant@example.com" dir="ltr" style="text-align:left"></div>
       <div><label for="fbRestPassword">كلمة السر</label><input id="fbRestPassword" type="password" autocomplete="current-password" placeholder="كلمة السر"></div>
@@ -197,1050 +82,182 @@ th,td{border-bottom:1px solid #ffe8cc;padding:10px;text-align:right;vertical-ali
       <button type="button" class="ghost" id="fbRestLogoutBtn">تسجيل خروج فاير بيز</button>
     </div>
     <p id="fbRestMsg" role="status"></p>
-  </div>
-  <h3 style="margin:0 0 10px">اسم المستخدم – كلمة السر – الصلاحيات</h3>
-  <div class="card">
-    <div class="row">
-      <div><label for="rUserName">اسم المستخدم</label><input id="rUserName" placeholder="مثال: wael أو وائل" autocomplete="off"></div>
-      <div><label for="rUserDisplay">الاسم الظاهر (اختياري)</label><input id="rUserDisplay" placeholder="مثال: وائل"></div>
-      <div><label for="rUserPassword">كلمة السر</label><input id="rUserPassword" type="password" placeholder="كلمة السر" autocomplete="new-password"></div>
-    </div>
-    <p class="muted">كلمة السر مطلوبة للمستخدم الجديد، وسيبها فاضية عند التعديل لو مش عايز تغيّرها. نفس مستخدمي لوحة الأدمن.</p>
-    <label>الصلاحيات</label>
-    <div class="perms" id="rUserPerms">
-      <label><input type="checkbox" value="admin"> أدمن</label>
-      <label><input type="checkbox" value="data_entry"> مدخل بيانات</label>
-      <label><input type="checkbox" value="accountant"> محاسب</label>
-      <label><input type="checkbox" value="developer"> مطور</label>
-    </div>
-    <label>يقدر يشوف إيه؟ (الأقسام الظاهرة له)</label>
-    <p class="muted" style="margin:4px 0 8px">علّم على الأقسام اللي المستخدم يقدر يشوفها. الأدمن بيشوف الكل.</p>
-    <div class="perms" id="rUserVisibleSections"></div>
-    <div class="row">
-      <button type="button" id="rUserSaveBtn" onclick="saveRestUser()">إضافة مستخدم</button>
-      <button type="button" class="ghost" id="rUserCancelBtn" onclick="cancelEditRestUser()" style="display:none">إلغاء التعديل</button>
-    </div>
-    <p id="rUsersMsg" role="status"></p>
-    <div class="tablewrap"><table>
-      <thead><tr><th>اسم المستخدم</th><th>الاسم الظاهر</th><th>الصلاحيات</th><th>يقدر يشوف</th><th>إجراءات</th></tr></thead>
-      <tbody id="rUsersBody"></tbody>
-    </table></div>
-  </div>
-</section>
+  </details>
 </main>
-<footer>طلقة Talqa — تطبيق المطاعم</footer>
-<script>/* طلقة Talqa — shared state (localStorage)
-   All 3 apps read/write the same key when served from the same origin
-   (e.g. python3 -m http.server). Opening via file:// usually also
-   shares localStorage per directory in most browsers, but a local
-   server is the reliable way. */
-const TALQA_KEY = "talqa_state_v1";
+<footer>طلقة Talqa — كاشير المطعم</footer>
+<script src="assets/role-auth.js?v=20261231-2"></script>
+<script>
+const TALQA_KEY="talqa_state_v1";
+const STATUS={new:"جديد — بانتظار قبول المطعم",accepted:"المطعم قبل الطلب",preparing:"قيد التحضير",ready:"جاهز — بانتظار مندوب",assigned:"المندوب قبل التوصيل",picked:"المندوب استلم وفي الطريق",delivered:"تم التوصيل",rejected:"مرفوض من المطعم"};
+function loadState(){try{const r=localStorage.getItem(TALQA_KEY);if(r)return JSON.parse(r);}catch(e){}return{items:[],orders:[],seq:1000};}
+function saveState(s){localStorage.setItem(TALQA_KEY,JSON.stringify(s));}
+function money(n){return Number(n||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function loadRestaurants(){try{const a=JSON.parse(localStorage.getItem("talqa_restaurants")||"[]");return Array.isArray(a)?a:[];}catch(e){return[];}}
+let state=loadState();
 
-const DEFAULT_CATEGORIES = [
-  { id: "restaurants", name: "مطاعم", icon: "م", color: "#e8590c" },
-  { id: "markets", name: "أسواق وخضار وفاكهة", icon: "س", color: "#2b8a3e" },
-  { id: "meat", name: "محلات لحوم", icon: "ل", color: "#c92a2a" },
-  { id: "fish", name: "محلات أسماك", icon: "أ", color: "#1971c2" },
-  { id: "sweets", name: "حلويات", icon: "ح", color: "#a61e4d" },
-  { id: "pharmacies", name: "صيدليات", icon: "ص", color: "#0b7285" },
-  { id: "homemade", name: "أكلات منزلية", icon: "ب", color: "#e67700" },
-];
-function loadCategories(){
+let currentRest=null;
+function selectedRest(){return currentRest;}
+function renderRestOptions(){
+  const el=document.getElementById("cashierIdentity");
+  if(el&&currentRest)el.textContent=currentRest.name+(currentRest.district?" — "+currentRest.district:"")+" ("+currentRest.username+")";
+}
+function applyAuth(){
+  const session=TalqaRoleAuth.readSession(TalqaRoleAuth.CASHIER_SESSION_KEY);
+  currentRest=TalqaRoleAuth.validCashierSession(loadRestaurants(),session);
+  if(!currentRest&&session)TalqaRoleAuth.clearSession(TalqaRoleAuth.CASHIER_SESSION_KEY);
+  document.body.classList.toggle("locked",!currentRest);
+  return !!currentRest;
+}
+function cashierLogout(){
+  TalqaRoleAuth.clearSession(TalqaRoleAuth.CASHIER_SESSION_KEY);
+  currentRest=null;document.body.classList.add("locked");
+  const pw=document.getElementById("cashierPassword");if(pw)pw.value="";
+  const msg=document.getElementById("loginMsg");
+  if(msg){msg.style.color="#2b8a3e";msg.textContent="تم تسجيل الخروج ✓";}
+  document.getElementById("cashierUsername").focus();
+}
+document.getElementById("cashierLoginForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  const username=document.getElementById("cashierUsername").value.trim();
+  const password=document.getElementById("cashierPassword").value;
+  const msg=document.getElementById("loginMsg"),btn=document.getElementById("cashierLoginBtn");
+  if(!username||!password){msg.style.color="#c92a2a";msg.textContent="اكتب اسم المستخدم وكلمة السر.";return;}
+  btn.disabled=true;
   try{
-    const raw=localStorage.getItem("talqa_categories");
-    if(raw){ const arr=JSON.parse(raw);
-      if(Array.isArray(arr)&&arr.length) return arr.filter(c=>c&&c.id&&c.name)
-        .map(c=>({id:String(c.id),name:String(c.name),icon:String(c.icon||""),color:c.color||"#e8590c"}));
-    }
-  }catch(e){}
-  return DEFAULT_CATEGORIES.slice();
+    const rest=await TalqaRoleAuth.authenticateCashier(loadRestaurants(),username,password);
+    document.getElementById("cashierPassword").value="";
+    if(!rest){msg.style.color="#c92a2a";msg.textContent="اسم المستخدم أو كلمة السر غلط.";return;}
+    TalqaRoleAuth.writeSession(TalqaRoleAuth.CASHIER_SESSION_KEY,TalqaRoleAuth.cashierSessionFor(rest));
+    msg.textContent="";render();
+  }finally{btn.disabled=false;}
+});
+function lineMatches(l,rest){return !rest||(l.restaurantId&&String(l.restaurantId)===String(rest.id))||l.store===rest.name;}
+function orderEntries(rest){
+  return (state.orders||[]).map(o=>({order:o,lines:(o.lines||[]).filter(l=>lineMatches(l,rest))})).filter(x=>x.lines.length);
 }
-let CATEGORIES = loadCategories();
-const CUISINES = ["الكل", "مصري", "يمني", "سوري", "صيني", "مغربي", "سوداني"];
-const STATUS = {
-  new: "جديد — بانتظار قبول المطعم",
-  accepted: "المطعم قبل الطلب",
-  preparing: "قيد التحضير",
-  ready: "جاهز — بانتظار مندوب",
-  assigned: "المندوب قبل التوصيل",
-  picked: "المندوب استلم وفي الطريق",
-  delivered: "تم التوصيل",
-  rejected: "مرفوض من المطعم",
-};
-
-function seedState() {
-  return {
-    items: [],
-    orders: [],
-    seq: 1000,
-  };
+function linesTotal(lines){return lines.reduce((s,l)=>s+Number(l.price||0)*Number(l.qty||0),0);}
+function extrasText(l){
+  const ex=Array.isArray(l.extras)?l.extras:[];
+  return ex.length?"<br><span class='muted'>إضافات: "+ex.map(e=>esc(typeof e==="string"?e:(e.name||""))).filter(Boolean).join("، ")+"</span>":"";
 }
-function loadState() {
-  try {
-    const raw = localStorage.getItem(TALQA_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) { /* fall through to seed */ }
-  const s = seedState();
-  saveState(s);
-  return s;
+function setOrderStatus(id,status){
+  if(!applyAuth())return;
+  state=loadState();
+  const o=(state.orders||[]).find(x=>x.id===id);if(!o)return;
+  if(!(o.lines||[]).some(l=>lineMatches(l,currentRest)))return;
+  o.status=status;
+  if(status==="delivered"&&!o.deliveredAt)o.deliveredAt=new Date().toISOString();
+  saveState(state);render();
 }
-function saveState(s) { localStorage.setItem(TALQA_KEY, JSON.stringify(s)); }
-function money(n) { return Number(n).toLocaleString("ar-EG") + " ج.م"; }
-function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : id; }
-function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-function resetDemo() {
-  if (confirm("تصفير بيانات التجربة والرجوع للبيانات الافتراضية؟")) {
-    localStorage.removeItem(TALQA_KEY);
-    location.reload();
+function isToday(iso){
+  if(!iso)return false;const d=new Date(iso),n=new Date();
+  return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
+}
+function eodData(){
+  const rest=selectedRest(),entries=orderEntries(rest);
+  const todayDelivered=entries.filter(x=>x.order.status==="delivered"&&isToday(x.order.deliveredAt||x.order.createdAt));
+  const todayAll=entries.filter(x=>isToday(x.order.createdAt));
+  const sales=todayDelivered.reduce((s,x)=>s+linesTotal(x.lines),0);
+  const delivery=todayDelivered.reduce((s,x)=>s+Number(x.order.deliveryFee||0),0);
+  const pending=entries.filter(x=>!["delivered","rejected"].includes(x.order.status));
+  return{rest,sales,delivery,deliveredCount:todayDelivered.length,
+    todayCount:todayAll.length,rejectedCount:todayAll.filter(x=>x.order.status==="rejected").length,
+    pendingCount:pending.length,pendingValue:pending.reduce((s,x)=>s+linesTotal(x.lines),0)};
+}
+function renderEod(){
+  const d=eodData();
+  document.getElementById("eodStats").innerHTML=
+    `<div class="stat"><span>توتال بيع اليوم (مسلّم)</span><strong>${money(d.sales)}</strong><span>${d.deliveredCount} طلب مسلّم</span></div>
+     <div class="stat"><span>طلبات اليوم كلها</span><strong>${d.todayCount}</strong><span>منها مرفوض: ${d.rejectedCount}</span></div>
+     <div class="stat"><span>طلبات لسه شغالة</span><strong>${d.pendingCount}</strong><span>قيمتها ${money(d.pendingValue)}</span></div>
+     <div class="stat"><span>رسوم توصيل اليوم (منفصلة)</span><strong>${money(d.delivery)}</strong><span>مش داخلة في بيع المطعم</span></div>`;
+  const raw=document.getElementById("counted").value.trim();
+  const el=document.getElementById("balanceResult");
+  if(raw===""){el.textContent="اكتب المبلغ المعدود عشان تطلع الموازنة.";el.className="muted";}
+  else{
+    const counted=Number(raw),diff=counted-d.sales;
+    if(!Number.isFinite(counted)||counted<0){el.textContent="المبلغ المعدود مش صحيح.";el.className="diff-bad";}
+    else if(Math.abs(diff)<0.005){el.textContent="الموازنة مظبوطة ✓ — المعدود = توتال البيع "+money(d.sales);el.className="diff-ok";}
+    else if(diff<0){el.textContent="في عجز "+money(Math.abs(diff))+" — المعدود أقل من توتال البيع.";el.className="diff-bad";}
+    else{el.textContent="في زيادة "+money(diff)+" — المعدود أكبر من توتال البيع.";el.className="diff-bad";}
   }
+  renderLastClosing();
 }
+function closings(){try{const a=JSON.parse(localStorage.getItem("talqa_cashier_closings")||"[]");return Array.isArray(a)?a:[];}catch(e){return[];}}
+function closeDay(){
+  const d=eodData(),raw=document.getElementById("counted").value.trim(),msg=document.getElementById("closeMsg");
+  if(raw===""){msg.textContent="اكتب المبلغ المعدود الأول.";msg.className="diff-bad";return;}
+  const counted=Number(raw);
+  if(!Number.isFinite(counted)||counted<0){msg.textContent="المبلغ المعدود مش صحيح.";msg.className="diff-bad";return;}
+  if(!d.rest)return;
+  const rec={date:new Date().toISOString(),restaurantId:String(d.rest.id),restaurantName:d.rest.name,cashierUsername:d.rest.username||"",
+    sales:d.sales,delivery:d.delivery,deliveredCount:d.deliveredCount,counted:counted,diff:counted-d.sales};
+  const all=closings();all.push(rec);
+  try{localStorage.setItem("talqa_cashier_closings",JSON.stringify(all));}
+  catch(e){msg.textContent="مساحة التخزين مليانة — الموازنة ما اتحفظتش.";msg.className="diff-bad";return;}
+  msg.textContent="اتقفل اليوم واتحفظت الموازنة ✓";msg.className="diff-ok";
+  renderLastClosing();
+}
+function renderLastClosing(){
+  const rest=selectedRest(),all=rest?closings().filter(c=>c.restaurantId===String(rest.id)):[];
+  const last=all[all.length-1],el=document.getElementById("lastClosing");
+  if(!el)return;
+  el.innerHTML=last?`<p class="muted">آخر إقفال محفوظ: ${esc(last.restaurantName)} — ${new Date(last.date).toLocaleString("ar-EG")}<br>
+    بيع ${money(last.sales)} — معدود ${money(last.counted)} — الفرق ${money(last.diff)} (${last.deliveredCount} طلب مسلّم)</p>`:"";
+}
+function render(){
+  if(!applyAuth())return;
+  state=loadState();renderRestOptions();
+  const rest=selectedRest(),entries=orderEntries(rest);
+  const active=entries.filter(x=>!["delivered","rejected"].includes(x.order.status));
+  const todayDone=entries.filter(x=>["delivered","rejected"].includes(x.order.status)&&isToday(x.order.deliveredAt||x.order.createdAt));
+  const actionable={new:[["accepted","قبول الطلب","green"],["rejected","رفض","red"]],
+    accepted:[["preparing","بدء التحضير",""]],preparing:[["ready","جاهز للتوصيل","green"]]};
+  const card=x=>{
+    const o=x.order;
+    return `<div class="card order ${esc(o.status)}">
+      <div class="row"><strong>طلب ${esc(o.id)}</strong>
+      <span class="badge ${o.status==="delivered"?"done":o.status==="rejected"?"bad":""}">${esc(STATUS[o.status]||o.status)}</span>
+      <span class="price">${money(linesTotal(x.lines))}</span></div>
+      <ul class="items">${x.lines.map(l=>`<li>${esc(l.name)} × ${esc(l.qty)} — ${money(Number(l.price||0)*Number(l.qty||0))}${l.branchName?" — فرع "+esc(l.branchName):""}${extrasText(l)}</li>`).join("")}</ul>
+      <p class="muted">العميل: ${esc(o.customer?.name||"")} — ${esc(o.customer?.phone||"")} — ${esc(o.customer?.address||"")}
+      ${o.customer?.notes?"<br>ملاحظات: "+esc(o.customer.notes):""}
+      ${o.createdAt?"<br>"+new Date(o.createdAt).toLocaleString("ar-EG"):""}</p>
+      <div class="row">${(actionable[o.status]||[]).map(([s,label,cls])=>`<button class="${cls}" onclick="setOrderStatus('${esc(o.id)}','${s}')">${label}</button>`).join("")}</div>
+    </div>`;
+  };
+  document.getElementById("orders").innerHTML=
+    (active.length?active.map(card).join(""):'<div class="empty">لا توجد طلبات شغالة دلوقتي.</div>')
+    +(todayDone.length?'<h3>طلبات اليوم المنتهية</h3>'+todayDone.map(card).join(""):"");
+  renderEod();
+}
+render();
+window.addEventListener("storage",render);
 </script>
-<script>/* تحميل ملفات البذرة فقط عند الحاجة: بعد الزرع لا تُحمَّل ولا تُحلَّل (453KB) في كل فتح */
-try{
-  if(!(localStorage.getItem("talqa_seed_giza_restaurants_v3")||localStorage.getItem("talqa_seed_giza_restaurants_v2"))||!localStorage.getItem("talqa_seed_giza_restaurants_v5"))
-    document.write('<script src="assets/giza-restaurants-seed.js?v=20261228-5"><\/script>');
-  if(!localStorage.getItem("talqa_seed_menu_items_v1"))
-    document.write('<script src="assets/menu-items-seed.js?v=20261228-1"><\/script>');
-}catch(e){
-  document.write('<script src="assets/giza-restaurants-seed.js?v=20261228-5"><\/script>');
-  document.write('<script src="assets/menu-items-seed.js?v=20261228-1"><\/script>');
-}</script>
 <script src="assets/firebase-config.js?v=20261228-1"></script>
 <script src="assets/firebase-sync.js?v=20261228-3"></script>
 <script>
-let state = loadState();
-const RESTAURANTS_KEY = "talqa_restaurants";
-const NEW_STORE = "__new__";
-const REPORT_ALL_RESTS = "__all__";
-function loadRestaurants(){
-  try{
-    const raw=localStorage.getItem(RESTAURANTS_KEY);
-    if(raw){ const arr=JSON.parse(raw);
-      if(Array.isArray(arr)) return arr.filter(r=>r&&r.id&&r.name&&r.active!==false)
-        .map(r=>({id:String(r.id),name:String(r.name),category:String(r.category||""),
-          cuisine:String(r.cuisine||""),district:String(r.district||""),
-          governorate:String(r.governorate||""),email:String(r.email||"").trim(),
-          branches:(Array.isArray(r.branches)&&r.branches.length?r.branches:[{id:"main",name:"الفرع الرئيسي",district:r.district||"",active:true}])
-            .filter(b=>b&&b.name&&b.active!==false)
-            .map(b=>({id:String(b.id||"main"),name:String(b.name),district:String(b.district||"")}))}));
-    }
-  }catch(e){}
-  return [];
-}
-
-/* ---- Branches management (same talqa_restaurants[].branches[] as admin) ---- */
-function normalizeBranchRaw(b, fallback){
-  if(!b || typeof b!=="object") return null;
-  const name=String(b.name||"").trim();
-  if(!name && !fallback) return null;
-  return Object.assign({}, b, {
-    id:String(b.id||("branch"+Date.now()+Math.random().toString(36).slice(2,8))),
-    name:name||"الفرع الرئيسي", address:String(b.address||""), district:String(b.district||""),
-    governorate:String(b.governorate||""), phone:String(b.phone||""), mapsUrl:String(b.mapsUrl||""),
-    openTime:String(b.openTime||""), closeTime:String(b.closeTime||""),
-    days:Array.isArray(b.days)?b.days.map(String):[], active:b.active!==false });
-}
-function mainBranchOf(r){
-  return normalizeBranchRaw({id:"main",name:"الفرع الرئيسي",address:r.address||"",district:r.district||"",
-    governorate:r.governorate||"",phone:r.phone||"",mapsUrl:r.mapsUrl||"",
-    openTime:r.openTime||"",closeTime:r.closeTime||"",days:Array.isArray(r.days)?r.days:[],active:true},true);
-}
-function loadAllRestaurants(){
-  try{
-    const raw=localStorage.getItem(RESTAURANTS_KEY);
-    if(raw){ const arr=JSON.parse(raw);
-      if(Array.isArray(arr)) return arr.filter(r=>r&&r.id&&r.name).map(r=>{
-        const branches=(Array.isArray(r.branches)&&r.branches.length)
-          ? r.branches.map(b=>normalizeBranchRaw(b)).filter(Boolean) : [];
-        const copy=Object.assign({},r,{id:String(r.id),name:String(r.name),email:String(r.email||"").trim(),
-          username:String(r.username||"").trim(),passwordHash:String(r.passwordHash||""),active:r.active!==false,
-          branches:branches.length?branches:[mainBranchOf(r)]});
-        delete copy.password;
-        return copy;
-      });
-    }
-  }catch(e){}
-  return [];
-}
-function saveAllRestaurants(list){
-  try{ localStorage.setItem(RESTAURANTS_KEY,JSON.stringify(list)); return true; }
-  catch(e){ branchesMsg("مساحة التخزين مليانة — جرّب تقلل الصور أو البيانات.",false); return false; }
-}
-function branchesMsg(text,ok){
-  const el=document.getElementById("branchesMsg"); if(!el) return;
-  el.style.color=ok?"#2b8a3e":"#c92a2a"; el.textContent=text;
-}
-function branchRestaurant(){
-  const id=document.getElementById("branchRestSelect").value;
-  return loadAllRestaurants().find(r=>r.id===id)||null;
-}
-function updateRestaurantHeader(restaurant){
-  const el=document.getElementById("restaurantHeaderName"); if(!el) return;
-  const name=restaurant&&restaurant.name?String(restaurant.name).trim():"";
-  el.textContent=name||"المطاعم والمحلات";
-  document.title=name?name+" — طلقة":"طلقة — تطبيق المطاعم";
-}
-function branchDistrictNames(){
-  const names=new Set();
-  try{
-    const loc=JSON.parse(localStorage.getItem("talqa_locations")||"null");
-    (loc&&Array.isArray(loc.districts)?loc.districts:[]).forEach(d=>{ if(d&&d.name) names.add(String(d.name)); });
-  }catch(e){}
-  loadAllRestaurants().forEach(r=>{ if(r.district) names.add(r.district);
-    (r.branches||[]).forEach(b=>{ if(b.district) names.add(b.district); }); });
-  return [...names];
-}
-let editingBranchId=null;
-function resetBranchForm(){
-  editingBranchId=null;
-  document.getElementById("branchFormTitle").textContent="إضافة فرع جديد";
-  document.getElementById("branchSaveBtn").textContent="+ إضافة فرع";
-  document.getElementById("branchCancelBtn").style.display="none";
-  ["brName","brDistrict","brPhone","brAddress","brMapsUrl"].forEach(id=>document.getElementById(id).value="");
-  document.getElementById("brOpen").value="09:00";
-  document.getElementById("brClose").value="23:00";
-  document.getElementById("brActive").checked=true;
-}
-function cancelEditBranch(){ resetBranchForm(); branchesMsg("",true); renderBranchesList(); }
-function renderBranchManagement(preferredId){
-  const sel=document.getElementById("branchRestSelect"); if(!sel) return;
-  const list=loadAllRestaurants(), cur=preferredId||sel.value;
-  sel.innerHTML=list.length
-    ? list.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}${r.district?" — "+esc(r.district):""}${r.username?" — "+esc(r.username):""}${r.email?" — "+esc(r.email):""}${r.active===false?" (موقوف)":""}</option>`).join("")
-    : `<option value="">لا توجد مطاعم بعد — أضف مطعمًا من لوحة الأدمن</option>`;
-  if(list.some(r=>r.id===cur)) sel.value=cur;
-  else if(list.length) sel.value=list[0].id;
-  updateRestaurantHeader(branchRestaurant());
-  syncRestaurantEmailField();
-  document.getElementById("brDistrictList").innerHTML=
-    branchDistrictNames().map(n=>`<option value="${esc(n)}">`).join("");
-  renderBranchesList();
-}
-function syncRestaurantEmailField(){
-  const input=document.getElementById("restEmail"); if(!input) return;
-  const r=branchRestaurant();
-  input.value=r?(r.email||""):"";
-  input.disabled=!r;
-  const userInput=document.getElementById("restUsername");
-  const passInput=document.getElementById("restPassword");
-  if(userInput){ userInput.value=r?(r.username||""):""; userInput.disabled=!r; }
-  if(passInput){ passInput.value=""; passInput.disabled=!r; }
-}
-async function saveRestaurantCredentials(){
-  const list=loadAllRestaurants();
-  const restId=document.getElementById("branchRestSelect").value;
-  const r=list.find(x=>x.id===restId);
-  if(!r){ branchesMsg("اختر المطعم أولًا.",false); return; }
-  const username=document.getElementById("restUsername").value.trim();
-  const password=document.getElementById("restPassword").value;
-  if(username && !/^[\u0600-\u06FFA-Za-z0-9._-]+$/.test(username)){
-    branchesMsg("اسم مستخدم المطعم عربي أو إنجليزي وأرقام و . _ - بس، من غير مسافات.",false);
-    document.getElementById("restUsername").focus(); return;
-  }
-  if(password && !username){
-    branchesMsg("اكتب اسم مستخدم المطعم مع كلمة المرور.",false);
-    document.getElementById("restUsername").focus(); return;
-  }
-  if(username && list.some(x=>(x.username||"").toLowerCase()===username.toLowerCase() && x.id!==restId)){
-    branchesMsg("اسم مستخدم المطعم ده موجود بالفعل.",false);
-    document.getElementById("restUsername").focus(); return;
-  }
-  if(username && !password && !r.passwordHash){
-    branchesMsg("اكتب كلمة مرور المطعم.",false);
-    document.getElementById("restPassword").focus(); return;
-  }
-  r.username=username;
-  if(!username) r.passwordHash="";
-  else if(password) r.passwordHash=await hashPassword(password);
-  delete r.password;
-  if(!saveAllRestaurants(list)) return;
-  renderBranchManagement(restId);
-  renderStoreOptions();
-  branchesMsg(username?"تم حفظ اسم مستخدم وكلمة مرور المطعم ✓":"تم حذف اسم مستخدم المطعم ✓",true);
-}
-function saveRestaurantEmail(){
-  const list=loadAllRestaurants();
-  const restId=document.getElementById("branchRestSelect").value;
-  const r=list.find(x=>x.id===restId);
-  if(!r){ branchesMsg("اختر المطعم أولًا.",false); return; }
-  const email=document.getElementById("restEmail").value.trim();
-  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-    branchesMsg("اكتب إيميل مطعم صحيح، أو سيبه فاضي.",false);
-    document.getElementById("restEmail").focus(); return;
-  }
-  r.email=email;
-  if(!saveAllRestaurants(list)) return;
-  renderBranchManagement(restId);
-  renderStoreOptions();
-  branchesMsg(email?"تم حفظ إيميل المطعم ✓":"تم حذف إيميل المطعم ✓",true);
-}
-function onBranchRestaurantChange(){
-  resetBranchForm(); branchesMsg("",true); syncRestaurantEmailField(); renderBranchesList();
-  const r=branchRestaurant(), storeSel=document.getElementById("fStoreSelect");
-  updateRestaurantHeader(r);
-  if(r) syncReportRestaurant(r.id);
-  if(r && [...storeSel.options].some(o=>o.value===r.id)){ storeSel.value=r.id; onStoreChange(); }
-}
-function googleMapsHref(value){
-  const v=String(value||"").trim();
-  if(!v) return "";
-  if(/^https?:\/\//i.test(v)) return v;
-  return "https://maps.google.com/maps?q="+encodeURIComponent(v);
-}
-function hasPlusCode(value){
-  return /[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b/i.test(String(value||""));
-}
-function branchMapsHref(r,b){
-  const direct=googleMapsHref(b.mapsUrl);
-  if(direct) return direct;
-  if(hasPlusCode(b.address)) return googleMapsHref(b.address);
-  const q=[r.name,b.name,b.address,b.district,b.governorate||r.governorate,"مصر"].filter(Boolean).join("، ");
-  return "https://maps.google.com/maps?q="+encodeURIComponent(q);
-}
-function renderBranchesList(){
-  const wrap=document.getElementById("branchesList"); if(!wrap) return;
-  const r=branchRestaurant();
-  if(!r){ wrap.innerHTML=`<div class="empty">لا توجد مطاعم بعد — أضف مطعمًا من لوحة الأدمن أولًا.</div>`; return; }
-  wrap.innerHTML=(r.branches||[]).map(b=>`<div class="card" style="${b.active?"":"opacity:.65"}">
-    <span class="badge">${b.active?"الفرع مفعّل":"الفرع موقوف"}</span>
-    ${editingBranchId===b.id?'<span class="badge">جارٍ تعديله الآن</span>':""}
-    <h3>${esc(b.name)}</h3>
-    ${b.district?`<p class="muted">الحي: ${esc(b.district)}</p>`:""}
-    ${b.address?`<p class="muted">العنوان: ${esc(b.address)}</p>`:""}
-    ${b.phone?`<p class="muted">الهاتف: <span dir="ltr">${esc(b.phone)}</span></p>`:""}
-    ${r.email?`<p class="muted">📧 إيميل المطعم: <a href="mailto:${esc(r.email)}" dir="ltr">${esc(r.email)}</a></p>`:""}
-    ${r.username?`<p class="muted">👤 اسم مستخدم المطعم: <strong>${esc(r.username)}</strong></p>`:""}
-    ${(b.openTime||b.closeTime)?`<p class="muted">مواعيد الفتح: ${esc(b.openTime||"")} – ${esc(b.closeTime||"")}</p>`:""}
-    <div class="row">
-      <button type="button" onclick="editBranch('${esc(b.id)}')">تعديل</button>
-      <button type="button" class="${b.active?"ghost":"green"}" onclick="toggleBranch('${esc(b.id)}')">${b.active?"إيقاف":"تفعيل"}</button>
-      <button type="button" class="red" onclick="deleteBranch('${esc(b.id)}')">حذف الفرع</button>
-    </div>
-    <p><a href="${esc(branchMapsHref(r,b))}" target="_blank" rel="noopener">فتح موقع الفرع على خريطة جوجل</a></p>
-  </div>`).join("") || `<div class="empty">لا توجد فروع بعد.</div>`;
-}
-function editBranch(id){
-  const r=branchRestaurant(); if(!r) return;
-  const b=(r.branches||[]).find(x=>x.id===id);
-  if(!b){ branchesMsg("الفرع غير موجود.",false); return; }
-  editingBranchId=b.id;
-  document.getElementById("brName").value=b.name||"";
-  document.getElementById("brDistrict").value=b.district||"";
-  document.getElementById("brPhone").value=b.phone||"";
-  document.getElementById("brAddress").value=b.address||"";
-  document.getElementById("brMapsUrl").value=b.mapsUrl||"";
-  document.getElementById("brOpen").value=b.openTime||"09:00";
-  document.getElementById("brClose").value=b.closeTime||"23:00";
-  document.getElementById("brActive").checked=b.active!==false;
-  document.getElementById("branchFormTitle").textContent="تعديل فرع: "+b.name;
-  document.getElementById("branchSaveBtn").textContent="حفظ تعديل الفرع";
-  document.getElementById("branchCancelBtn").style.display="";
-  document.getElementById("sec-branches").scrollIntoView({behavior:"smooth",block:"start"});
-  document.getElementById("brName").focus();
-  renderBranchesList();
-}
-function afterBranchesSaved(restId,msg){
-  resetBranchForm();
-  renderBranchManagement(restId);
-  renderStoreOptions();
-  const storeSel=document.getElementById("fStoreSelect");
-  if([...storeSel.options].some(o=>o.value===restId)){ storeSel.value=restId; onStoreChange(); }
-  branchesMsg(msg,true);
-}
-function saveBranch(){
-  const list=loadAllRestaurants();
-  const restId=document.getElementById("branchRestSelect").value;
-  const r=list.find(x=>x.id===restId);
-  if(!r){ branchesMsg("اختر المطعم أولًا.",false); return; }
-  const name=document.getElementById("brName").value.trim(),
-        district=document.getElementById("brDistrict").value.trim(),
-        phone=document.getElementById("brPhone").value.trim(),
-        address=document.getElementById("brAddress").value.trim(),
-        mapsUrl=document.getElementById("brMapsUrl").value.trim();
-  if(!name){ branchesMsg("اكتب اسم الفرع.",false); document.getElementById("brName").focus(); return; }
-  if((r.branches||[]).some(b=>b.id!==editingBranchId && b.name.toLowerCase()===name.toLowerCase())){
-    branchesMsg("في فرع بنفس الاسم «"+name+"» في المطعم ده — غيّر الاسم.",false); return; }
-  if(phone && !/^[0-9+\s-]{7,20}$/.test(phone)){ branchesMsg("اكتب رقم هاتف صحيح للفرع.",false); return; }
-  const fields={name,district,phone,address,mapsUrl,
-    openTime:document.getElementById("brOpen").value||"",
-    closeTime:document.getElementById("brClose").value||"",
-    active:document.getElementById("brActive").checked};
-  if(editingBranchId){
-    const b=(r.branches||[]).find(x=>x.id===editingBranchId);
-    if(!b){ branchesMsg("الفرع غير موجود — ربما تم حذفه.",false); resetBranchForm(); renderBranchesList(); return; }
-    Object.assign(b,fields);
-    if(!saveAllRestaurants(list)) return;
-    afterBranchesSaved(restId,"تم حفظ تعديل الفرع ✓");
-  }else{
-    r.branches=(r.branches||[]).concat([Object.assign(
-      {id:"branch"+Date.now()+Math.random().toString(36).slice(2,8),governorate:r.governorate||"",days:[]},fields)]);
-    if(!saveAllRestaurants(list)) return;
-    afterBranchesSaved(restId,"تمت إضافة الفرع ✓");
-  }
-}
-function toggleBranch(id){
-  const list=loadAllRestaurants(), restId=document.getElementById("branchRestSelect").value;
-  const r=list.find(x=>x.id===restId); if(!r) return;
-  const b=(r.branches||[]).find(x=>x.id===id); if(!b) return;
-  b.active=b.active===false;
-  if(!saveAllRestaurants(list)) return;
-  afterBranchesSaved(restId,(b.active?"تم تفعيل فرع «":"تم إيقاف فرع «")+b.name+"» ✓");
-}
-function deleteBranch(id){
-  const list=loadAllRestaurants(), restId=document.getElementById("branchRestSelect").value;
-  const r=list.find(x=>x.id===restId); if(!r) return;
-  const b=(r.branches||[]).find(x=>x.id===id); if(!b) return;
-  if(!confirm("حذف فرع «"+b.name+"» نهائيًا؟")) return;
-  r.branches=(r.branches||[]).filter(x=>x.id!==id);
-  if(!r.branches.length) r.branches=[mainBranchOf(r)];
-  if(!saveAllRestaurants(list)) return;
-  afterBranchesSaved(restId,"تم حذف الفرع ✓");
-}
-
-function renderCategoryOptions(){
-  const sel=document.getElementById("fCat"), cur=sel.value;
-  sel.innerHTML=CATEGORIES.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
-  if(cur && CATEGORIES.some(c=>c.id===cur)) sel.value=cur;
-}
-function renderCuisineOptions(){
-  const sel=document.getElementById("fCuisine"), cur=sel.value;
-  sel.innerHTML=`<option value="">— بدون —</option>`+CUISINES.filter(c=>c!=="الكل")
-    .map(c=>`<option value="${esc(c)}">المطبخ ${esc(c)}</option>`).join("");
-  if(cur) sel.value=cur;
-}
-function ensureOption(sel,value,label){
-  if(!value) return;
-  if(![...sel.options].some(o=>o.value===value)){
-    const o=document.createElement("option"); o.value=value; o.textContent=label||value; sel.appendChild(o);
-  }
-  sel.value=value;
-}
-function selectedRestaurant(){
-  const id=document.getElementById("fStoreSelect").value;
-  return loadRestaurants().find(r=>r.id===id)||null;
-}
-function renderBranchOptions(selectedId){
-  const wrap=document.getElementById("fBranchWrap"), sel=document.getElementById("fBranchSelect");
-  const rest=selectedRestaurant();
-  if(!rest || !rest.branches.length){ wrap.style.display="none"; sel.innerHTML=""; return; }
-  wrap.style.display="block";
-  const cur=selectedId||sel.value;
-  sel.innerHTML=rest.branches.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}${b.district?" — "+esc(b.district):""}</option>`).join("");
-  if(rest.branches.some(b=>b.id===cur)) sel.value=cur;
-}
-function selectedBranch(){
-  const rest=selectedRestaurant(); if(!rest) return null;
-  const id=document.getElementById("fBranchSelect").value;
-  return rest.branches.find(b=>b.id===id) || rest.branches[0] || null;
-}
-function onStoreChange(){
-  const sel=document.getElementById("fStoreSelect");
-  const manual=document.getElementById("fStoreManualWrap");
-  const hint=document.getElementById("fStoreHint");
-  const r=selectedRestaurant();
-  updateRestaurantHeader(r);
-  if(sel.value===NEW_STORE || !r){
-    renderBranchOptions();
-    manual.style.display="block";
-    hint.textContent=loadRestaurants().length
-      ? "اكتب اسم المطعم الجديد باليد."
-      : "لا توجد مطاعم مفعّلة بعد — اكتب اسم المطعم باليد، أو أضفه من لوحة الأدمن.";
-    return;
-  }
-  manual.style.display="none";
-  renderBranchOptions();
-  const brSel=document.getElementById("branchRestSelect");
-  if(brSel && [...brSel.options].some(o=>o.value===r.id) && brSel.value!==r.id){
-    brSel.value=r.id; resetBranchForm(); renderBranchesList();
-  }
-  syncReportRestaurant(r.id);
-  hint.textContent=[r.district,r.governorate].filter(Boolean).join(" — ");
-  if(r.category) ensureOption(document.getElementById("fCat"),r.category,catName(r.category));
-  if(r.cuisine) ensureOption(document.getElementById("fCuisine"),r.cuisine,"المطبخ "+r.cuisine);
-  else document.getElementById("fCuisine").value="";
-}
-function renderStoreOptions(){
-  const sel=document.getElementById("fStoreSelect"), cur=sel.value;
-  const list=loadRestaurants();
-  sel.innerHTML=list.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}${r.district?" — "+esc(r.district):""}</option>`).join("")
-    +`<option value="${NEW_STORE}">+ إضافة مطعم جديد (اكتب الاسم باليد)</option>`;
-  if(cur && (cur===NEW_STORE || list.some(r=>r.id===cur))) sel.value=cur;
-  else sel.value=list.length?list[0].id:NEW_STORE;
-  onStoreChange();
-}
-function restaurantFromUrlParam(){
-  let q = "";
-  try { q = (new URLSearchParams(location.search).get("r") || "").trim(); } catch(e) {}
-  if (!q) return { param:"", restaurant:null };
-  const lower = q.toLowerCase();
-  const restaurant = loadAllRestaurants().find(r=>r.id===q || r.name===q || r.name.toLowerCase()===lower) || null;
-  return { param:q, restaurant };
-}
-renderCategoryOptions();
-renderCuisineOptions();
-renderStoreOptions();
-const urlRestaurant = restaurantFromUrlParam();
-if (urlRestaurant.restaurant) {
-  const storeSel = document.getElementById("fStoreSelect");
-  if ([...storeSel.options].some(o=>o.value===urlRestaurant.restaurant.id)) {
-    storeSel.value = urlRestaurant.restaurant.id;
-    onStoreChange();
-  }
-  renderBranchManagement(urlRestaurant.restaurant.id);
-  branchesMsg("تم فتح صفحة مطعم «"+urlRestaurant.restaurant.name+"» ✓", true);
-} else {
-  renderBranchManagement(document.getElementById("fStoreSelect").value);
-  if (urlRestaurant.param) branchesMsg("المطعم اللي في الرابط مش موجود في القائمة — اختر المطعم من القائمة.", false);
-}
-
-const CAT_EMOJI = { restaurants:"🍽️", markets:"🥬", meat:"🥩", fish:"🐟", sweets:"🍰", pharmacies:"💊", homemade:"🏠" };
-function itemVisual(i){
-  if (typeof i.image==="string" && (i.image.startsWith("data:image/")||i.image.startsWith("assets/menu-images/")||i.image.startsWith("https://")))
-    return `<img class="itemimg" loading="lazy" decoding="async" src="${esc(i.image)}" alt="${esc(i.name)}">`;
-  const c=CATEGORIES.find(c=>c.id===i.category);
-  return `<div class="tile" style="background:${c?esc(c.color):"#e8590c"}">${CAT_EMOJI[i.category]||"🍽️"}</div>`;
-}
-function itemExtras(i){
-  return (Array.isArray(i.extras)?i.extras:[]).filter(x=>x&&x.name)
-    .map(x=>({name:String(x.name),price:Math.max(0,Number(x.price)||0)}));
-}
-function isDrinkItem(i){
-  return !!i && (i.extraOnly===true || /مشروب/.test(String(i.menuCategory||"")));
-}
-function extrasHtml(i){
-  if(isDrinkItem(i))
-    return `<div class="extras"><strong>مشروبات — إضافة:</strong> يظهر للعميل كإضافة مع الأصناف، مش صنف لوحده.</div>`;
-  const ex=itemExtras(i); if(!ex.length) return "";
-  return `<div class="extras"><strong>الإضافات:</strong>`+
-    ex.map(x=>`<div class="row"><span>${esc(x.name)}</span><span class="price">+ ${money(x.price)}</span></div>`).join("")+`</div>`;
-}
-let pendingItemImage = "";
-function updateItemImagePreview(){
-  const img=document.getElementById("fImagePreview"), btn=document.getElementById("fImageRemoveBtn");
-  if(pendingItemImage){ img.src=pendingItemImage; img.style.display="block"; btn.style.display=""; }
-  else { img.removeAttribute("src"); img.style.display="none"; btn.style.display="none"; }
-}
-function removeItemImage(){
-  pendingItemImage="";
-  const input=document.getElementById("fImage"); if(input) input.value="";
-  document.getElementById("fImageMsg").textContent="";
-  updateItemImagePreview();
-}
-function handleItemImage(input){
-  const file=input&&input.files&&input.files[0]; if(!file) return;
-  const msg=document.getElementById("fImageMsg");
-  if(!file.type||!file.type.startsWith("image/")){ msg.textContent="اختار ملف صورة."; input.value=""; return; }
-  const reader=new FileReader();
-  reader.onerror=function(){ msg.textContent="ما قدرناش نقرا الصورة، جرّب صورة تانية."; };
-  reader.onload=function(){
-    const img=new Image();
-    img.onerror=function(){ msg.textContent="ما قدرناش نقرا الصورة، جرّب صورة تانية."; };
-    img.onload=function(){
-      const max=400, scale=Math.min(1,max/Math.max(img.width,img.height));
-      const w=Math.max(1,Math.round(img.width*scale)), h=Math.max(1,Math.round(img.height*scale));
-      const canvas=document.createElement("canvas"); canvas.width=w; canvas.height=h;
-      const ctx=canvas.getContext("2d");
-      ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,w,h);
-      ctx.drawImage(img,0,0,w,h);
-      pendingItemImage=canvas.toDataURL("image/jpeg",0.82);
-      updateItemImagePreview();
-      msg.textContent="الصورة جاهزة ✓ هتتحفظ مع الصنف.";
-    };
-    img.src=reader.result;
-  };
-  reader.readAsDataURL(file);
-}
-function addExtraRow(name,price){
-  const row=document.createElement("div");
-  row.className="row extra-row";
-  row.innerHTML=`<div><label>اسم الإضافة</label><input class="extra-name" placeholder="مثال: جبنة زيادة" value="${esc(name||"")}"></div>
-    <div><label>سعر الإضافة (ج.م)</label><input class="extra-price" type="number" min="0" placeholder="20" value="${price!=null?esc(price):""}"></div>
-    <div style="flex:0 0 auto"><button type="button" class="red" onclick="this.closest('.extra-row').remove()">حذف</button></div>`;
-  document.getElementById("extrasRows").appendChild(row);
-  return row;
-}
-function collectExtras(){
-  const extras=[];
-  for(const row of document.querySelectorAll("#extrasRows .extra-row")){
-    const name=row.querySelector(".extra-name").value.trim();
-    const raw=row.querySelector(".extra-price").value.trim();
-    if(!name && !raw) continue;
-    const price=Number(raw);
-    if(!name || !(price>=0) || raw==="") return null;
-    extras.push({name,price});
-  }
-  return extras;
-}
-let editingItemId = null;
-function resetItemForm(){
-  editingItemId = null;
-  document.getElementById("formTitle").textContent = "إضافة صنف جديد";
-  document.getElementById("saveItemBtn").textContent = "إضافة الصنف";
-  document.getElementById("cancelEditBtn").style.display = "none";
-  document.getElementById("fName").value = "";
-  document.getElementById("fPrice").value = "";
-  document.getElementById("fDesc").value = "";
-  removeItemImage();
-  document.getElementById("extrasRows").innerHTML = ""; addExtraRow();
-}
-function cancelEdit(){ resetItemForm(); }
-function editItem(id){
-  state = loadState();
-  const it = state.items.find(i=>i.id===id);
-  if(!it){ alert("الصنف غير موجود."); return; }
-  editingItemId = it.id;
-  const sel = document.getElementById("fStoreSelect");
-  const list = loadRestaurants();
-  if(it.restaurantId && list.some(r=>r.id===it.restaurantId)){
-    sel.value = it.restaurantId; onStoreChange();
-  } else {
-    const byName = list.find(r=>r.name===it.store);
-    if(byName){ sel.value = byName.id; onStoreChange(); }
-    else { sel.value = NEW_STORE; onStoreChange(); document.getElementById("fStore").value = it.store || ""; }
-  }
-  if(it.branchId) renderBranchOptions(it.branchId);
-  document.getElementById("fName").value = it.name || "";
-  ensureOption(document.getElementById("fCat"), it.category, catName(it.category));
-  if(it.cuisine) ensureOption(document.getElementById("fCuisine"), it.cuisine, "المطبخ " + it.cuisine);
-  else document.getElementById("fCuisine").value = "";
-  document.getElementById("fPrice").value = it.price != null ? it.price : "";
-  document.getElementById("fDesc").value = it.desc || "";
-  pendingItemImage = (typeof it.image==="string" && it.image.startsWith("data:image/")) ? it.image : "";
-  const imgInput = document.getElementById("fImage"); if(imgInput) imgInput.value = "";
-  document.getElementById("fImageMsg").textContent = pendingItemImage ? "الصورة الحالية للصنف — اختر صورة جديدة لاستبدالها." : "";
-  updateItemImagePreview();
-  document.getElementById("extrasRows").innerHTML = "";
-  const ex = itemExtras(it);
-  if(ex.length) ex.forEach(x=>addExtraRow(x.name, x.price)); else addExtraRow();
-  document.getElementById("formTitle").textContent = "تعديل صنف: " + (it.name || "");
-  document.getElementById("saveItemBtn").textContent = "حفظ التعديل";
-  document.getElementById("cancelEditBtn").style.display = "";
-  document.getElementById("formTitle").scrollIntoView({behavior:"smooth", block:"start"});
-  document.getElementById("fName").focus();
-  render();
-}
-function saveItem(){
-  const rest=selectedRestaurant();
-  const store=rest?rest.name:document.getElementById("fStore").value.trim(),
-        name=document.getElementById("fName").value.trim(),
-        price=Number(document.getElementById("fPrice").value);
-  if(!store||!name||!(price>0)){ alert("اختر المطعم (أو اكتب اسمه) وأكمل اسم الصنف وسعرًا صحيحًا."); return; }
-  const extras=collectExtras();
-  if(extras===null){ alert("أكمل كل إضافة باسم وسعر صحيح، أو احذف الخانة الفاضية."); return; }
-  state = loadState();
-  const branch = selectedBranch();
-  const fields = {
-    store, restaurantId: rest?rest.id:"", branchId: branch?branch.id:"", branchName: branch?branch.name:"", name, price,
-    category: document.getElementById("fCat").value,
-    cuisine: document.getElementById("fCuisine").value,
-    desc: document.getElementById("fDesc").value.trim(),
-    image: pendingItemImage || "", extras,
-  };
-  if(editingItemId){
-    const it = state.items.find(i=>i.id===editingItemId);
-    if(!it){ alert("الصنف غير موجود — ربما تم حذفه."); resetItemForm(); render(); return; }
-    const backup = JSON.parse(JSON.stringify(it));
-    Object.assign(it, fields);
-    try { saveState(state); }
-    catch(e){ Object.assign(it, backup); alert("مساحة التخزين مليانة — جرّب صورة أصغر."); return; }
-    resetItemForm(); render();
-    alert("تم حفظ تعديل الصنف ✓");
-    return;
-  }
-  state.items.unshift(Object.assign({ id: "i" + Date.now(), available: true }, fields));
-  try { saveState(state); }
-  catch(e){ state.items.shift(); alert("مساحة التخزين مليانة — جرّب صورة أصغر."); return; }
-  resetItemForm(); render();
-  alert("تمت إضافة الصنف — سيظهر فورًا في تطبيق العميل.");
-}
-function addItem(){ saveItem(); }
-function toggleItem(id){
-  state = loadState();
-  const it = state.items.find(i=>i.id===id); if(it) it.available=!it.available;
-  saveState(state); render();
-}
-function deleteItem(id){
-  if(!confirm("حذف هذا الصنف نهائيًا؟")) return;
-  state = loadState();
-  state.items = state.items.filter(i=>i.id!==id);
-  saveState(state);
-  if(editingItemId===id) resetItemForm();
-  render();
-}
-function setOrderStatus(id, status){
-  state = loadState();
-  const o = state.orders.find(o=>o.id===id); if(o) o.status=status;
-  saveState(state); render();
-}
-function render(){
-  state = loadState();
-  document.getElementById("items").innerHTML = state.items.length
-    ? state.items.map(i=>`<div class="card">
-        ${itemVisual(i)}
-        <span class="badge">${esc(i.store)}</span> <span class="badge">${catName(i.category)}</span>${i.menuCategory?` <span class="badge">${esc(i.menuCategory)}</span>`:""}${i.code?` <span class="badge">${esc(i.code)}</span>`:""}
-        ${i.cuisine?`<span class="badge">المطبخ ${esc(i.cuisine)}</span>`:""}
-        ${i.branchName?`<span class="badge">فرع ${esc(i.branchName)}</span>`:""}${isDrinkItem(i)?`<span class="badge">مشروبات — إضافة</span>`:""}
-        <h3>${esc(i.name)}</h3><p class="muted">${esc(i.desc)}</p>
-        ${extrasHtml(i)}
-        <p class="price">${i.priceNote?esc(i.priceNote):money(i.price)}</p>
-        ${editingItemId===i.id?'<p><span class="badge">جارٍ تعديله الآن</span></p>':""}
-        <div class="row">
-          <button onclick="editItem('${i.id}')">تعديل</button>
-          <button class="${i.available?'ghost':'green'}" onclick="toggleItem('${i.id}')">${i.available?"إيقاف مؤقت":"تفعيل"}</button>
-          <button class="red" onclick="deleteItem('${i.id}')">حذف</button>
-        </div>
-        <p class="muted">${i.available?(isDrinkItem(i)?"متاح كإضافة مع الأصناف":"متاح للعملاء"):"غير متاح حاليًا"}</p></div>`).join("")
-    : `<div class="empty">لا توجد أصناف بعد — أضف أول صنف من الأعلى.</div>`;
-
-  const actionable = { new:[["accepted","قبول الطلب","green"],["rejected","رفض","red"]],
-                       accepted:[["preparing","بدء التحضير",""]],
-                       preparing:[["ready","جاهز للتوصيل","green"]] };
-  document.getElementById("orders").innerHTML = state.orders.length
-    ? state.orders.map(o=>`<div class="card order ${o.status}" style="margin-bottom:12px">
-        <div class="row"><strong>طلب ${o.id}</strong>
-        <span class="badge ${o.status==="delivered"?"done":o.status==="rejected"?"bad":""}">${STATUS[o.status]}</span>
-        <span class="price">${money(o.total)}</span></div>
-        <ul class="items">${o.lines.map(l=>`<li>${esc(l.name)} × ${l.qty} — ${money(l.price*l.qty)} (${esc(l.store)}${l.branchName?" — فرع "+esc(l.branchName):""})</li>`).join("")}</ul>
-        <p class="muted">العميل: ${esc(o.customer.name)} — ${esc(o.customer.phone)} — ${esc(o.customer.address)}
-        ${o.customer.notes?"<br>ملاحظات: "+esc(o.customer.notes):""}</p>
-        <div class="row">${(actionable[o.status]||[]).map(([s,label,cls])=>
-          `<button class="${cls}" onclick="setOrderStatus('${o.id}','${s}')">${label}</button>`).join("")}</div>
-      </div>`).join("")
-    : `<div class="empty">لا توجد طلبات واردة بعد.</div>`;
-  renderReportsRest();
-}
-
-
-/* ---- Accounting / reports (same calculations as admin, filtered to selected restaurant) ---- */
-function syncReportRestaurant(id){
-  const sel=document.getElementById("rReportRest"); if(!sel||!id) return;
-  renderReportRestOptions();
-  if([...sel.options].some(o=>o.value===id)) sel.value=id;
-  renderReportsRest();
-}
-function renderReportRestOptions(){
-  const sel=document.getElementById("rReportRest"); if(!sel) return null;
-  const list=loadAllRestaurants(), cur=sel.value;
-  sel.innerHTML=`<option value="${REPORT_ALL_RESTS}">كل المطاعم</option>`
-    + list.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}${r.district?" — "+esc(r.district):""}${r.active===false?" (موقوف)":""}</option>`).join("");
-  if(cur===REPORT_ALL_RESTS || list.some(r=>r.id===cur)) sel.value=cur;
-  else {
-    const br=document.getElementById("branchRestSelect");
-    const preferred=(br&&list.some(r=>r.id===br.value)) ? br.value : (list.length?list[0].id:REPORT_ALL_RESTS);
-    sel.value=preferred;
-  }
-  return list.find(r=>r.id===sel.value)||null;
-}
-function reportLineMatches(l,rest){
-  if(!rest) return true;
-  return (l.restaurantId && l.restaurantId===rest.id) || l.store===rest.name;
-}
-function startOfDayR(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
-function reportRangesR(){
-  const now=new Date(), today=startOfDayR(now);
-  const weekStart=new Date(today); weekStart.setDate(today.getDate()-((today.getDay()+1)%7)); // Saturday
-  const monthStart=new Date(now.getFullYear(), now.getMonth(), 1);
-  const fromEl=document.getElementById("rReportFrom"), toEl=document.getElementById("rReportTo");
-  let custom=null;
-  if(fromEl && toEl && fromEl.value && toEl.value){
-    const f=startOfDayR(new Date(fromEl.value+"T00:00:00"));
-    const t=startOfDayR(new Date(toEl.value+"T00:00:00")); t.setDate(t.getDate()+1);
-    if(f<t) custom={from:f,to:t};
-  }
-  return { today:{from:today,to:new Date(today.getTime()+864e5)},
-           week:{from:weekStart,to:new Date(weekStart.getTime()+7*864e5)},
-           month:{from:monthStart,to:new Date(now.getFullYear(),now.getMonth()+1,1)},
-           custom };
-}
-function reportOrdersR(rest){
-  const basis=(document.getElementById("rReportBasis")||{}).value||"delivered";
-  return (state.orders||[])
-    .filter(o=>basis==="all" ? o.status!=="rejected" : o.status==="delivered")
-    .map(o=>({order:o, lines:(o.lines||[]).filter(l=>reportLineMatches(l,rest))}))
-    .filter(x=>x.lines.length);
-}
-function ordersInRangeR(entries, range){
-  if(!range) return [];
-  return entries.filter(x=>{ const t=new Date(x.order.createdAt||0).getTime();
-    return t>=range.from.getTime() && t<range.to.getTime(); });
-}
-function salesTotalsR(entries, rest){
-  const items=entries.reduce((s,x)=>s+x.lines.reduce((a,l)=>a+Number(l.price||0)*Number(l.qty||0),0),0);
-  if(rest) return {count:entries.length,total:items,items:items,delivery:0};
-  return { count:entries.length,
-    total:entries.reduce((s,x)=>s+Number(x.order.total||0),0),
-    items:entries.reduce((s,x)=>s+Number(x.order.subtotal!=null?x.order.subtotal:(Number(x.order.total||0)-Number(x.order.deliveryFee||0))),0),
-    delivery:entries.reduce((s,x)=>s+Number(x.order.deliveryFee||0),0) };
-}
-function renderReportsRest(){
-  const sumEl=document.getElementById("rReportSummary"); if(!sumEl) return;
-  const rest=renderReportRestOptions();
-  const entries=reportOrdersR(rest), ranges=reportRangesR();
-  const card=(label,range,color)=>{
-    if(!range) return `<div class="card"><div class="tile" style="background:${color}">—</div><h3 style="margin:0">حدد التاريخين</h3><p class="muted" style="margin:4px 0 0">${label}</p></div>`;
-    const t=salesTotalsR(ordersInRangeR(entries,range),rest);
-    return `<div class="card"><div class="tile" style="background:${color}">ج.م</div>
-      <h3 style="margin:0">${money(t.total)}</h3>
-      <p class="muted" style="margin:4px 0 0">${label} — ${t.count} طلب<br>${rest?"مبيعات أصناف "+esc(rest.name)+" (بدون توصيل)":"أصناف "+money(t.items)+" + توصيل "+money(t.delivery)}</p></div>`;
-  };
-  sumEl.innerHTML = card("إجمالي مبيعات اليوم",ranges.today,"#e8590c")
-    + card("إجمالي مبيعات الأسبوع الحالي",ranges.week,"#f08c00")
-    + card("إجمالي مبيعات الشهر الحالي",ranges.month,"#2b8a3e")
-    + card("إجمالي مبيعات الفترة المخصصة",ranges.custom,"#1971c2");
-  const period=(document.getElementById("rReportPeriod")||{}).value||"all";
-  const detail = period==="all" ? entries : ordersInRangeR(entries, ranges[period]);
-  const sold={};
-  detail.forEach(x=>x.lines.forEach(l=>{
-    const k=l.itemId||l.name;
-    if(!sold[k]) sold[k]={name:l.name||"",store:l.store||"",qty:0,revenue:0};
-    sold[k].qty+=Number(l.qty||0); sold[k].revenue+=Number(l.price||0)*Number(l.qty||0);
-  }));
-  const soldList=Object.values(sold).sort((x,y)=>y.qty-x.qty||y.revenue-x.revenue);
-  const table=(rows,empty)=>rows.length
-    ? `<div class="tablewrap"><table><thead><tr><th>الصنف</th><th>المطعم</th><th>الكمية المباعة</th><th>الإيراد</th></tr></thead><tbody>${rows}</tbody></table></div>`
-    : `<p class="muted">${empty}</p>`;
-  document.getElementById("rReportBest").innerHTML = table(
-    soldList.slice(0,10).map((x,i)=>`<tr><td>${i===0?"🏆 ":""}${esc(x.name)}</td><td>${esc(x.store)}</td><td><strong>${x.qty}</strong></td><td>${money(x.revenue)}</td></tr>`).join(""),
-    "لا توجد مبيعات في الفترة دي بعد.");
-  const catalog=(state.items||[])
-    .filter(i=>!rest || (i.restaurantId && i.restaurantId===rest.id) || i.store===rest.name)
-    .map(i=>{
-      const s=sold[i.id]||soldList.find(x=>x.name===i.name&&x.store===i.store);
-      return {name:i.name,store:i.store,qty:s?s.qty:0,revenue:s?s.revenue:0};
-    }).sort((x,y)=>x.qty-y.qty||x.revenue-y.revenue||String(x.name).localeCompare(String(y.name),"ar"));
-  document.getElementById("rReportLeast").innerHTML = table(
-    catalog.slice(0,10).map(x=>`<tr><td>${esc(x.name)}${x.qty===0?' <span class="badge bad">غير مبيع</span>':""}</td><td>${esc(x.store)}</td><td><strong>${x.qty}</strong></td><td>${money(x.revenue)}</td></tr>`).join(""),
-    "لا توجد أصناف بعد.");
-  const byBranch={};
-  detail.forEach(x=>{
-    const seen=new Set();
-    x.lines.forEach(l=>{
-      const store=l.store||"بدون مطعم", branch=l.branchName||x.order.branchName||"بدون فرع محدد";
-      const k=store+"|"+branch;
-      if(!byBranch[k]) byBranch[k]={store,branch,qty:0,revenue:0,orders:new Set()};
-      byBranch[k].qty+=Number(l.qty||0);
-      byBranch[k].revenue+=Number(l.price||0)*Number(l.qty||0);
-      if(!seen.has(k)){ byBranch[k].orders.add(x.order.id); seen.add(k); }
-    });
-  });
-  const branchList=Object.values(byBranch).sort((x,y)=>y.revenue-x.revenue);
-  document.getElementById("rReportByBranch").innerHTML = branchList.length
-    ? `<div class="tablewrap"><table><thead><tr><th>المطعم</th><th>الفرع</th><th>الطلبات</th><th>الأصناف المباعة</th><th>مبيعات الأصناف</th></tr></thead><tbody>${
-        branchList.map(x=>`<tr><td>${esc(x.store)}</td><td>${esc(x.branch)}</td><td>${x.orders.size}</td><td>${x.qty}</td><td><strong>${money(x.revenue)}</strong></td></tr>`).join("")
-      }</tbody></table></div><p class="muted">مبيعات الأصناف هنا بدون رسوم التوصيل (التوصيل مش بيتنسب لفرع معين).</p>`
-    : `<p class="muted">لا توجد مبيعات في الفترة دي بعد.</p>`;
-}
-
-/* ---- Settings: users & permissions (same localStorage: talqa_users as admin) ---- */
-const USERS_KEY = "talqa_users";
-const PERM_LABELS = { admin: "أدمن", data_entry: "مدخل بيانات", accountant: "محاسب", developer: "مطور" };
-const SECTION_LABELS = { stats: "الإحصائيات", orders: "الطلبات", items: "الأصناف", categories: "التصنيفات", settings: "الإعدادات", users: "المستخدمون والصلاحيات", locations: "المواقع", zone: "المنطقة", restaurants: "المطاعم", drivers: "السائقون", reports: "التقارير", coupons: "الكوبونات", notifications: "الإشعارات" };
-const ALL_SECTIONS = Object.keys(SECTION_LABELS);
-const DEFAULT_ADMIN_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
-async function hashPassword(pw){
-  try {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
-    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
-  } catch(e) {
-    let h = 5381; for (let i=0;i<pw.length;i++) h = ((h<<5)+h+pw.charCodeAt(i))>>>0;
-    return "djb2:"+h.toString(16);
-  }
-}
-let editingRestUserId = null;
-function loadRestUsers(){
-  try {
-    const raw = localStorage.getItem(USERS_KEY);
-    if (raw) { const u = JSON.parse(raw); if (Array.isArray(u)) {
-      let changed = false;
-      u.forEach(x=>{
-        const perms = (x.permissions||[]).filter(p=>PERM_LABELS[p]);
-        if (perms.length !== (x.permissions||[]).length) changed = true;
-        x.permissions = perms.length ? perms : ["data_entry"];
-        if (x.password) { delete x.password; changed = true; }
-        if (!x.passwordHash && x.username==="admin") { x.passwordHash = DEFAULT_ADMIN_HASH; changed = true; }
-        const vis = Array.isArray(x.visibleSections) ? x.visibleSections.filter(s=>SECTION_LABELS[s]) : null;
-        const nextVis = x.permissions.includes("admin") ? ALL_SECTIONS.slice() : (vis === null ? ALL_SECTIONS.slice() : vis);
-        if (JSON.stringify(nextVis) !== JSON.stringify(x.visibleSections)) changed = true;
-        x.visibleSections = nextVis;
-      });
-      if (changed) localStorage.setItem(USERS_KEY, JSON.stringify(u));
-      return u;
-    } }
-  } catch(e) {}
-  const seed = [{ id: "u1", username: "admin", displayName: "المدير", permissions: ["admin"], visibleSections: ALL_SECTIONS.slice(), passwordHash: DEFAULT_ADMIN_HASH }];
-  try{ localStorage.setItem(USERS_KEY, JSON.stringify(seed)); }catch(e){}
-  return seed;
-}
-function saveRestUsers(users){ localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
-function selectedRestPerms(){ return Array.from(document.querySelectorAll("#rUserPerms input:checked")).map(c=>c.value); }
-function setSelectedRestPerms(perms){
-  document.querySelectorAll("#rUserPerms input").forEach(c=>{ c.checked = perms.includes(c.value); });
-  syncRestAdminVisibility();
-}
-function selectedRestVisibleSections(){
-  if (selectedRestPerms().includes("admin")) return ALL_SECTIONS.slice();
-  return Array.from(document.querySelectorAll("#rUserVisibleSections input:checked")).map(c=>c.value);
-}
-function setRestVisibleSections(list){
-  const vis = Array.isArray(list) ? list : ALL_SECTIONS;
-  document.querySelectorAll("#rUserVisibleSections input").forEach(c=>{ c.checked = vis.includes(c.value); });
-  syncRestAdminVisibility();
-}
-function syncRestAdminVisibility(){
-  const isAdmin = selectedRestPerms().includes("admin");
-  document.querySelectorAll("#rUserVisibleSections input").forEach(c=>{
-    if (isAdmin) c.checked = true;
-    c.disabled = isAdmin;
-  });
-}
-function restUsersMsg(text, ok){
-  const m = document.getElementById("rUsersMsg"); if(!m) return;
-  m.style.color = ok ? "#2b8a3e" : "#c92a2a"; m.textContent = text;
-}
-function renderRestUsers(){
-  const box = document.getElementById("rUserVisibleSections");
-  if (box && !box.children.length) {
-    box.innerHTML = ALL_SECTIONS.map(k=>`<label><input type="checkbox" value="${k}" checked> ${SECTION_LABELS[k]}</label>`).join("");
-    document.querySelectorAll("#rUserPerms input").forEach(c=>c.addEventListener("change", syncRestAdminVisibility));
-  }
-  const users = loadRestUsers();
-  const body = document.getElementById("rUsersBody"); if(!body) return;
-  body.innerHTML = users.length
-    ? users.map(u=>`<tr>
-        <td><strong>${esc(u.username)}</strong></td>
-        <td>${esc(u.displayName||"—")}</td>
-        <td>${(u.permissions||[]).map(p=>`<span class="badge">${PERM_LABELS[p]||esc(p)}</span>`).join(" ") || "—"}</td>
-        <td>${(u.permissions||[]).includes("admin") ? `<span class="badge">الكل (أدمن)</span>` : ((u.visibleSections||[]).map(s=>`<span class="badge">${SECTION_LABELS[s]||esc(s)}</span>`).join(" ") || "لا شيء")}</td>
-        <td><div class="row" style="flex-wrap:nowrap">
-          <button type="button" class="ghost" onclick="editRestUser('${esc(u.id)}')">تعديل</button>
-          <button type="button" class="red" onclick="deleteRestUser('${esc(u.id)}')">حذف</button>
-        </div></td></tr>`).join("")
-    : `<tr><td colspan="5" class="muted">لا يوجد مستخدمون بعد.</td></tr>`;
-}
-async function saveRestUser(){
-  const username = document.getElementById("rUserName").value.trim();
-  const displayName = document.getElementById("rUserDisplay").value.trim();
-  const password = document.getElementById("rUserPassword").value;
-  const permissions = selectedRestPerms();
-  const visibleSections = selectedRestVisibleSections();
-  if (!username) { restUsersMsg("اكتب اسم المستخدم.", false); return; }
-  if (!/^[\u0600-\u06FFA-Za-z0-9._-]+$/.test(username)) { restUsersMsg("اسم المستخدم عربي أو إنجليزي وأرقام و . _ - بس، من غير مسافات.", false); return; }
-  if (!permissions.length) { restUsersMsg("اختار صلاحية واحدة على الأقل.", false); return; }
-  if (!editingRestUserId && !password) { restUsersMsg("اكتب كلمة السر للمستخدم الجديد.", false); return; }
-  const users = loadRestUsers();
-  if (users.find(u=>String(u.username).toLowerCase()===username.toLowerCase() && u.id!==editingRestUserId)) {
-    restUsersMsg("اسم المستخدم ده موجود بالفعل.", false); return;
-  }
-  try {
-    if (editingRestUserId) {
-      const u = users.find(u=>u.id===editingRestUserId);
-      if (!u) { restUsersMsg("المستخدم غير موجود.", false); return; }
-      const adminsAfter = users.filter(x=> x.id===editingRestUserId ? permissions.includes("admin") : (x.permissions||[]).includes("admin")).length;
-      if (!adminsAfter) { restUsersMsg("لازم يفضل أدمن واحد على الأقل.", false); return; }
-      u.username = username; u.displayName = displayName; u.permissions = permissions; u.visibleSections = visibleSections;
-      if (password) u.passwordHash = await hashPassword(password);
-      saveRestUsers(users); cancelEditRestUser(); renderRestUsers();
-      restUsersMsg("تم حفظ تعديل المستخدم ✓", true);
-    } else {
-      users.push({ id: "u"+Date.now(), username, displayName, permissions, visibleSections, passwordHash: await hashPassword(password) });
-      saveRestUsers(users); cancelEditRestUser(); renderRestUsers();
-      restUsersMsg("تمت إضافة المستخدم ✓", true);
-    }
-  } catch(e) { restUsersMsg("مساحة التخزين مليانة — ما اتحفظش المستخدم.", false); }
-}
-function editRestUser(id){
-  const u = loadRestUsers().find(u=>u.id===id); if (!u) return;
-  editingRestUserId = id;
-  document.getElementById("rUserName").value = u.username;
-  document.getElementById("rUserDisplay").value = u.displayName||"";
-  document.getElementById("rUserPassword").value = "";
-  document.getElementById("rUserPassword").placeholder = "سيبها فاضية لو مش هتغيّرها";
-  setSelectedRestPerms(u.permissions||[]);
-  setRestVisibleSections((u.permissions||[]).includes("admin") ? ALL_SECTIONS : (u.visibleSections||ALL_SECTIONS));
-  document.getElementById("rUserSaveBtn").textContent = "حفظ التعديل";
-  document.getElementById("rUserCancelBtn").style.display = "";
-  document.getElementById("sec-settings").scrollIntoView({behavior:"smooth",block:"start"});
-  document.getElementById("rUserName").focus();
-  restUsersMsg("بتعدّل المستخدم: " + u.username, true);
-}
-function cancelEditRestUser(){
-  editingRestUserId = null;
-  document.getElementById("rUserName").value = "";
-  document.getElementById("rUserDisplay").value = "";
-  document.getElementById("rUserPassword").value = "";
-  document.getElementById("rUserPassword").placeholder = "كلمة السر";
-  setSelectedRestPerms([]);
-  setRestVisibleSections(ALL_SECTIONS);
-  document.getElementById("rUserSaveBtn").textContent = "إضافة مستخدم";
-  document.getElementById("rUserCancelBtn").style.display = "none";
-}
-function deleteRestUser(id){
-  const users = loadRestUsers();
-  const u = users.find(u=>u.id===id); if (!u) return;
-  if ((u.permissions||[]).includes("admin") && users.filter(x=>(x.permissions||[]).includes("admin")).length<=1) {
-    restUsersMsg("ما ينفعش تحذف آخر أدمن.", false); return;
-  }
-  if (!confirm("حذف المستخدم «"+u.username+"»؟")) return;
-  saveRestUsers(users.filter(x=>x.id!==id));
-  if (editingRestUserId===id) cancelEditRestUser();
-  renderRestUsers();
-  restUsersMsg("تم حذف المستخدم ✓", true);
-}
-renderRestUsers();
-
-
-function showPanel(name, link, targetId){
-  document.querySelectorAll("[data-panel]").forEach(el=>{ el.hidden = el.getAttribute("data-panel")!==name; });
-  document.querySelectorAll("[data-panel-link]").forEach(a=>a.classList.toggle("active", a.getAttribute("data-panel-link")===name));
-  const target = document.getElementById(targetId || ("sec-"+name));
-  if (target) target.scrollIntoView({behavior:"smooth", block:"start"});
-  try{ history.replaceState(null,"","#"+(targetId||("sec-"+name))); }catch(e){}
-  return false;
-}
-(function(){
-  const h=(location.hash||"").replace("#","");
-  if(h==="sec-items"||h==="formTitle"||h==="sec-myitems"||h==="sec-orders") showPanel("items",null,h);
-  else if(h==="sec-reports") showPanel("reports",null,h);
-  else if(h==="sec-settings") showPanel("settings",null,h);
-  else showPanel("branches",null,"sec-branches");
-})();
-addExtraRow();
-render();
-window.addEventListener("storage", function(e){
-  if(e.key===RESTAURANTS_KEY){ renderStoreOptions(); renderBranchManagement(); }
-  if(e.key===USERS_KEY){ renderRestUsers(); }
-  if(e.key==="talqa_categories"){ CATEGORIES=loadCategories(); renderCategoryOptions(); onStoreChange(); }
-  render();
-});
-</script>
-
-<script>
-/* Firebase sign-in card (shared session via firebase-sync.js) */
 (function(){
   var P="fbRest";
-  function msg(t,ok){ var el=document.getElementById(P+"Msg"); if(el){ el.style.color=ok?"#2b8a3e":"#c92a2a"; el.textContent=t; } }
-  function render(){
-    var a=window.TalqaFirebase && TalqaFirebase.auth;
-    if(a && a.email) msg("مسجل بفاير بيز: "+a.email,true);
-    else if(a && a.isAnonymous) msg("مسجل كزائر مجهول — سجل بحسابك لحماية بياناتك.",false);
+  function msg(t,ok){var el=document.getElementById(P+"Msg");if(el){el.style.color=ok?"#2b8a3e":"#c92a2a";el.textContent=t;}}
+  function renderAuth(){
+    var a=window.TalqaFirebase&&TalqaFirebase.auth;
+    if(a&&a.email)msg("مسجل بفاير بيز: "+a.email,true);
+    else if(a&&a.isAnonymous)msg("مسجل كزائر مجهول — سجل بحسابك لحماية بياناتك.",false);
   }
-  window.addEventListener("talqa-auth-changed",render); render();
+  window.addEventListener("talqa-auth-changed",renderAuth);renderAuth();
   var lb=document.getElementById(P+"LoginBtn");
-  if(lb) lb.addEventListener("click",async function(){
-    var email=document.getElementById(P+"Email").value.trim();
-    var pw=document.getElementById(P+"Password").value;
-    if(!email||!pw){ msg("اكتب الإيميل وكلمة السر.",false); return; }
-    lb.disabled=true; msg("جارٍ تسجيل الدخول…",true);
-    try{ await TalqaFirebase.signIn(email,pw);
-      document.getElementById(P+"Password").value=""; render();
-    }catch(err){ msg((err&&err.message)||"الإيميل أو كلمة السر غلط.",false);
-      document.getElementById(P+"Password").value="";
-    }finally{ lb.disabled=false; }
+  if(lb)lb.addEventListener("click",async function(){
+    var email=document.getElementById(P+"Email").value.trim(),pw=document.getElementById(P+"Password").value;
+    if(!email||!pw){msg("اكتب الإيميل وكلمة السر.",false);return;}
+    lb.disabled=true;msg("جارٍ تسجيل الدخول…",true);
+    try{await TalqaFirebase.signIn(email,pw);document.getElementById(P+"Password").value="";renderAuth();}
+    catch(err){msg((err&&err.message)||"الإيميل أو كلمة السر غلط.",false);document.getElementById(P+"Password").value="";}
+    finally{lb.disabled=false;}
   });
   var ob=document.getElementById(P+"LogoutBtn");
-  if(ob) ob.addEventListener("click",async function(){
-    await TalqaFirebase.signOut(); msg("تم تسجيل الخروج من فاير بيز ✓",true);
-  });
+  if(ob)ob.addEventListener("click",async function(){await TalqaFirebase.signOut();msg("تم تسجيل الخروج من فاير بيز ✓",true);});
 })();
 </script>
 </body></html>

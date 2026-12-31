@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>طلقة — تطبيق الدليفري</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff8f0;color:#212529;direction:rtl}
+<title>طلقة — تطبيق السائق</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff8f0;color:#212529;direction:rtl}
 header{background:linear-gradient(135deg,#e8590c,#f08c00);color:#fff;padding:18px 20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 header h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.92}
 nav{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.2);padding:6px 14px;border-radius:999px;font-weight:600}nav a.active{background:#fff;color:#e8590c}
@@ -20,17 +20,46 @@ label{font-weight:700;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;a
 .cartbar{position:sticky;bottom:14px;background:#212529;color:#fff;border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
 .empty{text-align:center;color:#868e96;padding:36px;background:#fff;border-radius:16px;border:1px dashed #ffd8a8}
 .order{border-inline-start:5px solid #f08c00}.order.delivered{border-inline-start-color:#2b8a3e}.order.rejected{border-inline-start-color:#c92a2a;opacity:.7}
-ul.items{margin:8px 0;padding-inline-start:18px}footer{text-align:center;color:#868e96;padding:24px;font-size:14px}
+ul.items{margin:8px 0;padding-inline-start:18px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.stat{background:#fff;border:1px solid #ffe8cc;border-radius:16px;padding:16px}.stat strong{display:block;font-size:24px;color:#08245B}.stat span{color:#868e96;font-size:14px}.bar{height:12px;background:#f1f3f5;border-radius:999px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:#FF6A00}footer{text-align:center;color:#868e96;padding:24px;font-size:14px}
 .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
 .hub a{text-decoration:none;color:inherit}.hub .card{transition:transform .15s}.hub .card:hover{transform:translateY(-3px)}
 html,body{direction:rtl;text-align:right}
+#loginScreen{display:none;min-height:70vh;align-items:center;justify-content:center;padding:20px}
+body.locked #loginScreen{display:flex}body.locked #appMain{display:none}
+.login-card{background:#fff;border:1px solid #ffe8cc;border-radius:20px;padding:28px;width:min(420px,100%);box-shadow:0 10px 34px rgba(232,89,12,.16)}
+.login-card h2{text-align:center;color:#08245B;margin:4px 0}.login-card .sub{text-align:center;color:#868e96;margin:0 0 18px}
+.login-card button{width:100%;padding:13px;font-size:17px}#loginMsg{font-weight:700;text-align:center;min-height:22px}
 </style></head>
-<body>
-<header><h1>طلقة — الدليفري</h1><p>قبول طلبات التوصيل وتسليمها للعميل</p>
+<body class="locked">
+<header><h1>طلقة — السائق</h1><p>الطلب ومكان العميل وعنوانه وسعره ومكوناته واسم المطعم + البونص والحوافز والتقييم</p>
 <nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a href="restaurant.html">المطاعم</a><a class="active" href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></nav></header>
-<main>
-  <div class="card"><label>اسم المندوب</label>
-    <input id="courierName" placeholder="اسمك كمَندوب توصيل" oninput="localStorage.setItem('talqa_courier',this.value)">
+<div id="loginScreen">
+  <form class="login-card" id="driverLoginForm" autocomplete="on">
+    <h2>دخول السائق</h2>
+    <p class="sub">ادخل باسم المستخدم وكود الموظف وكلمة السر — هتشوف طلباتك والبونص والحوافز والتقييم بتوعك بس.</p>
+    <label for="driverUsername">اسم المستخدم</label>
+    <input id="driverUsername" autocomplete="username" placeholder="اسم مستخدم السائق">
+    <label for="driverCode">كود الموظف</label>
+    <input id="driverCode" autocomplete="off" placeholder="مثال: DRV-001" dir="ltr" style="text-align:left">
+    <label for="driverPassword">كلمة السر</label>
+    <input id="driverPassword" type="password" autocomplete="current-password" placeholder="كلمة السر">
+    <button type="submit" id="driverLoginBtn">دخول</button>
+    <p id="loginMsg" role="status"></p>
+    <p class="muted" style="text-align:center;margin:0">حسابك وكود الموظف بيحددهم الأدمن من «حسابات السائقين» في لوحة التحكم.</p>
+  </form>
+</div>
+<main id="appMain">
+  <div class="card">
+    <div class="row">
+      <div style="flex:0 0 auto"><img id="driverPhotoImg" alt="صورتي" style="display:none;width:72px;height:72px;object-fit:cover;border-radius:50%;border:3px solid #ffd8a8">
+      <span id="driverPhotoFallback" class="badge" style="width:72px;height:72px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:30px">س</span></div>
+      <div><strong id="driverIdentity">—</strong>
+      <p class="muted" id="driverCodeLine" style="margin:4px 0 0"></p>
+      <p style="margin:8px 0 0"><label for="driverPhotoInput" style="color:#e8590c;cursor:pointer;font-weight:700">تغيير صورتي</label>
+      <input id="driverPhotoInput" type="file" accept="image/*" style="display:none" onchange="changeDriverPhoto(this)">
+      <button type="button" class="ghost" id="driverPhotoRemoveBtn" style="display:none;padding:5px 12px" onclick="removeMyDriverPhoto()">حذف الصورة</button></p>
+      <p id="driverPhotoMsg" role="status" style="margin:4px 0 0;font-weight:700"></p></div>
+    <button type="button" class="ghost" style="flex:0 0 auto" onclick="driverLogout()">تسجيل خروج</button></div>
   </div>
 
   <div class="card" style="margin-top:14px">
@@ -46,6 +75,9 @@ html,body{direction:rtl;text-align:right}
     </div>
     <p id="fbDelMsg" role="status"></p>
   </div>
+
+  <h2>البونص والحوافز والتقييم</h2>
+  <div id="performance"></div>
 
   <h2>طلبات جاهزة للتوصيل</h2>
   <div id="available"></div>
@@ -115,44 +147,170 @@ function resetDemo() {
 </script>
 <script src="assets/firebase-config.js?v=20261228-1"></script>
 <script src="assets/firebase-sync.js?v=20261228-3"></script>
+<script src="assets/role-auth.js?v=20261231-2"></script>
 <script>
 let state = loadState();
-document.getElementById("courierName").value = localStorage.getItem("talqa_courier") || "";
-
-function courier(){ return document.getElementById("courierName").value.trim(); }
+let currentDriver=null;
+function courier(){ return currentDriver?currentDriver.displayName:""; }
+function isMine(o){ return TalqaRoleAuth.orderBelongsToDriver(o,currentDriver); }
+function applyAuth(){
+  const session=TalqaRoleAuth.readSession(TalqaRoleAuth.DRIVER_SESSION_KEY);
+  currentDriver=TalqaRoleAuth.validDriverSession(TalqaRoleAuth.loadDrivers(),session);
+  if(!currentDriver&&session)TalqaRoleAuth.clearSession(TalqaRoleAuth.DRIVER_SESSION_KEY);
+  document.body.classList.toggle("locked",!currentDriver);
+  if(currentDriver){
+    document.getElementById("driverIdentity").textContent=currentDriver.displayName+" ("+currentDriver.username+")";
+    const photo=(currentDriver.photo&&TalqaRoleAuth.validDriverPhoto(currentDriver.photo))?currentDriver.photo:"";
+    const pimg=document.getElementById("driverPhotoImg"), pfb=document.getElementById("driverPhotoFallback");
+    if(photo){pimg.src=photo;pimg.style.display="";pfb.style.display="none";}
+    else{pimg.removeAttribute("src");pimg.style.display="none";pfb.style.display="inline-flex";pfb.textContent=(currentDriver.displayName||"س").trim().charAt(0)||"س";}
+    document.getElementById("driverPhotoRemoveBtn").style.display=photo?"":"none";
+    document.getElementById("driverCodeLine").textContent="كود الموظف: "+TalqaRoleAuth.normalizeEmployeeCode(currentDriver.employeeCode)
+      +(TalqaRoleAuth.vehicleLabel(currentDriver.vehicleType)?" — المركبة: "+TalqaRoleAuth.vehicleLabel(currentDriver.vehicleType):"");
+  }
+  return !!currentDriver;
+}
+async function changeDriverPhoto(input){
+  const file=input.files&&input.files[0]; input.value=""; if(!file||!applyAuth())return;
+  const msg=document.getElementById("driverPhotoMsg");
+  try{
+    const photo=await TalqaRoleAuth.processDriverPhoto(file);
+    const result=TalqaRoleAuth.updateDriverPhoto(TalqaRoleAuth.loadDrivers(),currentDriver.id,photo);
+    TalqaRoleAuth.saveDrivers(result.drivers); currentDriver=result.driver; applyAuth();
+    msg.style.color="#2b8a3e"; msg.textContent="تم حفظ صورتك ✓";
+  }catch(e){ msg.style.color="#c92a2a"; msg.textContent=e.message||"ما قدرناش نحفظ الصورة."; }
+}
+function removeMyDriverPhoto(){
+  if(!applyAuth())return;
+  const msg=document.getElementById("driverPhotoMsg");
+  try{
+    const result=TalqaRoleAuth.updateDriverPhoto(TalqaRoleAuth.loadDrivers(),currentDriver.id,"");
+    TalqaRoleAuth.saveDrivers(result.drivers); currentDriver=result.driver; applyAuth();
+    msg.style.color="#2b8a3e"; msg.textContent="تم حذف الصورة ✓";
+  }catch(e){ msg.style.color="#c92a2a"; msg.textContent=e.message||"ما قدرناش نحذف الصورة."; }
+}
+function driverLogout(){
+  TalqaRoleAuth.clearSession(TalqaRoleAuth.DRIVER_SESSION_KEY);
+  currentDriver=null;document.body.classList.add("locked");
+  const pw=document.getElementById("driverPassword");if(pw)pw.value="";
+  const msg=document.getElementById("loginMsg");
+  if(msg){msg.style.color="#2b8a3e";msg.textContent="تم تسجيل الخروج ✓";}
+  document.getElementById("driverUsername").focus();
+}
+document.getElementById("driverLoginForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  const username=document.getElementById("driverUsername").value.trim();
+  const code=document.getElementById("driverCode").value.trim();
+  const password=document.getElementById("driverPassword").value;
+  const msg=document.getElementById("loginMsg"),btn=document.getElementById("driverLoginBtn");
+  if(!username||!code||!password){msg.style.color="#c92a2a";msg.textContent="اكتب اسم المستخدم وكود الموظف وكلمة السر.";return;}
+  btn.disabled=true;
+  try{
+    const driver=await TalqaRoleAuth.authenticateDriver(TalqaRoleAuth.loadDrivers(),username,code,password);
+    document.getElementById("driverPassword").value="";
+    if(!driver){msg.style.color="#c92a2a";msg.textContent="اسم المستخدم أو كود الموظف أو كلمة السر غلط.";return;}
+    TalqaRoleAuth.writeSession(TalqaRoleAuth.DRIVER_SESSION_KEY,TalqaRoleAuth.driverSessionFor(driver));
+    msg.textContent="";render();
+  }finally{btn.disabled=false;}
+});
 function act(id, status){
-  if(status==="assigned" && !courier()){ alert("اكتب اسم المندوب أولًا."); return; }
+  if(!applyAuth()) return;
   state = loadState();
   const o = state.orders.find(o=>o.id===id); if(!o) return;
+  if(status==="assigned" && o.status!=="ready") return;
+  if(status!=="assigned" && !isMine(o)) return;
   o.status = status;
-  if(status==="assigned") o.courier = courier();
+  const now=new Date().toISOString();
+  if(status==="assigned"){ o.courier = courier(); o.courierUsername = currentDriver.username;
+    o.courierCode = TalqaRoleAuth.normalizeEmployeeCode(currentDriver.employeeCode);
+    o.courierId = String(currentDriver.id); o.courierVehicle = currentDriver.vehicleType||""; o.assignedAt=now; }
+  if(status==="picked") o.pickedAt=now;
+  if(status==="delivered") o.deliveredAt=now;
   saveState(state); render();
 }
+function customerLocation(o){
+  const c=o.customer||{};
+  const direct=c.mapsUrl||c.locationUrl||c.location||"";
+  if(/^https?:\/\//i.test(String(direct))) return String(direct);
+  if(c.lat!=null&&c.lng!=null) return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(c.lat+","+c.lng);
+  const q=[c.address,c.area,c.district,c.city,"مصر"].filter(Boolean).join("، ");
+  return q?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q):"";
+}
+function extrasText(l){
+  const ex=Array.isArray(l.extras)?l.extras:[];
+  const names=ex.map(e=>typeof e==="string"?e:(e&&e.name)||"").filter(Boolean);
+  return names.length?`<br><span class="muted">إضافات: ${esc(names.join("، "))}</span>`:"";
+}
+function restaurantNames(o){
+  return [...new Set((o.lines||[]).map(l=>l.store).filter(Boolean))].join("، ")||"—";
+}
 function orderCard(o, buttons){
+  const c=o.customer||{}, loc=customerLocation(o);
+  const itemsTotal=(o.lines||[]).reduce((s,l)=>s+Number(l.price||0)*Number(l.qty||0),0);
   return `<div class="card order ${o.status}" style="margin-bottom:12px">
-    <div class="row"><strong>طلب ${o.id}</strong>
-    <span class="badge ${o.status==="delivered"?"done":""}">${STATUS[o.status]}</span>
-    <span class="price">رسوم التوصيل: ${money(o.deliveryFee)}</span></div>
-    <ul class="items">${o.lines.map(l=>`<li>${esc(l.name)} × ${l.qty} — الاستلام من: ${esc(l.store)}</li>`).join("")}</ul>
-    <p class="muted">التسليم إلى: ${esc(o.customer.name)} — ${esc(o.customer.phone)} — ${esc(o.customer.address)}
-    <br>المبلغ المطلوب من العميل: <strong>${money(o.total)}</strong>${o.courier?" — المندوب: "+esc(o.courier):""}</p>
+    <div class="row"><strong>طلب ${esc(o.id)}</strong>
+    <span class="badge ${o.status==="delivered"?"done":""}">${esc(STATUS[o.status]||o.status)}</span>
+    <span class="price">سعر الطلب: ${money(o.total)}</span></div>
+    <p><strong>المطعم:</strong> ${esc(restaurantNames(o))}</p>
+    <p><strong>مكونات الطلب:</strong></p>
+    <ul class="items">${(o.lines||[]).map(l=>`<li>${esc(l.name)} × ${esc(l.qty)} — ${money(Number(l.price||0)*Number(l.qty||0))} — الاستلام من: ${esc(l.store)}${l.branchName?" — فرع "+esc(l.branchName):""}${extrasText(l)}</li>`).join("")}</ul>
+    <p class="muted">الأصناف ${money(itemsTotal)} + توصيل ${money(o.deliveryFee)} = <strong>${money(o.total)}</strong> مطلوب من العميل</p>
+    <p><strong>العميل:</strong> ${esc(c.name||"")} — ${esc(c.phone||"")}<br>
+    <strong>مكان العميل / العنوان:</strong> ${esc(c.address||"—")}${c.notes?"<br>ملاحظات: "+esc(c.notes):""}</p>
+    ${loc?`<p><a href="${esc(loc)}" target="_blank" rel="noopener">فتح مكان العميل على الخريطة</a></p>`:""}
+    ${o.courier?`<p class="muted">المندوب: ${esc(o.courier)}${o.courierCode?" — كود الموظف: "+esc(o.courierCode):""}${TalqaRoleAuth.vehicleLabel(o.courierVehicle)?" — المركبة: "+esc(TalqaRoleAuth.vehicleLabel(o.courierVehicle)):""}</p>`:""}
     <div class="row">${buttons}</div></div>`;
 }
+function driverSettings(){
+  try{return JSON.parse(localStorage.getItem("talqa_settings")||"{}")||{};}catch(e){return{};}
+}
+function sameDay(iso){if(!iso)return false;const d=new Date(iso),n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();}
+function sameMonth(iso){if(!iso)return false;const d=new Date(iso),n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth();}
+function renderPerformance(doneAll){
+  const name=courier(),el=document.getElementById("performance");if(!el)return;
+  const mine=currentDriver?doneAll.filter(o=>isMine(o)):[];
+  const today=mine.filter(o=>sameDay(o.deliveredAt||o.createdAt));
+  const month=mine.filter(o=>sameMonth(o.deliveredAt||o.createdAt));
+  const feesToday=today.reduce((s,o)=>s+Number(o.deliveryFee||0),0);
+  const feesMonth=month.reduce((s,o)=>s+Number(o.deliveryFee||0),0);
+  const set=driverSettings();
+  const bonusPerOrder=Number(set.driverBonusPerOrder||0);
+  const bonusToday=bonusPerOrder>0?today.length*bonusPerOrder:null;
+  const bonusMonth=bonusPerOrder>0?month.length*bonusPerOrder:null;
+  const target=Number(set.driverIncentiveTargetOrders||0);
+  const incentiveAmount=Number(set.driverIncentiveAmount||0);
+  const progress=target>0?Math.min(100,Math.round(month.length/target*100)):null;
+  const ratings=mine.map(o=>Number(o.driverRating!=null?o.driverRating:o.rating)).filter(r=>Number.isFinite(r)&&r>0);
+  const avg=ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:null;
+  const stars=avg==null?"لا تقييمات بعد":"★".repeat(Math.round(avg))+"☆".repeat(5-Math.round(avg))+" "+avg.toLocaleString("ar-EG",{maximumFractionDigits:1})+" / ٥";
+  el.innerHTML=!name
+    ? `<div class="empty">سجل دخولك عشان يظهر البونص والحوافز والتقييم بتوعك.</div>`
+    : `<div class="grid2">
+      <div class="stat"><span>طلبات مسلّمة اليوم</span><strong>${today.length}</strong><span>رسوم توصيل اليوم ${money(feesToday)}</span></div>
+      <div class="stat"><span>طلبات مسلّمة الشهر</span><strong>${month.length}</strong><span>رسوم توصيل الشهر ${money(feesMonth)}</span></div>
+      <div class="stat"><span>البونص</span><strong>${bonusToday==null?"لسه ما اتحددش":money(bonusToday)}</strong><span>${bonusToday==null?"الإدارة لسه ما حددتش بونص لكل طلب":("اليوم — وبونص الشهر "+money(bonusMonth)+" ("+money(bonusPerOrder)+" لكل طلب)")}</span></div>
+      <div class="stat"><span>الحوافز</span><strong>${target>0?(month.length+" / "+target+" طلب"):"لسه ما اتحددتش"}</strong><span>${target>0?((incentiveAmount>0?"حافز "+money(incentiveAmount)+" عند إكمال الهدف — ":"")+"أنجزت "+progress+"٪ من هدف الشهر"):"الإدارة لسه ما حددتش هدف الحافز الشهري"}</span>${target>0?`<div class="bar"><i style="width:${progress}%"></i></div>`:""}</div>
+      <div class="stat"><span>تقييمي</span><strong>${stars}</strong><span>${ratings.length?("من "+ratings.length+" تقييم"):"هيظهر بعد ما العملاء يقيّموا التوصيل"}</span></div>
+    </div>`;
+}
 function render(){
+  if(!applyAuth()) return;
   state = loadState();
   const avail = state.orders.filter(o=>o.status==="ready");
-  const mine  = state.orders.filter(o=>["assigned","picked"].includes(o.status));
-  const done  = state.orders.filter(o=>o.status==="delivered");
+  const mine  = state.orders.filter(o=>["assigned","picked"].includes(o.status)&&isMine(o));
+  const doneAll  = state.orders.filter(o=>o.status==="delivered");
+  const done  = doneAll.filter(o=>isMine(o));
+  renderPerformance(doneAll);
 
   document.getElementById("available").innerHTML = avail.length
     ? avail.map(o=>orderCard(o,
-        `<button class="green" onclick="act('${o.id}','assigned')">قبول التوصيل</button>`)).join("")
+        `<button class="green" onclick="act('${esc(o.id)}','assigned')">قبول التوصيل</button>`)).join("")
     : `<div class="empty">لا توجد طلبات جاهزة الآن — تظهر هنا بعد أن يجهزها المطعم.</div>`;
 
   document.getElementById("mine").innerHTML = mine.length
     ? mine.map(o=>orderCard(o, o.status==="assigned"
-        ? `<button onclick="act('${o.id}','picked')">استلمت الطلب من المحل</button>`
-        : `<button class="green" onclick="act('${o.id}','delivered')">تم التسليم للعميل</button>`)).join("")
+        ? `<button onclick="act('${esc(o.id)}','picked')">استلمت الطلب من المحل</button>`
+        : `<button class="green" onclick="act('${esc(o.id)}','delivered')">تم التسليم للعميل</button>`)).join("")
     : `<div class="empty">لا توجد طلبات حالية معك.</div>`;
 
   document.getElementById("done").innerHTML = done.length
@@ -160,7 +318,7 @@ function render(){
     : `<div class="empty">لم يتم توصيل أي طلب بعد.</div>`;
 
   document.getElementById("earnings").textContent =
-    money(done.reduce((s,o)=>s+o.deliveryFee,0));
+    money(done.reduce((s,o)=>s+Number(o.deliveryFee||0),0));
 }
 render();
 window.addEventListener("storage", render);

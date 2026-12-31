@@ -1,0 +1,9 @@
+{
+  "android": {
+    "backgroundColor": "#fff8f0"
+  },
+  "appId": "com.talqa.egypt.driver",
+  "appName": "طلقة سائق",
+  "backgroundColor": "#fff8f0",
+  "webDir": "www"
+}
