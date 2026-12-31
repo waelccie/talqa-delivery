@@ -1,0 +1,88 @@
+name: Build Talqa driver Android (signed release AAB)
+
+# Manual only. Signing key lives ONLY in GitHub Actions secrets of
+# waelccie/talqa-delivery (set by Wael himself), never in the repo:
+#   DRIVER_KEYSTORE_BASE64   base64 of the driver-app upload keystore (.jks)
+#   DRIVER_KEYSTORE_PASSWORD
+#   DRIVER_KEY_ALIAS
+#   DRIVER_KEY_PASSWORD
+# Play App Signing: this is the UPLOAD key; Google holds the app signing key.
+# Package: com.talqa.egypt.driver
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "versionCode (integer, must increase each upload)"
+        required: true
+        default: "1"
+      version_name:
+        description: "versionName"
+        required: true
+        default: "1.0"
+
+jobs:
+  build-release-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: driver-app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v4
+
+      - name: Fail early if signing secrets are missing
+        env:
+          KS: ${{ secrets.DRIVER_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KS" ]; then
+            echo "::error::DRIVER_KEYSTORE_BASE64 secret is not set. Add the 4 signing secrets in repo Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Decode upload keystore (runner only, never committed)
+        env:
+          KS: ${{ secrets.DRIVER_KEYSTORE_BASE64 }}
+        run: echo "$KS" | base64 -d > "$RUNNER_TEMP/driver-upload-keystore.jks"
+
+      - name: Install Capacitor and sync web app
+        working-directory: driver-app
+        run: |
+          npm ci
+          npm run sync
+
+      - name: Set version from workflow inputs
+        env:
+          VC: ${{ inputs.version_code }}
+          VN: ${{ inputs.version_name }}
+        run: |
+          python3 - <<'PYEOF'
+          import os, re, pathlib
+          p = pathlib.Path("driver-app/android/app/build.gradle")
+          s = p.read_text()
+          s = re.sub(r"versionCode \d+", f"versionCode {os.environ['VC']}", s)
+          s = re.sub(r'versionName "[^"]*"', f'versionName "{os.environ["VN"]}"', s)
+          p.write_text(s)
+          print("version set to", os.environ["VC"], os.environ["VN"])
+          PYEOF
+
+      - name: Build signed release AAB
+        working-directory: driver-app/android
+        env:
+          TALQA_KEYSTORE_PATH: ${{ runner.temp }}/driver-upload-keystore.jks
+          TALQA_KEYSTORE_PASSWORD: ${{ secrets.DRIVER_KEYSTORE_PASSWORD }}
+          TALQA_KEY_ALIAS: ${{ secrets.DRIVER_KEY_ALIAS }}
+          TALQA_KEY_PASSWORD: ${{ secrets.DRIVER_KEY_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew bundleRelease
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: talqa-driver-release-aab
+          path: driver-app/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
