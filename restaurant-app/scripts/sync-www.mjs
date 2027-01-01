@@ -10,8 +10,8 @@ mkdirSync(www, { recursive: true });
 let html = readFileSync(join(root, 'restaurant.html'), 'utf8');
 // Inside this app there are no customer/admin/other-role pages: drop cross-app links.
 html = html.replace(/<nav>[\s\S]*?<\/nav>/, '');
-html = html.replace(/<a href="(?:index|customer|admin|restaurant|delivery)\.html"[^>]*>[^<]*<\/a>/g, '');
-html = html.replace('<title>طلقة — تطبيق المطاعم</title>', '<title>طلقة مطعم</title>');
+html = html.replace(/<a\b[^>]*href="(?:index|customer|admin|restaurant|cashier|delivery)\.html"[^>]*>[^<]*<\/a>/g, '');
+html = html.replace('<title>طلقة — صفحة المطعم</title>', '<title>طلقة مطعم</title>');
 writeFileSync(join(www, 'index.html'), html);
 cpSync(join(root, 'assets'), join(www, 'assets'), { recursive: true });
 for (const f of ['hadramawt-seed.js','restaurant-logos.js']) { const u=join(www,'assets',f); if(existsSync(u)) rmSync(u); }

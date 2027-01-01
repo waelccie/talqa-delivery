@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلقة — كاشير المطعم</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#F3F4F6;color:#212529;direction:rtl}
+header{background:#08245B;color:#fff;padding:18px 20px;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.92}
+nav{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.16);padding:6px 14px;border-radius:999px;font-weight:600}nav a.active{background:#FF6A00}
+main{max-width:1000px;margin:0 auto;padding:18px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.badge{display:inline-block;background:#fff4e6;color:#d9480f;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.badge.done{background:#ebfbee;color:#2b8a3e}.badge.bad{background:#fff5f5;color:#c92a2a}
+.price{color:#FF6A00;font-weight:800;font-size:19px}.muted{color:#868e96;font-size:14px}
+button{background:#FF6A00;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-family:inherit}
+button.green{background:#2b8a3e}button.red{background:#c92a2a}button.ghost{background:#fff;color:#FF6A00;border:1px solid #FF6A00}
+input,select{width:100%;padding:11px;border:1px solid #dee2e6;border-radius:10px;font-family:inherit;margin:4px 0 10px;background:#fff}
+label{font-weight:700;font-size:14px}ul.items{margin:8px 0;padding-inline-start:18px}
+.empty{text-align:center;color:#868e96;padding:32px;background:#fff;border-radius:16px;border:1px dashed #ffd8a8}
+.order{border-inline-start:5px solid #FFB000}.order.delivered{border-inline-start-color:#2b8a3e}.order.rejected{border-inline-start-color:#c92a2a;opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px}.stat strong{display:block;font-size:24px;color:#08245B}.stat span{color:#868e96;font-size:14px}
+.diff-ok{color:#2b8a3e;font-weight:800}.diff-bad{color:#c92a2a;font-weight:800}
+details.card summary{cursor:pointer;font-weight:800;color:#08245B}
+footer{text-align:center;color:#868e96;padding:20px;font-size:14px}
+#loginScreen{display:none;min-height:70vh;align-items:center;justify-content:center;padding:20px}
+body.locked #loginScreen{display:flex}body.locked #appMain{display:none}
+.login-card{background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:28px;width:min(420px,100%);box-shadow:0 10px 34px rgba(8,36,91,.14)}
+.login-card h2{text-align:center;color:#08245B;margin:4px 0}.login-card .sub{text-align:center;color:#868e96;margin:0 0 18px}
+.login-card button{width:100%;padding:13px;font-size:17px}#loginMsg{font-weight:700;text-align:center;min-height:22px}
+</style></head>
+<body class="locked">
+<header><h1>طلقة — كاشير المطعم</h1><p>الطلبات فقط + موازنة آخر اليوم</p>
+<nav><a href="index.html">الرئيسية</a><a href="customer.html">العميل</a><a href="restaurant.html">المطعم</a><a class="active" href="cashier.html">الكاشير</a><a href="delivery.html">الدليفري</a><a href="admin.html">الأدمن</a></nav></header>
+<div id="loginScreen">
+  <form class="login-card" id="cashierLoginForm" autocomplete="on">
+    <h2>دخول كاشير المطعم</h2>
+    <p class="sub">ادخل باسم مستخدم الكاشير وكلمة سره — هتشوف طلبات مطعمك وموازنة آخر اليوم بس. دي مش صفحة المطعم.</p>
+    <label for="cashierUsername">اسم المستخدم</label>
+    <input id="cashierUsername" autocomplete="username" placeholder="اسم مستخدم الكاشير">
+    <label for="cashierPassword">كلمة السر</label>
+    <input id="cashierPassword" type="password" autocomplete="current-password" placeholder="كلمة السر">
+    <button type="submit" id="cashierLoginBtn">دخول</button>
+    <p id="loginMsg" role="status"></p>
+    <p class="muted" style="text-align:center;margin:0">بيانات الكاشير بيحددها الأدمن من بيانات المطعم في لوحة التحكم.<br><a href="restaurant.html">دخول المطعم (صفحة المطعم)</a></p>
+  </form>
+</div>
+<main id="appMain">
+  <div class="card">
+    <div class="row"><div><strong id="cashierIdentity">—</strong>
+    <p class="muted" style="margin:4px 0 0">الكاشير يشوف طلبات مطعمه بس.</p></div>
+    <button type="button" class="ghost" style="flex:0 0 auto" onclick="cashierLogout()">تسجيل خروج</button></div>
+  </div>
+
+  <h2>الطلبات</h2>
+  <div id="orders"></div>
+
+  <h2>موازنة آخر اليوم</h2>
+  <div class="grid" id="eodStats"></div>
+  <div class="card" style="margin-top:14px">
+    <p class="muted" style="margin-top:0">توتال البيع = قيمة أصناف المطعم في طلبات اليوم المسلّمة. رسوم التوصيل منفصلة ومش داخلة في توتال بيع المطعم.</p>
+    <label for="counted">المبلغ المعدود في الدرج (ج.م)</label>
+    <input id="counted" type="number" min="0" step="0.01" inputmode="decimal" placeholder="اكتب المبلغ المعدود" oninput="renderEod()">
+    <p id="balanceResult" role="status"></p>
+    <div class="row">
+      <button type="button" class="green" onclick="closeDay()">إقفال اليوم وحفظ الموازنة</button>
+    </div>
+    <p id="closeMsg" role="status"></p>
+    <div id="lastClosing"></div>
+  </div>
+
+  <details class="card">
+    <summary>تسجيل الدخول بفاير بيز</summary>
+    <p class="muted">حساب المطعم لحماية البيانات. الجلسة محفوظة ومتشاركة بين الصفحات.</p>
+    <div class="row">
+      <div><label for="fbRestEmail">الإيميل</label><input id="fbRestEmail" type="email" autocomplete="username" placeholder="restaurant@example.com" dir="ltr" style="text-align:left"></div>
+      <div><label for="fbRestPassword">كلمة السر</label><input id="fbRestPassword" type="password" autocomplete="current-password" placeholder="كلمة السر"></div>
+    </div>
+    <div class="row">
+      <button type="button" id="fbRestLoginBtn">دخول بفاير بيز</button>
+      <button type="button" class="ghost" id="fbRestLogoutBtn">تسجيل خروج فاير بيز</button>
+    </div>
+    <p id="fbRestMsg" role="status"></p>
+  </details>
+</main>
+<footer>طلقة Talqa — كاشير المطعم</footer>
+<script src="assets/role-auth.js?v=20270101-1"></script>
+<script>
+const TALQA_KEY="talqa_state_v1";
+const STATUS={new:"جديد — بانتظار قبول المطعم",accepted:"المطعم قبل الطلب",preparing:"قيد التحضير",ready:"جاهز — بانتظار مندوب",assigned:"المندوب قبل التوصيل",picked:"المندوب استلم وفي الطريق",delivered:"تم التوصيل",rejected:"مرفوض من المطعم"};
+function loadState(){try{const r=localStorage.getItem(TALQA_KEY);if(r)return JSON.parse(r);}catch(e){}return{items:[],orders:[],seq:1000};}
+function saveState(s){localStorage.setItem(TALQA_KEY,JSON.stringify(s));}
+function money(n){return Number(n||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function loadRestaurants(){try{const a=JSON.parse(localStorage.getItem("talqa_restaurants")||"[]");return Array.isArray(a)?a:[];}catch(e){return[];}}
+let state=loadState();
+
+let currentRest=null;
+function selectedRest(){return currentRest;}
+function renderRestOptions(){
+  const el=document.getElementById("cashierIdentity");
+  if(el&&currentRest){const creds=TalqaRoleAuth.cashierCredentials(currentRest);el.textContent=currentRest.name+(currentRest.district?" — "+currentRest.district:"")+" (كاشير: "+(creds?creds.username:"")+")";}
+}
+function applyAuth(){
+  const session=TalqaRoleAuth.readSession(TalqaRoleAuth.CASHIER_SESSION_KEY);
+  currentRest=TalqaRoleAuth.validCashierSession(loadRestaurants(),session);
+  if(!currentRest&&session)TalqaRoleAuth.clearSession(TalqaRoleAuth.CASHIER_SESSION_KEY);
+  document.body.classList.toggle("locked",!currentRest);
+  return !!currentRest;
+}
+function cashierLogout(){
+  TalqaRoleAuth.clearSession(TalqaRoleAuth.CASHIER_SESSION_KEY);
+  currentRest=null;document.body.classList.add("locked");
+  const pw=document.getElementById("cashierPassword");if(pw)pw.value="";
+  const msg=document.getElementById("loginMsg");
+  if(msg){msg.style.color="#2b8a3e";msg.textContent="تم تسجيل الخروج ✓";}
+  document.getElementById("cashierUsername").focus();
+}
+document.getElementById("cashierLoginForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  const username=document.getElementById("cashierUsername").value.trim();
+  const password=document.getElementById("cashierPassword").value;
+  const msg=document.getElementById("loginMsg"),btn=document.getElementById("cashierLoginBtn");
+  if(!username||!password){msg.style.color="#c92a2a";msg.textContent="اكتب اسم المستخدم وكلمة السر.";return;}
+  btn.disabled=true;
+  try{
+    const rest=await TalqaRoleAuth.authenticateCashier(loadRestaurants(),username,password);
+    document.getElementById("cashierPassword").value="";
+    if(!rest){msg.style.color="#c92a2a";msg.textContent="اسم المستخدم أو كلمة السر غلط.";return;}
+    TalqaRoleAuth.writeSession(TalqaRoleAuth.CASHIER_SESSION_KEY,TalqaRoleAuth.cashierSessionFor(rest));
+    msg.textContent="";render();
+  }finally{btn.disabled=false;}
+});
+function lineMatches(l,rest){return !rest||(l.restaurantId&&String(l.restaurantId)===String(rest.id))||l.store===rest.name;}
+function orderEntries(rest){
+  return (state.orders||[]).map(o=>({order:o,lines:(o.lines||[]).filter(l=>lineMatches(l,rest))})).filter(x=>x.lines.length);
+}
+function linesTotal(lines){return lines.reduce((s,l)=>s+Number(l.price||0)*Number(l.qty||0),0);}
+function extrasText(l){
+  const ex=Array.isArray(l.extras)?l.extras:[];
+  return ex.length?"<br><span class='muted'>إضافات: "+ex.map(e=>esc(typeof e==="string"?e:(e.name||""))).filter(Boolean).join("، ")+"</span>":"";
+}
+function setOrderStatus(id,status){
+  if(!applyAuth())return;
+  state=loadState();
+  const o=(state.orders||[]).find(x=>x.id===id);if(!o)return;
+  if(!(o.lines||[]).some(l=>lineMatches(l,currentRest)))return;
+  o.status=status;
+  if(status==="delivered"&&!o.deliveredAt)o.deliveredAt=new Date().toISOString();
+  saveState(state);render();
+}
+function isToday(iso){
+  if(!iso)return false;const d=new Date(iso),n=new Date();
+  return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
+}
+function eodData(){
+  const rest=selectedRest(),entries=orderEntries(rest);
+  const todayDelivered=entries.filter(x=>x.order.status==="delivered"&&isToday(x.order.deliveredAt||x.order.createdAt));
+  const todayAll=entries.filter(x=>isToday(x.order.createdAt));
+  const sales=todayDelivered.reduce((s,x)=>s+linesTotal(x.lines),0);
+  const delivery=todayDelivered.reduce((s,x)=>s+Number(x.order.deliveryFee||0),0);
+  const pending=entries.filter(x=>!["delivered","rejected"].includes(x.order.status));
+  return{rest,sales,delivery,deliveredCount:todayDelivered.length,
+    todayCount:todayAll.length,rejectedCount:todayAll.filter(x=>x.order.status==="rejected").length,
+    pendingCount:pending.length,pendingValue:pending.reduce((s,x)=>s+linesTotal(x.lines),0)};
+}
+function renderEod(){
+  const d=eodData();
+  document.getElementById("eodStats").innerHTML=
+    `<div class="stat"><span>توتال بيع اليوم (مسلّم)</span><strong>${money(d.sales)}</strong><span>${d.deliveredCount} طلب مسلّم</span></div>
+     <div class="stat"><span>طلبات اليوم كلها</span><strong>${d.todayCount}</strong><span>منها مرفوض: ${d.rejectedCount}</span></div>
+     <div class="stat"><span>طلبات لسه شغالة</span><strong>${d.pendingCount}</strong><span>قيمتها ${money(d.pendingValue)}</span></div>
+     <div class="stat"><span>رسوم توصيل اليوم (منفصلة)</span><strong>${money(d.delivery)}</strong><span>مش داخلة في بيع المطعم</span></div>`;
+  const raw=document.getElementById("counted").value.trim();
+  const el=document.getElementById("balanceResult");
+  if(raw===""){el.textContent="اكتب المبلغ المعدود عشان تطلع الموازنة.";el.className="muted";}
+  else{
+    const counted=Number(raw),diff=counted-d.sales;
+    if(!Number.isFinite(counted)||counted<0){el.textContent="المبلغ المعدود مش صحيح.";el.className="diff-bad";}
+    else if(Math.abs(diff)<0.005){el.textContent="الموازنة مظبوطة ✓ — المعدود = توتال البيع "+money(d.sales);el.className="diff-ok";}
+    else if(diff<0){el.textContent="في عجز "+money(Math.abs(diff))+" — المعدود أقل من توتال البيع.";el.className="diff-bad";}
+    else{el.textContent="في زيادة "+money(diff)+" — المعدود أكبر من توتال البيع.";el.className="diff-bad";}
+  }
+  renderLastClosing();
+}
+function closings(){try{const a=JSON.parse(localStorage.getItem("talqa_cashier_closings")||"[]");return Array.isArray(a)?a:[];}catch(e){return[];}}
+function closeDay(){
+  const d=eodData(),raw=document.getElementById("counted").value.trim(),msg=document.getElementById("closeMsg");
+  if(raw===""){msg.textContent="اكتب المبلغ المعدود الأول.";msg.className="diff-bad";return;}
+  const counted=Number(raw);
+  if(!Number.isFinite(counted)||counted<0){msg.textContent="المبلغ المعدود مش صحيح.";msg.className="diff-bad";return;}
+  if(!d.rest)return;
+  const rec={date:new Date().toISOString(),restaurantId:String(d.rest.id),restaurantName:d.rest.name,cashierUsername:(TalqaRoleAuth.cashierCredentials(d.rest)||{}).username||"",
+    sales:d.sales,delivery:d.delivery,deliveredCount:d.deliveredCount,counted:counted,diff:counted-d.sales};
+  const all=closings();all.push(rec);
+  try{localStorage.setItem("talqa_cashier_closings",JSON.stringify(all));}
+  catch(e){msg.textContent="مساحة التخزين مليانة — الموازنة ما اتحفظتش.";msg.className="diff-bad";return;}
+  msg.textContent="اتقفل اليوم واتحفظت الموازنة ✓";msg.className="diff-ok";
+  renderLastClosing();
+}
+function renderLastClosing(){
+  const rest=selectedRest(),all=rest?closings().filter(c=>c.restaurantId===String(rest.id)):[];
+  const last=all[all.length-1],el=document.getElementById("lastClosing");
+  if(!el)return;
+  el.innerHTML=last?`<p class="muted">آخر إقفال محفوظ: ${esc(last.restaurantName)} — ${new Date(last.date).toLocaleString("ar-EG")}<br>
+    بيع ${money(last.sales)} — معدود ${money(last.counted)} — الفرق ${money(last.diff)} (${last.deliveredCount} طلب مسلّم)</p>`:"";
+}
+function render(){
+  if(!applyAuth())return;
+  state=loadState();renderRestOptions();
+  const rest=selectedRest(),entries=orderEntries(rest);
+  const active=entries.filter(x=>!["delivered","rejected"].includes(x.order.status));
+  const todayDone=entries.filter(x=>["delivered","rejected"].includes(x.order.status)&&isToday(x.order.deliveredAt||x.order.createdAt));
+  const actionable={new:[["accepted","قبول الطلب","green"],["rejected","رفض","red"]],
+    accepted:[["preparing","بدء التحضير",""]],preparing:[["ready","جاهز للتوصيل","green"]]};
+  const card=x=>{
+    const o=x.order;
+    return `<div class="card order ${esc(o.status)}">
+      <div class="row"><strong>طلب ${esc(o.id)}</strong>
+      <span class="badge ${o.status==="delivered"?"done":o.status==="rejected"?"bad":""}">${esc(STATUS[o.status]||o.status)}</span>
+      <span class="price">${money(linesTotal(x.lines))}</span></div>
+      <ul class="items">${x.lines.map(l=>`<li>${esc(l.name)} × ${esc(l.qty)} — ${money(Number(l.price||0)*Number(l.qty||0))}${l.branchName?" — فرع "+esc(l.branchName):""}${extrasText(l)}</li>`).join("")}</ul>
+      <p class="muted">العميل: ${esc(o.customer?.name||"")} — ${esc(o.customer?.phone||"")} — ${esc(o.customer?.address||"")}
+      ${o.customer?.notes?"<br>ملاحظات: "+esc(o.customer.notes):""}
+      ${o.createdAt?"<br>"+new Date(o.createdAt).toLocaleString("ar-EG"):""}</p>
+      <div class="row">${(actionable[o.status]||[]).map(([s,label,cls])=>`<button class="${cls}" onclick="setOrderStatus('${esc(o.id)}','${s}')">${label}</button>`).join("")}</div>
+    </div>`;
+  };
+  document.getElementById("orders").innerHTML=
+    (active.length?active.map(card).join(""):'<div class="empty">لا توجد طلبات شغالة دلوقتي.</div>')
+    +(todayDone.length?'<h3>طلبات اليوم المنتهية</h3>'+todayDone.map(card).join(""):"");
+  renderEod();
+}
+render();
+window.addEventListener("storage",render);
+</script>
+<script src="assets/firebase-config.js?v=20261228-1"></script>
+<script src="assets/firebase-sync.js?v=20261228-3"></script>
+<script>
+(function(){
+  var P="fbRest";
+  function msg(t,ok){var el=document.getElementById(P+"Msg");if(el){el.style.color=ok?"#2b8a3e":"#c92a2a";el.textContent=t;}}
+  function renderAuth(){
+    var a=window.TalqaFirebase&&TalqaFirebase.auth;
+    if(a&&a.email)msg("مسجل بفاير بيز: "+a.email,true);
+    else if(a&&a.isAnonymous)msg("مسجل كزائر مجهول — سجل بحسابك لحماية بياناتك.",false);
+  }
+  window.addEventListener("talqa-auth-changed",renderAuth);renderAuth();
+  var lb=document.getElementById(P+"LoginBtn");
+  if(lb)lb.addEventListener("click",async function(){
+    var email=document.getElementById(P+"Email").value.trim(),pw=document.getElementById(P+"Password").value;
+    if(!email||!pw){msg("اكتب الإيميل وكلمة السر.",false);return;}
+    lb.disabled=true;msg("جارٍ تسجيل الدخول…",true);
+    try{await TalqaFirebase.signIn(email,pw);document.getElementById(P+"Password").value="";renderAuth();}
+    catch(err){msg((err&&err.message)||"الإيميل أو كلمة السر غلط.",false);document.getElementById(P+"Password").value="";}
+    finally{lb.disabled=false;}
+  });
+  var ob=document.getElementById(P+"LogoutBtn");
+  if(ob)ob.addEventListener("click",async function(){await TalqaFirebase.signOut();msg("تم تسجيل الخروج من فاير بيز ✓",true);});
+})();
+</script>
+</body></html>
