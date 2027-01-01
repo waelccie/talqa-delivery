@@ -77,6 +77,9 @@ body{padding-inline-start:var(--sidebar-w)}
 .sidebar li.open .sublinks{display:block}
 .sidebar .sublinks a{padding:9px 20px 9px 14px;padding-inline-start:54px;font-size:14.5px;font-weight:600;opacity:.95}
 .sidebar .sublinks a::before{content:"•";color:#f08c00;font-weight:900}
+.sidebar .country-links{list-style:none;margin:0;padding:0;background:rgba(255,255,255,.05)}
+.sidebar .sublinks .country-links a{padding-inline-start:74px;font-size:13px;line-height:1.45;font-weight:700;opacity:1}
+.sidebar .sublinks .country-links a::before{content:"–";color:#f08c00;font-weight:900}
 main{scroll-margin-top:110px}
 main h2,main h3{scroll-margin-top:120px}
 #placeholderSection{display:none}
@@ -125,7 +128,7 @@ body.locked #loginScreen{display:flex}
   </div>
 </div>
 <aside class="sidebar" aria-label="القائمة الجانبية"><div class="brand"><strong>طلقة</strong><span>لوحة تحكم الأدمن</span></div><ul>
-<li class="has-sublinks" id="sidebarZone"><a href="#" aria-expanded="false" onclick="return sidebarToggleZone(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="lbl">المنطقة</span><span class="chev">›</span></a><ul class="sublinks"><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-country')"><span class="lbl">الدولة</span></a></li><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-governorates')"><span class="lbl">المحافظات</span></a></li><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-districts')"><span class="lbl">الأحياء</span></a></li></ul></li>
+<li class="has-sublinks" id="sidebarZone"><a href="#" aria-expanded="false" onclick="return sidebarToggleZone(event,this)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="lbl">المنطقة</span><span class="chev">›</span></a><ul class="sublinks"><li class="sidebar-country"><a href="#" onclick="return sidebarGo(event,this,'sec-loc-country')"><span class="lbl">الدولة</span></a><ul class="country-links"><li><a href="#" onclick="return sidebarGoCountry(event,this,'SA')"><span class="lbl">المملكة العربية السعودية</span></a></li><li><a href="#" onclick="return sidebarGoCountry(event,this,'EG')"><span class="lbl">جمهورية مصر العربية</span></a></li></ul></li><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-governorates')"><span class="lbl">المحافظات</span></a></li><li><a href="#" onclick="return sidebarGo(event,this,'sec-loc-districts')"><span class="lbl">الأحياء</span></a></li></ul></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-users')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="lbl">التحكم في الوصول</span><span class="chev">›</span></a></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-users')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.2.2 3.6 1.6 4 4.4"/></svg></span><span class="lbl">المستخدمون / العملاء</span></a></li>
 <li><a href="#" onclick="return sidebarGo(event,this,'sec-items')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l1.2-5h13.6L20 10"/><path d="M4 10a2.6 2.6 0 0 0 5.3 0 2.6 2.6 0 0 0 5.4 0 2.6 2.6 0 0 0 5.3 0"/><path d="M5.5 13.5V20h13v-6.5"/><path d="M9.5 20v-4h5v4"/></svg></span><span class="lbl">الملاك / البائعون</span><span class="chev">›</span></a></li>
@@ -314,6 +317,7 @@ body.locked #loginScreen{display:flex}
     <p id="restaurantsMsg" role="status"></p>
   </div>
   <div class="row">
+    <div><label for="restCountryFilter">الدولة</label><select id="restCountryFilter" onchange="setAdminCountry(this.value)"><option value="SA" selected>🇸🇦 المملكة العربية السعودية</option><option value="EG">🇪🇬 جمهورية مصر العربية</option></select></div>
     <div><label for="restSearch">بحث في المطاعم</label><input id="restSearch" placeholder="ابحث بكود المطعم أو اسمه أو اسم المستخدم أو الهاتف أو الإيميل أو الحي" oninput="restSearchChanged()"></div>
     <div><label for="restActiveFilter">الحالة</label><select id="restActiveFilter" onchange="restFilterChanged()"><option value="">كل المطاعم</option><option value="active">المفعّلة بس</option><option value="inactive">الموقوفة بس</option></select></div>
   </div>
@@ -453,15 +457,20 @@ body.locked #loginScreen{display:flex}
   <h3 id="sec-locations" style="margin:22px 0 10px">المواقع: الدولة والمحافظات والأحياء</h3>
   <div class="card">
     <h4 id="sec-loc-country" style="margin:0 0 8px;scroll-margin-top:120px">الدولة</h4>
-    <div class="row">
-      <div><label for="locCountry">الدولة</label><input id="locCountry" placeholder="مصر" oninput="countryDirty=true" onchange="saveCountry()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCountry();}"></div>
-      <div style="flex:0 0 auto;align-self:end"><button type="button" onclick="saveCountry()">حفظ الدولة</button></div>
-    </div>
+    <div class="row"><div><label for="locCountrySelect">الدولة</label><select id="locCountrySelect" onchange="setAdminCountry(this.value)"><option value="SA" selected>🇸🇦 المملكة العربية السعودية</option><option value="EG">🇪🇬 جمهورية مصر العربية</option></select></div></div>
+    <p class="muted" style="margin:4px 0 10px">المملكة العربية السعودية فوق وتحتيها جمهورية مصر العربية، وكل دولة لوحدها: المحافظات والأحياء والمطاعم منفصلة لكل دولة.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>الترتيب</th><th>الدولة</th><th>الكود</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><strong>🇸🇦 المملكة العربية السعودية</strong></td><td><span class="badge" dir="ltr">SA</span></td></tr>
+        <tr><td>2</td><td><strong>🇪🇬 جمهورية مصر العربية</strong></td><td><span class="badge" dir="ltr">EG</span></td></tr>
+      </tbody>
+    </table></div>
     <p class="muted" id="locCountrySaved" style="margin:8px 0 0"></p>
 
-    <h4 id="sec-loc-governorates" style="margin:18px 0 8px;scroll-margin-top:120px">المحافظات</h4>
+    <h4 id="sec-loc-governorates" style="margin:18px 0 8px;scroll-margin-top:120px">المحافظات — <span id="govCountryLabel">المملكة العربية السعودية</span></h4>
     <div class="row">
-      <div><label for="govName">اسم المحافظة</label><input id="govName" placeholder="مثال: القاهرة"></div>
+      <div><label for="govName">اسم المحافظة</label><input id="govName" placeholder="مثال: الخرج / القاهرة"></div>
       <div style="flex:0 0 auto;align-self:end;display:flex;gap:8px">
         <button id="govSaveBtn" onclick="saveGovernorate()">إضافة محافظة</button>
         <button class="ghost" id="govCancelBtn" onclick="cancelEditGovernorate()" style="display:none">إلغاء التعديل</button>
@@ -472,10 +481,10 @@ body.locked #loginScreen{display:flex}
       <tbody id="govBody"></tbody>
     </table></div>
 
-    <h4 id="sec-loc-districts" style="margin:18px 0 8px;scroll-margin-top:120px">الأحياء</h4>
+    <h4 id="sec-loc-districts" style="margin:18px 0 8px;scroll-margin-top:120px">الأحياء — <span id="distCountryLabel">المملكة العربية السعودية</span></h4>
     <div class="row">
       <div><label for="districtGov">المحافظة</label><select id="districtGov" onchange="if(this.value)showGovernorateOnMap(this.value)"></select></div>
-      <div><label for="districtName">اسم الحي</label><input id="districtName" placeholder="مثال: مدينة نصر"></div>
+      <div><label for="districtName">اسم الحي</label><input id="districtName" placeholder="مثال: الخالدية / مدينة نصر"></div>
       <div><label for="districtDistanceKm">مسافة / نطاق التوصيل الدائري (كم)</label><input id="districtDistanceKm" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" placeholder="مثال: 10" value="10"></div>
       <div style="flex:0 0 auto;align-self:end;display:flex;gap:8px">
         <button id="districtSaveBtn" onclick="saveDistrict()">إضافة حي</button>
@@ -655,11 +664,14 @@ function resetDemo() {
 try{
   if(!(localStorage.getItem("talqa_seed_giza_restaurants_v3")||localStorage.getItem("talqa_seed_giza_restaurants_v2"))||!localStorage.getItem("talqa_seed_giza_restaurants_v5"))
     document.write('<script src="assets/giza-restaurants-seed.js?v=20261228-5"><\/script>');
+  if(!localStorage.getItem("talqa_seed_alkharj_restaurants_v1"))
+    document.write('<script src="assets/alkharj-restaurants-seed.js?v=20270101-1"><\/script>');
   if(!localStorage.getItem("talqa_seed_menu_items_v1"))
     document.write('<script src="assets/menu-items-seed.js?v=20261228-1"><\/script>');
 }catch(e){
   document.write('<script src="assets/giza-restaurants-seed.js?v=20261228-5"><\/script>');
   document.write('<script src="assets/menu-items-seed.js?v=20261228-1"><\/script>');
+  document.write('<script src="assets/alkharj-restaurants-seed.js?v=20270101-1"><\/script>');
 }</script>
 <script src="assets/role-auth.js?v=20261231-2"></script>
 <script src="assets/firebase-config.js?v=20261228-1"></script>
@@ -1296,6 +1308,10 @@ function deleteDriver(id){
 
 /* ---- Locations: country / governorates / districts (localStorage: talqa_locations) ---- */
 const LOCATIONS_KEY = "talqa_locations";
+const LOC_COUNTRIES = [{code:"SA",name:"المملكة العربية السعودية"},{code:"EG",name:"جمهورية مصر العربية"}];
+function currentLocCountry(){ try{ return localStorage.getItem("talqa_country")==="EG" ? "EG" : "SA"; }catch(e){ return "SA"; } }
+function locCountryName(code){ const c=LOC_COUNTRIES.find(x=>x.code===code); return c?c.name:"جمهورية مصر العربية"; }
+function govCountryCode(g){ return (g && g.countryCode==="SA") ? "SA" : "EG"; }
 let editingGovId = null;
 let editingDistrictId = null;
 var countryDirty = false; // var (not let): set from inline oninput handler in HTML
@@ -1308,7 +1324,7 @@ function seedLocations(){
     ["g16","جنوب سيناء"],["g17","الفيوم"],["g18","بني سويف"],["g19","المنيا"],
     ["g20","أسيوط"],["g21","سوهاج"],["g22","قنا"],["g23","الأقصر"],
     ["g24","أسوان"],["g25","البحر الأحمر"],["g26","الوادي الجديد"],["g27","مطروح"]
-  ].map(([id,name])=>({id,name}));
+  ].map(([id,name])=>({id,name,countryCode:"EG"}));
   const dists = [
     ["g1","مدينة نصر"], ["g1","مصر الجديدة"], ["g1","المعادي"], ["g1","حلوان"], ["g1","شبرا"], ["g1","عين شمس"], ["g1","المطرية"], ["g1","الزيتون"], ["g1","حدائق القبة"], ["g1","الساحل"], ["g1","روض الفرج"], ["g1","بولاق"], ["g1","عابدين"], ["g1","الزمالك"], ["g1","التجمع الخامس"], ["g1","الرحاب"], ["g1","الشروق"], ["g1","بدر"],
     ["g2","المهندسين"], ["g2","الدقي"], ["g2","فيصل"], ["g2","الهرم"], ["g2","6 أكتوبر"], ["g2","العجوزة"], ["g2","إمبابة"], ["g2","بولاق الدكرور"], ["g2","العمرانية"], ["g2","الطالبية"], ["g2","حدائق الأهرام"], ["g2","الشيخ زايد"], ["g2","الحوامدية"], ["g2","البدرشين"], ["g2","العياط"], ["g2","الصف"], ["g2","أطفيح"], ["g2","كرداسة"], ["g2","أوسيم"], ["g2","منشأة القناطر"],
@@ -1337,8 +1353,11 @@ function seedLocations(){
     ["g25","الغردقة"], ["g25","سفاجا"], ["g25","القصير"], ["g25","مرسى علم"], ["g25","رأس غارب"], ["g25","الشلاتين"], ["g25","حلايب"],
     ["g26","الخارجة"], ["g26","الداخلة"], ["g26","الفرافرة"], ["g26","باريس"], ["g26","بلاط"],
     ["g27","مرسى مطروح"], ["g27","الحمام"], ["g27","العلمين"], ["g27","الضبعة"], ["g27","النجيلة"], ["g27","سيدي براني"], ["g27","السلوم"], ["g27","سيوة"]
-  ].map(([governorateId,name],i)=>({id:"d"+(i+1),name,governorateId,distanceKm:10}));
-  return { country: "مصر", governorates: govs, districts: dists };
+  ].map(([governorateId,name],i)=>({id:"d"+(i+1),name,governorateId,distanceKm:10,countryCode:"EG"}));
+  govs.push({id:"sa-g1",name:"الخرج",countryCode:"SA"});
+  ["الخزامى","الفيصلية","السلام","البرج","الخالدية","السليمانية","العزيزية","العالية","النهضة","الأندلس","مشرف"]
+    .forEach((name,i)=>dists.push({id:"sa-d"+(i+1),name,governorateId:"sa-g1",distanceKm:10,countryCode:"SA"}));
+  return { locVersion: 2, countries: LOC_COUNTRIES, country: "المملكة العربية السعودية", governorates: govs, districts: dists };
 }
 function loadLocations(){
   let stored = null;
@@ -1346,7 +1365,7 @@ function loadLocations(){
     const raw = localStorage.getItem(LOCATIONS_KEY);
     if (raw) stored = JSON.parse(raw);
   } catch(e) {}
-  if (stored && stored.complete && Array.isArray(stored.governorates) && Array.isArray(stored.districts)) return stored; // fast path: already merged with seed
+  if (stored && stored.complete && stored.locVersion>=2 && Array.isArray(stored.governorates) && Array.isArray(stored.districts)) { stored.countries = LOC_COUNTRIES; try { localStorage.setItem(LOCATIONS_KEY, JSON.stringify(stored)); } catch(e) {} return stored; } // fast path; refresh coded country names
   if (stored && typeof stored === "object") {
     // Merge with seed defaults instead of reseeding, so a saved
     // country is never wiped just because another field is missing.
@@ -1355,44 +1374,48 @@ function loadLocations(){
     // data (by name, no duplicates), keeping existing governorates,
     // districts and the saved country untouched.
     const governorates = Array.isArray(stored.governorates) ? stored.governorates.slice() : seed.governorates.slice();
-    const existingNames = new Set(governorates.map(g=>String(g && g.name || "").trim()));
+    governorates.forEach(g=>{ if(g && !g.countryCode) g.countryCode = String(g.id||"").startsWith("sa-") ? "SA" : "EG"; });
+    const existingNames = new Set(governorates.map(g=>govCountryCode(g)+"|"+String(g && g.name || "").trim()));
     const existingIds = new Set(governorates.map(g=>g && g.id));
     let addedGov = false;
     seed.governorates.forEach(g=>{
-      if (!existingNames.has(g.name)) {
+      if (!existingNames.has(govCountryCode(g)+"|"+g.name)) {
         const id = existingIds.has(g.id) ? "g" + Date.now() + Math.floor(Math.random()*100000) : g.id;
-        governorates.push({ id, name: g.name });
-        existingNames.add(g.name); existingIds.add(id); addedGov = true;
+        governorates.push({ id, name: g.name, countryCode: govCountryCode(g) });
+        existingNames.add(govCountryCode(g)+"|"+g.name); existingIds.add(id); addedGov = true;
       }
     });
     const districts = (Array.isArray(stored.districts) ? stored.districts : []).map(d=>Object.assign({}, d, {distanceKm: (d && d.distanceKm!==null && d.distanceKm!=="" && isFinite(Number(d.distanceKm)) && Number(d.distanceKm)>0) ? Number(d.distanceKm) : 10}));
     // Merge seed districts/cities under each governorate (by governorate
     // name + district name, no duplicates); new ones default to 10 km circular radius.
     const govIdByName = {};
-    governorates.forEach(g=>{ govIdByName[String(g.name||"").trim()] = g.id; });
+    governorates.forEach(g=>{ govIdByName[govCountryCode(g)+"|"+String(g.name||"").trim()] = g.id; });
     const seedGovNameById = {};
     seed.governorates.forEach(g=>{ seedGovNameById[g.id] = g.name; });
     const existingDistricts = new Set(districts.map(d=>d.governorateId + "|" + String(d.name||"").trim()));
     const existingDistrictIds = new Set(districts.map(d=>d.id));
     let addedDistrict = false;
     seed.districts.forEach(d=>{
-      const govId = govIdByName[seedGovNameById[d.governorateId]];
+      const govId = govIdByName[(d.countryCode||"EG")+"|"+seedGovNameById[d.governorateId]];
       if (!govId) return;
       const key = govId + "|" + d.name;
       if (!existingDistricts.has(key)) {
         const id = existingDistrictIds.has(d.id) ? "d" + Date.now() + Math.floor(Math.random()*100000) : d.id;
-        districts.push({ id, name: d.name, governorateId: govId, distanceKm: 10 });
+        districts.push({ id, name: d.name, governorateId: govId, distanceKm: 10, countryCode: d.countryCode||"EG" });
         existingDistricts.add(key); existingDistrictIds.add(id); addedDistrict = true;
       }
     });
+    districts.forEach(d=>{ if(!d.countryCode){ const gg=governorates.find(g=>g.id===d.governorateId); d.countryCode = gg ? govCountryCode(gg) : "EG"; } });
     const merged = {
       complete: true,
+      locVersion: 2,
+      countries: LOC_COUNTRIES,
       country: (typeof stored.country === "string" && stored.country.trim()) ? stored.country : seed.country,
       governorates,
       districts
     };
     const defaultedDistance = Array.isArray(stored.districts) && stored.districts.some(d=>!(d && d.distanceKm!==null && d.distanceKm!=="" && isFinite(Number(d.distanceKm)) && Number(d.distanceKm)>0));
-    if (addedGov || addedDistrict || defaultedDistance) { try { localStorage.setItem(LOCATIONS_KEY, JSON.stringify(merged)); } catch(e) {} }
+    try { localStorage.setItem(LOCATIONS_KEY, JSON.stringify(merged)); } catch(e) {}
     return merged;
   }
   const seed = seedLocations(); seed.complete = true;
@@ -1400,12 +1423,12 @@ function loadLocations(){
   return seed;
 }
 function saveLocations(loc){
-  loc.complete = true;
+  loc.complete = true; loc.locVersion = 2; loc.countries = LOC_COUNTRIES;
   try {
     localStorage.setItem(LOCATIONS_KEY, JSON.stringify(loc));
     // Verify the write actually landed (preview/file origins can drop it).
     const back = JSON.parse(localStorage.getItem(LOCATIONS_KEY) || "null");
-    return !!(back && back.country === loc.country);
+    return !!(back && Array.isArray(back.governorates) && back.governorates.length === loc.governorates.length);
   } catch(e) { return false; }
 }
 // If the user typed a country but has not pressed save yet, fold it into
@@ -1439,7 +1462,7 @@ function showDistrictOnMap(id){
   const d = loc.districts.find(d=>d.id===id);
   if (!d) return;
   const gov = govNameById(loc, d.governorateId);
-  const country = loc.country || "مصر";
+  const country = locCountryName(d.countryCode || govCountryCode(loc.governorates.find(g=>g.id===d.governorateId)));
   const distLabel = " — نطاق التوصيل الدائري: " + Number(d.distanceKm || 10).toLocaleString("ar-EG") + " كم";
   showOnMap([d.name, gov, country].filter(x=>x && x!=="—").join(", "), d.name + "، " + gov + "، " + country + distLabel, gov);
 }
@@ -1447,19 +1470,20 @@ function showGovernorateOnMap(id){
   const loc = loadLocations();
   const g = loc.governorates.find(g=>g.id===id);
   if (!g) return;
-  const country = loc.country || "مصر";
+  const country = locCountryName(govCountryCode(g));
   showOnMap(g.name + ", " + country, g.name + "، " + country, g.name);
 }
 function renderLocations(){
   const loc = loadLocations();
-  const countryEl = document.getElementById("locCountry");
-  // Never overwrite what the user is typing / has not saved yet.
-  if (!countryDirty) countryEl.value = loc.country || "مصر";
+  const cc = currentLocCountry();
+  const countryGovs = loc.governorates.filter(g=>govCountryCode(g)===cc);
+  const countryDists = loc.districts.filter(d=>(d.countryCode||govCountryCode(loc.governorates.find(g=>g.id===d.governorateId)))===cc);
   const savedEl = document.getElementById("locCountrySaved");
-  if (savedEl) savedEl.textContent = "الدولة المحفوظة حاليًا: " + (loc.country || "مصر");
+  if (savedEl) savedEl.textContent = "الدولة المختارة حاليًا: " + locCountryName(cc) + " — المحافظات والأحياء اللي تحت دي بتاعتها بس.";
+  ["govCountryLabel","distCountryLabel"].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent = locCountryName(cc); });
 
-  document.getElementById("govBody").innerHTML = loc.governorates.length
-    ? loc.governorates.map(g=>`<tr onclick="showGovernorateOnMap('${esc(g.id)}')" style="cursor:pointer" title="عرض على الخريطة">
+  document.getElementById("govBody").innerHTML = countryGovs.length
+    ? countryGovs.map(g=>`<tr onclick="showGovernorateOnMap('${esc(g.id)}')" style="cursor:pointer" title="عرض على الخريطة">
         <td><strong>${esc(g.name)}</strong></td>
         <td>${loc.districts.filter(d=>d.governorateId===g.id).length}</td>
         <td><div class="row" style="flex-wrap:nowrap">
@@ -1469,18 +1493,18 @@ function renderLocations(){
         </div></td></tr>`).join("")
     : `<tr><td colspan="3" class="muted">لا توجد محافظات بعد.</td></tr>`;
 
-  const govOptions = loc.governorates.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+  const govOptions = countryGovs.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
   const districtGov = document.getElementById("districtGov");
   const prevGov = districtGov.value;
   districtGov.innerHTML = govOptions || `<option value="">— أضف محافظة الأول —</option>`;
-  if (prevGov && loc.governorates.some(g=>g.id===prevGov)) districtGov.value = prevGov;
+  if (prevGov && countryGovs.some(g=>g.id===prevGov)) districtGov.value = prevGov;
 
   const filter = document.getElementById("districtFilter");
   const prevFilter = filter.value;
   filter.innerHTML = `<option value="">كل المحافظات</option>` + govOptions;
-  if (prevFilter && loc.governorates.some(g=>g.id===prevFilter)) filter.value = prevFilter;
+  if (prevFilter && countryGovs.some(g=>g.id===prevFilter)) filter.value = prevFilter;
 
-  const districts = loc.districts.filter(d=>!filter.value || d.governorateId===filter.value);
+  const districts = countryDists.filter(d=>!filter.value || d.governorateId===filter.value);
   document.getElementById("districtBody").innerHTML = districts.length
     ? districts.map(d=>`<tr onclick="showDistrictOnMap('${esc(d.id)}')" style="cursor:pointer" title="عرض على الخريطة">
         <td><strong>${esc(d.name)}</strong></td>
@@ -1495,6 +1519,7 @@ function renderLocations(){
 }
 function saveCountry(){
   const el = document.getElementById("locCountry");
+  if (!el) return; // countries are coded: SA then EG
   const country = el.value.trim();
   if (!country) { locationsMsg("اكتب اسم الدولة.", false); return; }
   const loc = loadLocations();
@@ -1512,7 +1537,7 @@ function saveGovernorate(){
   const name = document.getElementById("govName").value.trim();
   if (!name) { locationsMsg("اكتب اسم المحافظة.", false); return; }
   const loc = loadLocations();
-  if (loc.governorates.some(g=>g.name===name && g.id!==editingGovId)) {
+  if (loc.governorates.some(g=>g.name===name && govCountryCode(g)===currentLocCountry() && g.id!==editingGovId)) {
     locationsMsg("المحافظة دي موجودة بالفعل.", false); return;
   }
   if (editingGovId) {
@@ -1522,7 +1547,7 @@ function saveGovernorate(){
     applyPendingCountry(loc); saveLocations(loc); countryDirty = false; cancelEditGovernorate(); renderLocations();
     locationsMsg("تم حفظ تعديل المحافظة ✓", true);
   } else {
-    loc.governorates.push({ id: "g"+Date.now(), name });
+    loc.governorates.push({ id: "g"+Date.now(), name, countryCode: currentLocCountry() });
     applyPendingCountry(loc); saveLocations(loc); countryDirty = false;
     document.getElementById("govName").value = "";
     renderLocations();
@@ -1568,18 +1593,18 @@ function saveDistrict(){
   if (!name) { locationsMsg("اكتب اسم الحي.", false); return; }
   if (!isFinite(distanceKm) || distanceKm <= 0 || distanceKm > 200) { locationsMsg("اكتب مسافة / نطاق التوصيل الدائري بالكيلومتر (رقم أكبر من صفر).", false); document.getElementById("districtDistanceKm").focus(); return; }
   const loc = loadLocations();
-  if (!loc.governorates.some(g=>g.id===governorateId)) { locationsMsg("المحافظة غير موجودة.", false); return; }
+  if (!loc.governorates.some(g=>g.id===governorateId && govCountryCode(g)===currentLocCountry())) { locationsMsg("المحافظة غير موجودة في الدولة المختارة.", false); return; }
   if (loc.districts.some(d=>d.name===name && d.governorateId===governorateId && d.id!==editingDistrictId)) {
     locationsMsg("الحي ده موجود بالفعل في المحافظة دي.", false); return;
   }
   if (editingDistrictId) {
     const d = loc.districts.find(d=>d.id===editingDistrictId);
     if (!d) { locationsMsg("الحي غير موجود.", false); return; }
-    d.name = name; d.governorateId = governorateId; d.distanceKm = distanceKm;
+    d.name = name; d.governorateId = governorateId; d.distanceKm = distanceKm; d.countryCode = currentLocCountry();
     applyPendingCountry(loc); saveLocations(loc); countryDirty = false; cancelEditDistrict(); renderLocations();
     locationsMsg("تم حفظ تعديل الحي ✓", true);
   } else {
-    loc.districts.push({ id: "d"+Date.now(), name, governorateId, distanceKm });
+    loc.districts.push({ id: "d"+Date.now(), name, governorateId, distanceKm, countryCode: currentLocCountry() });
     applyPendingCountry(loc); saveLocations(loc); countryDirty = false;
     document.getElementById("districtName").value = "";
     document.getElementById("districtDistanceKm").value = "10";
@@ -1738,6 +1763,8 @@ function normalizeBranch(b, fallback){
     address: String(b.address||""),
     district: String(b.district||""),
     governorate: String(b.governorate||""),
+    country: String(b.country||""), countryCode: String(b.countryCode||""),
+    city: String(b.city||""), cityEn: String(b.cityEn||""),
     phone: String(b.phone||""),
     mapsUrl: String(b.mapsUrl||""),
     openTime: String(b.openTime||""),
@@ -1756,6 +1783,8 @@ function normalizeRestaurant(r){
     districtId: String(r.districtId || ""),
     governorate: String(r.governorate || ""),
     district: String(r.district || ""),
+    country: String(r.country || ""), countryCode: String(r.countryCode || ""),
+    city: String(r.city || ""), cityEn: String(r.cityEn || ""),
     phone: String(r.phone || ""),
     email: String(r.email || "").trim(),
     username: String(r.username || "").trim(),
@@ -1771,7 +1800,7 @@ function normalizeRestaurant(r){
     days: Array.isArray(r.days) ? r.days.map(String) : [],
     active: r.active !== false,
     pendingVerification: r.pendingVerification === true,
-    seedSource: String(r.seedSource || ""),
+    seedSource: String(r.seedSource || ""), sourceName: String(r.sourceName || ""),
     branches: (Array.isArray(r.branches) && r.branches.length)
       ? r.branches.map(b=>normalizeBranch(b)).filter(Boolean)
       : [normalizeBranch({ id:"main", name:"الفرع الرئيسي", address:r.address||"", district:r.district||"",
@@ -1887,9 +1916,10 @@ function renderRestaurantLocationOptions(){
   if (!govSel) return;
   const loc = loadLocations();
   const curGov = govSel.value;
+  const countryGovs = loc.governorates.filter(g=>govCountryCode(g)===currentLocCountry());
   govSel.innerHTML = `<option value="">— اختار المحافظة —</option>` +
-    loc.governorates.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
-  if (loc.governorates.some(g=>g.id===curGov)) govSel.value = curGov;
+    countryGovs.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+  if (countryGovs.some(g=>g.id===curGov)) govSel.value = curGov;
   renderRestaurantDistrictOptions();
 }
 function restaurantLocationNames(r, loc){
@@ -2050,6 +2080,24 @@ function bulkSetRestaurantsActive(active){
   renderRestaurants(); renderStats(); renderCodedRestaurantsReport();
   restaurantsMsg((active?"تم تفعيل ":"تم إيقاف ") + changed + " مطعم من " + total + " محدد ✓" + (changed<total ? " (الباقي كان "+(active?"مفعّل":"موقوف")+" أصلًا)" : ""), true);
 }
+let adminCountry="SA";
+try{ const _ac=localStorage.getItem("talqa_country"); if(_ac==="EG"||_ac==="SA") adminCountry=_ac; }catch(e){}
+function restaurantCountry(r){
+  if(!r) return "EG";
+  const code=String(r.code||""), cc=String(r.countryCode||"").toUpperCase(),
+        country=String(r.country||""), city=String(r.city||r.cityEn||"");
+  if(cc==="SA"||country.includes("السعودية")||/^KHJ-/i.test(code)||city==="Al Kharj"||city.includes("الخرج")) return "SA";
+  return "EG";
+}
+function setAdminCountry(code){
+  adminCountry=(code==="EG")?"EG":"SA";
+  try{localStorage.setItem("talqa_country",adminCountry);}catch(e){}
+  ["restCountryFilter","locCountrySelect"].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=adminCountry; });
+  restVisibleCount=REST_PAGE_SIZE;
+  if(typeof renderRestaurants==="function") renderRestaurants();
+  if(typeof renderLocations==="function") renderLocations();
+  if(typeof renderRestaurantLocationOptions==="function") renderRestaurantLocationOptions();
+}
 function renderRestaurants(){
   const wrap = document.getElementById("restaurants");
   if (!wrap) return;
@@ -2057,7 +2105,10 @@ function renderRestaurants(){
   const loc = loadLocations();
   const q = (document.getElementById("restSearch").value || "").trim();
   const f = document.getElementById("restActiveFilter").value;
+  const _cf=document.getElementById("restCountryFilter"); if(_cf) _cf.value=adminCountry;
+  const _lc=document.getElementById("locCountrySelect"); if(_lc) _lc.value=adminCountry;
   const list = loadRestaurants().filter(r=>{
+    if (restaurantCountry(r)!==adminCountry) return false;
     if (f==="active" && !r.active) return false;
     if (f==="inactive" && r.active) return false;
     if (!q) return true;
@@ -2483,6 +2534,7 @@ window.addEventListener("storage", function(e){
 <script>
 function sidebarActivate(link){document.querySelectorAll(".sidebar a").forEach(function(a){a.classList.remove("active")});if(link)link.classList.add("active");}
 function sidebarGo(event,link,targetId){event.preventDefault();sidebarActivate(link);var el=document.getElementById(targetId);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
+function sidebarGoCountry(event,link,code){event.preventDefault();if(typeof setAdminCountry==="function")setAdminCountry(code);sidebarActivate(link);var el=document.getElementById('sec-loc-country');if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
 function sidebarToggleZone(event,link){event.preventDefault();if(window.talqaEnsureLocations)talqaEnsureLocations();var li=link.closest("li");var open=li.classList.toggle("open");link.setAttribute("aria-expanded",open?"true":"false");sidebarActivate(link);var el=document.getElementById("sec-locations");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return false;}
 function openAddCategoryForm(){var form=document.getElementById("addCategoryForm");if(form){form.style.display="block";form.scrollIntoView({behavior:"smooth",block:"start"});}setTimeout(function(){var input=document.getElementById("newCatName");if(input)input.focus({preventScroll:true});},400);}
 function sidebarGoCategories(event,link){event.preventDefault();sidebarActivate(link);var btn=document.getElementById("addCategoryBtn");var form=document.getElementById("addCategoryForm");if(btn)btn.parentElement.style.display="block";if(form)form.style.display="block";var el=document.getElementById("sec-categories");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});if(btn){btn.classList.add("flash");setTimeout(function(){btn.classList.remove("flash");},1600);}return false;}

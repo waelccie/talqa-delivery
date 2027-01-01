@@ -38,7 +38,8 @@
     "talqa_seed_giza_restaurants_v1", "talqa_seed_giza_restaurants_v2",
     "talqa_seed_giza_restaurants_v3", "talqa_seed_giza_restaurants_v5",
     "talqa_seed_menu_items_v1", "talqa_seed_hadramawt_v1",
-    "talqa_seed_hadramawt_img_v2", "talqa_purge_restaurants_items_v1"
+    "talqa_seed_hadramawt_img_v2", "talqa_purge_restaurants_items_v1",
+    "talqa_seed_alkharj_restaurants_v1"
   ];
 
   /* ---------- أدوات نقية (قابلة للاختبار في Node) ---------- */
@@ -350,6 +351,20 @@
     lsSet(key, raw);
     if (key === "talqa_state_v1" || key === "talqa_restaurants")
       SEED_FLAGS.forEach(function (f) { lsSet(f, "1"); });
+    if (key === "talqa_restaurants") {
+      /* لو النسخة البعيدة لسه من قبل مطاعم الخرج، اسمح بزرعها بعد إعادة التحميل
+         بدل ما تضيع؛ ولو موجودة أصلًا يفضل علم الزرع مضبوطًا. */
+      var hasAlKharj = false;
+      try {
+        var remoteRests = JSON.parse(raw);
+        hasAlKharj = Array.isArray(remoteRests) && remoteRests.some(function (r) {
+          return r && /^KHJ-\d{3}$/.test(String(r.code || ""));
+        });
+      } catch (e) {}
+      if (!hasAlKharj) {
+        try { localStorage.removeItem("talqa_seed_alkharj_restaurants_v1"); } catch (e) {}
+      }
+    }
     var meta = loadMeta();
     meta[key] = { ts: remoteTs, hash: hashStr(raw) };
     saveMeta(meta);
