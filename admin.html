@@ -54,6 +54,7 @@ th{background:#fff4e6}
 .rest-card-head{display:flex;gap:10px;align-items:flex-start}
 .rest-card-head h3{flex:1}
 .tablewrap{overflow-x:auto}
+body.no-delete [data-delete-action]{display:none!important}
 
 /* Talqa admin sidebar — deep navy/teal (not screenshot sky blue) */
 :root{--sidebar-w:264px}
@@ -238,7 +239,7 @@ body.locked #loginScreen{display:flex}
       <div><label for="newCatImage">صورة التصنيف (اختياري — ادخلها باليد)</label><input id="newCatImage" type="file" accept="image/*" onchange="handleCategoryImage(this)"></div>
       <div style="flex:0 0 auto;text-align:center">
         <img id="catImagePreview" alt="معاينة صورة التصنيف" style="display:none;width:84px;height:84px;object-fit:cover;border-radius:14px;border:1px solid #e9ecef">
-        <div><button type="button" class="ghost" id="catImageRemoveBtn" onclick="removeCategoryImage()" style="display:none;margin-top:6px">حذف اللوجو</button></div>
+        <div><button type="button" class="ghost" id="catImageRemoveBtn" data-delete-action="1" onclick="removeCategoryImage()" style="display:none;margin-top:6px">حذف اللوجو</button></div>
       </div>
     </div>
     <div class="row">
@@ -288,7 +289,7 @@ body.locked #loginScreen{display:flex}
       <div><label for="restImage">لوجو المطعم (اختياري — ادخله باليد)</label><input id="restImage" type="file" accept="image/*" onchange="handleRestaurantImage(this)"></div>
       <div style="flex:0 0 auto;text-align:center">
         <img id="restImagePreview" alt="معاينة لوجو المطعم" style="display:none;width:84px;height:84px;object-fit:cover;border-radius:14px;border:1px solid #e9ecef">
-        <div><button type="button" class="ghost" id="restImageRemoveBtn" onclick="removeRestaurantImage()" style="display:none;margin-top:6px">حذف الصورة</button></div>
+        <div><button type="button" class="ghost" id="restImageRemoveBtn" data-delete-action="1" onclick="removeRestaurantImage()" style="display:none;margin-top:6px">حذف الصورة</button></div>
       </div>
       <div style="flex:0 0 auto">
         <div class="row" style="margin:6px 0 14px">
@@ -302,7 +303,7 @@ body.locked #loginScreen{display:flex}
         <input id="restMenuFile" type="file" accept="application/pdf,image/*,.pdf,.xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handleRestaurantMenuFile(this)">
         <p class="muted" style="margin:4px 0 0">اختياري — الحد الأقصى 2MB عشان يتخزن في المتصفح، وبيتحفظ مع المطعم لما تدوس حفظ.</p>
         <p id="restMenuInfo" class="muted" style="margin:6px 0 0"></p></div>
-      <div style="flex:0 0 auto"><button type="button" class="ghost" id="restMenuRemoveBtn" onclick="removeRestaurantMenuFile()" style="display:none">حذف المنيو</button></div>
+      <div style="flex:0 0 auto"><button type="button" class="ghost" id="restMenuRemoveBtn" data-delete-action="1" onclick="removeRestaurantMenuFile()" style="display:none">حذف المنيو</button></div>
     </div>
     <div style="border:1px solid #ffe8cc;border-radius:14px;padding:14px;margin:6px 0 14px;background:#fff8f0">
       <h4 style="margin:0 0 4px">فروع المطعم</h4>
@@ -386,6 +387,11 @@ body.locked #loginScreen{display:flex}
       <label><input type="checkbox" value="accountant"> محاسب</label>
       <label><input type="checkbox" value="developer"> مطور</label>
     </div>
+    <label style="margin-top:14px">صلاحية الحذف</label>
+    <div class="perms">
+      <label><input type="checkbox" id="userCanDelete"> يقدر يحذف (صلاحية الحذف)</label>
+    </div>
+    <p class="muted" style="margin:4px 0 8px">من غير العلامة دي أزرار الحذف مش هتظهر للمستخدم ومش هيقدر يحذف أي حاجة. الأدمن يقدر يحذف دايمًا.</p>
     <label style="margin-top:14px">يقدر يشوف إيه؟ (الأقسام الظاهرة له)</label>
     <p class="muted" style="margin:4px 0 8px">علّم على الأقسام اللي المستخدم يقدر يشوفها، وشيل العلامة عن اللي ما يقدرش يشوفه. الأدمن بيشوف الكل.</p>
     <div class="perms" id="userVisibleSections">
@@ -410,7 +416,7 @@ body.locked #loginScreen{display:flex}
     </div>
     <p id="usersMsg" role="status"></p>
     <div class="tablewrap"><table>
-      <thead><tr><th>اسم المستخدم</th><th>الاسم الظاهر</th><th>الصلاحيات</th><th>يقدر يشوف</th><th>إجراءات</th></tr></thead>
+      <thead><tr><th>اسم المستخدم</th><th>الاسم الظاهر</th><th>الصلاحيات</th><th>صلاحية الحذف</th><th>يقدر يشوف</th><th>إجراءات</th></tr></thead>
       <tbody id="usersBody"></tbody>
     </table></div>
   </div>
@@ -439,7 +445,7 @@ body.locked #loginScreen{display:flex}
     <div class="row">
       <div><label for="driverPhoto">صورة السائق</label><input id="driverPhoto" type="file" accept="image/*" onchange="previewDriverPhoto(this)"></div>
       <div style="flex:0 0 auto;align-self:end"><img id="driverPhotoPreview" alt="صورة السائق" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #ffd8a8"></div>
-      <div style="flex:0 0 auto;align-self:end"><button type="button" class="ghost" id="driverPhotoRemoveBtn" style="display:none" onclick="removeDriverPhoto()">حذف الصورة</button></div>
+      <div style="flex:0 0 auto;align-self:end"><button type="button" class="ghost" id="driverPhotoRemoveBtn" data-delete-action="1" style="display:none" onclick="removeDriverPhoto()">حذف الصورة</button></div>
     </div>
     <p class="muted">الصورة بتتصغّر تلقائيًا وبتتخزن مع حساب السائق على الجهاز ده، وبتظهر في حسابه في تطبيق السائق. كلمة السر مطلوبة للسائق الجديد، وسيبها فاضية عند التعديل لو مش عايز تغيّرها. كود الموظف لازم يكون فريد لكل سائق.</p>
     <div class="row">
@@ -601,7 +607,7 @@ body.locked #loginScreen{display:flex}
     <h2 id="placeholderTitle" style="margin-top:0"></h2>
     <p class="muted">القسم ده لسه قيد التجهيز في النموذج الأولي.</p>
   </div>
-  <p id="resetDemoWrap" style="margin-top:24px"><button class="ghost" onclick="resetDemo()">تصفير بيانات التجربة</button></p>
+  <p id="resetDemoWrap" style="margin-top:24px"><button class="ghost" data-delete-action="1" onclick="resetDemo()">تصفير بيانات التجربة</button></p>
 </main>
 <footer id="appFooter">طلقة Talqa — لوحة تحكم الأدمن</footer>
 <script>/* طلقة Talqa — shared state (localStorage)
@@ -653,6 +659,7 @@ function money(n) { return Number(n).toLocaleString("ar-EG") + " ج.م"; }
 function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : "بدون تصنيف"; }
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function resetDemo() {
+  if(!requireDeletePermission()) return;
   if (confirm("تصفير بيانات التجربة والرجوع للبيانات الافتراضية؟")) {
     localStorage.removeItem(TALQA_KEY);
     location.reload();
@@ -734,6 +741,7 @@ function updateCategoryImagePreview(){
   else { img.removeAttribute("src"); img.style.display = "none"; btn.style.display = "none"; }
 }
 function removeCategoryImage(){
+  if(!requireDeletePermission(categoriesMsg)) return;
   pendingCategoryImage = "";
   const input = document.getElementById("newCatImage");
   if (input) input.value = "";
@@ -830,6 +838,7 @@ function cancelEditCategory(){
   document.getElementById("catCancelBtn").style.display = "none";
 }
 function deleteCategory(id){
+  if(!requireDeletePermission(categoriesMsg)) return;
   const c = CATEGORIES.find(c=>c.id===id);
   if (!c) return;
   const used = loadState().items.filter(i=>i.category===id).length;
@@ -879,7 +888,7 @@ function renderCategories(){
       <p class="muted">${items.length} صنف — ${shops} محل</p>
       <div class="row">
         <button class="ghost" onclick="editCategory('${esc(c.id)}')">تعديل</button>
-        <button class="red" onclick="deleteCategory('${esc(c.id)}')">حذف</button>
+        <button class="red" data-delete-action="1" onclick="deleteCategory('${esc(c.id)}')">حذف</button>
       </div></div>`;
   }).join("") : `<div class="empty">لا توجد تصنيفات بعد — ضيف أول تصنيف من النموذج اللي فوق.</div>`;
 }
@@ -915,6 +924,7 @@ function toggleItem(id){
   saveState(state); render();
 }
 function deleteItem(id){
+  if(!requireDeletePermission()) return;
   const i = state.items.find(i=>i.id===id);
   if(!confirm("حذف الصنف «"+(i?i.name:id)+"» نهائيًا؟")) return;
   state = loadState();
@@ -960,7 +970,7 @@ function renderItems(){
         <p class="price">${i.priceNote?esc(i.priceNote):money(i.price)}</p>
         <div class="row">
           <button class="${i.available?"ghost":"green"}" onclick="toggleItem('${esc(i.id)}')">${i.available?"إيقاف":"تفعيل"}</button>
-          <button class="red" onclick="deleteItem('${esc(i.id)}')">حذف</button>
+          <button class="red" data-delete-action="1" onclick="deleteItem('${esc(i.id)}')">حذف</button>
         </div></div>`).join("") + moreListHtml(items.length, visibleItems.length, "showMoreItems()", "صنف")
     : `<div class="empty">لا توجد أصناف مطابقة.</div>`;
 }
@@ -1064,6 +1074,7 @@ function loadUsers(){
         const perms = (x.permissions||[]).filter(p=>PERM_LABELS[p]);
         if (perms.length !== (x.permissions||[]).length) changed = true;
         x.permissions = perms.length ? perms : ["data_entry"];
+        if (typeof x.canDelete !== "boolean") { x.canDelete = x.permissions.includes("admin"); changed = true; }
         if (x.password) { delete x.password; changed = true; }
         if (!x.passwordHash && x.username==="admin") { x.passwordHash = DEFAULT_ADMIN_HASH; changed = true; }
         const vis = Array.isArray(x.visibleSections) ? x.visibleSections.filter(s=>SECTION_LABELS[s]) : null;
@@ -1075,11 +1086,21 @@ function loadUsers(){
       return u;
     } }
   } catch(e) {}
-  const seed = [{ id: "u1", username: "admin", displayName: "المدير", permissions: ["admin"], visibleSections: ALL_SECTIONS.slice(), passwordHash: DEFAULT_ADMIN_HASH }];
+  const seed = [{ id: "u1", username: "admin", displayName: "المدير", permissions: ["admin"], canDelete: true, visibleSections: ALL_SECTIONS.slice(), passwordHash: DEFAULT_ADMIN_HASH }];
   localStorage.setItem(USERS_KEY, JSON.stringify(seed));
   return seed;
 }
 function saveUsers(users){ localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+window.talqaCanDelete = function(){
+  const u = window.talqaCurrentUser;
+  return !!u && ((u.permissions||[]).includes("admin") || u.canDelete === true);
+};
+function requireDeletePermission(msgFn){
+  if (window.talqaCanDelete()) return true;
+  const text = "ما عندكش صلاحية الحذف. اطلب من الأدمن يفعّلها لك من المستخدمون والصلاحيات.";
+  if (msgFn) msgFn(text, false); else alert(text);
+  return false;
+}
 function selectedPerms(){
   return Array.from(document.querySelectorAll("#userPerms input:checked")).map(c=>c.value);
 }
@@ -1098,6 +1119,8 @@ function setVisibleSections(list){
 }
 function syncAdminVisibility(){
   const isAdmin = selectedPerms().includes("admin");
+  const delBox = document.getElementById("userCanDelete");
+  if (delBox) { if (isAdmin) delBox.checked = true; delBox.disabled = isAdmin; }
   document.querySelectorAll("#userVisibleSections input").forEach(c=>{
     if (isAdmin) c.checked = true;
     c.disabled = isAdmin;
@@ -1116,18 +1139,20 @@ function renderUsers(){
         <td dir="ltr" style="text-align:right"><strong>${esc(u.username)}</strong></td>
         <td>${esc(u.displayName||"—")}</td>
         <td>${(u.permissions||[]).map(p=>`<span class="badge">${PERM_LABELS[p]||esc(p)}</span>`).join(" ") || "—"}</td>
+        <td>${((u.permissions||[]).includes("admin") || u.canDelete) ? `<span class="badge">يقدر يحذف ✓</span>` : `<span class="badge">ما يقدرش يحذف</span>`}</td>
         <td>${(u.permissions||[]).includes("admin") ? `<span class="badge">الكل (أدمن)</span>` : ((u.visibleSections||[]).map(s=>`<span class="badge">${SECTION_LABELS[s]||esc(s)}</span>`).join(" ") || "لا شيء")}</td>
         <td><div class="row" style="flex-wrap:nowrap">
           <button class="ghost" onclick="editUser('${esc(u.id)}')">تعديل</button>
-          <button class="red" onclick="deleteUser('${esc(u.id)}')">حذف</button>
+          <button class="red" data-delete-action="1" onclick="deleteUser('${esc(u.id)}')">حذف</button>
         </div></td></tr>`).join("")
-    : `<tr><td colspan="5" class="muted">لا يوجد مستخدمون بعد.</td></tr>`;
+    : `<tr><td colspan="6" class="muted">لا يوجد مستخدمون بعد.</td></tr>`;
 }
 async function saveUser(){
   const username = document.getElementById("userName").value.trim();
   const displayName = document.getElementById("userDisplay").value.trim();
   const password = document.getElementById("userPassword").value;
   const permissions = selectedPerms();
+  const canDelete = permissions.includes("admin") || document.getElementById("userCanDelete").checked;
   const visibleSections = selectedVisibleSections();
   if (!username) { usersMsg("اكتب اسم المستخدم.", false); return; }
   if (!/^[\u0600-\u06FFA-Za-z0-9._-]+$/.test(username)) { usersMsg("اسم المستخدم عربي أو إنجليزي وأرقام و . _ - بس، من غير مسافات.", false); return; }
@@ -1142,17 +1167,17 @@ async function saveUser(){
     // keep at least one admin
     const adminsAfter = users.filter(x=> x.id===editingUserId ? permissions.includes("admin") : (x.permissions||[]).includes("admin")).length;
     if (!adminsAfter) { usersMsg("لازم يفضل أدمن واحد على الأقل.", false); return; }
-    u.username = username; u.displayName = displayName; u.permissions = permissions; u.visibleSections = visibleSections;
+    u.username = username; u.displayName = displayName; u.permissions = permissions; u.canDelete = canDelete; u.visibleSections = visibleSections;
     if (password) u.passwordHash = await hashPassword(password);
     saveUsers(users); cancelEditUser(); renderUsers();
     usersMsg("تم حفظ تعديل المستخدم ✓", true);
   } else {
-    users.push({ id: "u"+Date.now(), username, displayName, permissions, visibleSections, passwordHash: await hashPassword(password) });
+    users.push({ id: "u"+Date.now(), username, displayName, permissions, canDelete, visibleSections, passwordHash: await hashPassword(password) });
     saveUsers(users);
     document.getElementById("userName").value = "";
     document.getElementById("userDisplay").value = "";
     document.getElementById("userPassword").value = "";
-    setSelectedPerms([]);
+    setSelectedPerms([]); document.getElementById("userCanDelete").checked = false;
   setVisibleSections(ALL_SECTIONS);
     setVisibleSections(ALL_SECTIONS);
     renderUsers();
@@ -1167,6 +1192,7 @@ function editUser(id){
   document.getElementById("userDisplay").value = u.displayName||"";
   document.getElementById("userPassword").value = "";
   document.getElementById("userPassword").placeholder = "سيبها فاضية لو مش هتغيّرها";
+  document.getElementById("userCanDelete").checked = !!u.canDelete;
   setSelectedPerms(u.permissions||[]);
   setVisibleSections((u.permissions||[]).includes("admin") ? ALL_SECTIONS : (u.visibleSections||ALL_SECTIONS));
   document.getElementById("userSaveBtn").textContent = "حفظ التعديل";
@@ -1180,11 +1206,12 @@ function cancelEditUser(){
   document.getElementById("userDisplay").value = "";
   document.getElementById("userPassword").value = "";
   document.getElementById("userPassword").placeholder = "كلمة السر";
-  setSelectedPerms([]);
+  setSelectedPerms([]); document.getElementById("userCanDelete").checked = false;
   document.getElementById("userSaveBtn").textContent = "إضافة مستخدم";
   document.getElementById("userCancelBtn").style.display = "none";
 }
 function deleteUser(id){
+  if(!requireDeletePermission(usersMsg)) return;
   const users = loadUsers();
   const u = users.find(u=>u.id===id);
   if (!u) return;
@@ -1213,6 +1240,7 @@ async function previewDriverPhoto(input){
   catch(e){ input.value=""; driversMsg(e.message||"ما قدرناش نقرا الصورة.", false); }
 }
 function removeDriverPhoto(){
+  if(!requireDeletePermission(driversMsg)) return;
   pendingDriverPhoto=""; document.getElementById("driverPhoto").value=""; showDriverPhotoPreview("");
   driversMsg("الصورة هتتحذف لما تحفظ حساب السائق.", true);
 }
@@ -1237,7 +1265,7 @@ function renderDrivers(){
         <td>${d.active===false?'<span class="badge">موقوف</span>':'<span class="badge">مفعّل</span>'}</td>
         <td><div class="row" style="flex-wrap:nowrap">
           <button class="ghost" onclick="editDriver('${esc(d.id)}')">تعديل</button>
-          <button class="red" onclick="deleteDriver('${esc(d.id)}')">حذف</button>
+          <button class="red" data-delete-action="1" onclick="deleteDriver('${esc(d.id)}')">حذف</button>
         </div></td></tr>`).join("")
     : `<tr><td colspan="8" class="muted">لا يوجد سائقون بعد — ضيف أول سائق من فوق.</td></tr>`;
 }
@@ -1294,6 +1322,7 @@ function cancelEditDriver(){
   document.getElementById("driverCancelBtn").style.display = "none";
 }
 function deleteDriver(id){
+  if(!requireDeletePermission(driversMsg)) return;
   const drivers = TalqaRoleAuth.loadDrivers();
   const d = drivers.find(x=>String(x.id)===String(id));
   if (!d) return;
@@ -1489,7 +1518,7 @@ function renderLocations(){
         <td><div class="row" style="flex-wrap:nowrap">
           <button class="ghost" onclick="event.stopPropagation();showGovernorateOnMap('${esc(g.id)}')">على الخريطة</button>
           <button class="ghost" onclick="event.stopPropagation();editGovernorate('${esc(g.id)}')">تعديل</button>
-          <button class="red" onclick="event.stopPropagation();deleteGovernorate('${esc(g.id)}')">حذف</button>
+          <button class="red" data-delete-action="1" onclick="event.stopPropagation();deleteGovernorate('${esc(g.id)}')">حذف</button>
         </div></td></tr>`).join("")
     : `<tr><td colspan="3" class="muted">لا توجد محافظات بعد.</td></tr>`;
 
@@ -1513,7 +1542,7 @@ function renderLocations(){
         <td><div class="row" style="flex-wrap:nowrap">
           <button class="ghost" onclick="event.stopPropagation();showDistrictOnMap('${esc(d.id)}')">على الخريطة</button>
           <button class="ghost" onclick="event.stopPropagation();editDistrict('${esc(d.id)}')">تعديل</button>
-          <button class="red" onclick="event.stopPropagation();deleteDistrict('${esc(d.id)}')">حذف</button>
+          <button class="red" data-delete-action="1" onclick="event.stopPropagation();deleteDistrict('${esc(d.id)}')">حذف</button>
         </div></td></tr>`).join("")
     : `<tr><td colspan="4" class="muted">لا توجد أحياء${filter.value?" في المحافظة دي":" بعد"}.</td></tr>`;
 }
@@ -1571,6 +1600,7 @@ function cancelEditGovernorate(){
   document.getElementById("govCancelBtn").style.display = "none";
 }
 function deleteGovernorate(id){
+  if(!requireDeletePermission(locationsMsg)) return;
   const loc = loadLocations();
   const g = loc.governorates.find(g=>g.id===id);
   if (!g) return;
@@ -1632,6 +1662,7 @@ function cancelEditDistrict(){
   document.getElementById("districtCancelBtn").style.display = "none";
 }
 function deleteDistrict(id){
+  if(!requireDeletePermission(locationsMsg)) return;
   const loc = loadLocations();
   const d = loc.districts.find(d=>d.id===id);
   if (!d) return;
@@ -1715,6 +1746,7 @@ function handleRestaurantMenuFile(input){
   reader.readAsDataURL(file);
 }
 function removeRestaurantMenuFile(){
+  if(!requireDeletePermission(restaurantsMsg)) return;
   pendingRestaurantMenu = null;
   pendingMenuRemove = true;
   const input = document.getElementById("restMenuFile"); if (input) input.value = "";
@@ -1744,6 +1776,7 @@ function openRestaurantMenu(restId, download){
   return false;
 }
 function deleteRestaurantMenu(restId){
+  if(!requireDeletePermission(restaurantsMsg)) return;
   const menus = loadRestaurantMenus();
   const menu = menus[restId];
   if (!menu) return;
@@ -1856,6 +1889,7 @@ function updateRestaurantImagePreview(){
   else { img.removeAttribute("src"); img.style.display = "none"; btn.style.display = "none"; }
 }
 function removeRestaurantImage(){
+  if(!requireDeletePermission(restaurantsMsg)) return;
   pendingRestaurantImage = "";
   const input = document.getElementById("restImage");
   if (input) input.value = "";
@@ -1992,7 +2026,7 @@ function addBranchRow(branch){
       <div><label>مواعيد فتح الفرع — من</label><input class="brOpen" type="time" value="${esc(b.openTime||"09:00")}"></div>
       <div><label>إلى</label><input class="brClose" type="time" value="${esc(b.closeTime||"23:00")}"></div>
       <div style="flex:0 0 auto"><label style="display:flex;gap:6px;align-items:center;padding:10px 0"><input type="checkbox" class="brActive" ${b.active===false?"":"checked"} style="width:auto;margin:0"> الفرع مفعّل</label></div>
-      <div style="flex:0 0 auto"><button type="button" class="red" onclick="this.closest('.branch-row').remove()">حذف الفرع</button></div>
+      <div style="flex:0 0 auto"><button type="button" class="red" data-delete-action="1" onclick="if(requireDeletePermission())this.closest('.branch-row').remove()">حذف الفرع</button></div>
     </div>`;
   document.getElementById("branchRows").appendChild(row);
   return row;
@@ -2140,7 +2174,7 @@ function renderRestaurants(){
         ? `<p class="muted" style="margin:4px 0">📋 المنيو: <strong>${esc(restaurantMenus[r.id].name)}</strong> (${menuFileSizeText(restaurantMenus[r.id].size)})
            <a href="#" onclick="return openRestaurantMenu('${esc(r.id)}',false)">عرض</a> ·
            <a href="#" onclick="return openRestaurantMenu('${esc(r.id)}',true)">تنزيل</a> ·
-           <a href="#" onclick="deleteRestaurantMenu('${esc(r.id)}');return false">حذف</a></p>`
+           <a href="#" data-delete-action="1" onclick="deleteRestaurantMenu('${esc(r.id)}');return false">حذف</a></p>`
         : `<p class="muted" style="margin:4px 0">📋 لا يوجد منيو مرفوع</p>`}
       <p style="margin:8px 0"><a href="${esc(restaurantMapsUrl(Object.assign({}, r, {district:names.district, governorate:names.governorate})))}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:9px 14px;border-radius:10px;background:#0f4c4c;color:#fff;text-decoration:none;font-weight:800">فتح موقع المطعم</a></p>
       <div class="row" style="margin:8px 0">
@@ -2166,7 +2200,7 @@ function renderRestaurants(){
       </div>
       <div class="row">
         <button class="ghost" onclick="editRestaurant('${esc(r.id)}')">تعديل</button>
-        <button class="red" onclick="deleteRestaurant('${esc(r.id)}')">حذف</button>
+        <button class="red" data-delete-action="1" onclick="deleteRestaurant('${esc(r.id)}')">حذف</button>
       </div></div>`;
   }).join("") + moreListHtml(list.length, visibleRests.length, "showMoreRestaurants()", "مطعم") : `<div class="empty">لا توجد مطاعم${q||f?" مطابقة للبحث/التصفية":" بعد — ضيف أول مطعم من النموذج اللي فوق"}.</div>`;
   updateBulkRestaurantBar();
@@ -2298,6 +2332,7 @@ function cancelEditRestaurant(){
   document.getElementById("restCancelBtn").style.display = "none";
 }
 function deleteRestaurant(id){
+  if(!requireDeletePermission(restaurantsMsg)) return;
   const list = loadRestaurants();
   const r = list.find(r=>r.id===id);
   if (!r) return;
@@ -2771,7 +2806,7 @@ function renderContracts(){
           "<td>"+contractStatusBadge(c.status)+"</td>"+
           "<td>"+esc(c.notes||"—")+"</td>"+
           cfg.docs.map(function(d){return "<td>"+contractFileCell(c,d)+"</td>";}).join("")+
-          '<td><button type="button" class="red" onclick="deleteContract(\''+esc(c.id)+'\')">حذف</button></td></tr>';
+          '<td><button type="button" class="red" data-delete-action="1" onclick="deleteContract(\''+esc(c.id)+'\')">حذف</button></td></tr>';
       }).join("")+"</tbody></table></div>";
   });
 }
@@ -2828,6 +2863,7 @@ function addContract(type){
   });
 }
 function deleteContract(id){
+  if(!requireDeletePermission()) return;
   const list = loadContracts();
   const contract = list.find(c=>c.id===id);
   if(!contract) return;
@@ -2889,6 +2925,7 @@ function sectionElements(headingId){
   return els;
 }
 function applyVisibility(){
+  document.body.classList.toggle("no-delete", !window.talqaCanDelete());
   const visible = userVisibleSections(currentUser);
   const handled = {};
   Object.keys(SECTION_HEADINGS).forEach(function(key){
@@ -2948,7 +2985,7 @@ function noteActivity(){
   document.addEventListener(ev, noteActivity, {passive:true});
 });
 function enterDashboard(user){
-  currentUser=user;
+  currentUser=user; window.talqaCurrentUser=user;
   lastActivityAt=Date.now(); lastSessionWrite=lastActivityAt;
   saveSession();
   document.body.classList.remove("locked");
@@ -2960,7 +2997,7 @@ function enterDashboard(user){
 function logout(auto){
   const wasLoggedIn=!!currentUser;
   if(window.TalqaFirebase && TalqaFirebase.signOut) TalqaFirebase.signOut();
-  currentUser=null;
+  currentUser=null; window.talqaCurrentUser=null;
   clearTimers();
   try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
   document.body.classList.add("locked");
@@ -3011,7 +3048,7 @@ document.getElementById("fbLoginForm").addEventListener("submit", async function
     document.getElementById("fbLoginPassword").value="";
     msg.textContent="";
     const adminUser=loadUsers().find(u=>u.username.toLowerCase()==="admin")
-      || {username:"admin",displayName:"المدير",permissions:["admin"],visibleSections:ALL_SECTIONS.slice()};
+      || {username:"admin",displayName:"المدير",permissions:["admin"],canDelete:true,visibleSections:ALL_SECTIONS.slice()};
     enterDashboard(adminUser);
     renderFbAuthState();
   }catch(err){
@@ -3037,7 +3074,7 @@ window.addEventListener("storage", function(e){
   if(e.key!==USERS_KEY || !currentUser) return;
   const fresh=loadUsers().find(u=>u.username.toLowerCase()===currentUser.username.toLowerCase());
   if(!fresh){ logout(false); return; }
-  currentUser=fresh; applyVisibility();
+  currentUser=fresh; window.talqaCurrentUser=fresh; applyVisibility();
 });
 </script>
 <script>
@@ -3086,6 +3123,7 @@ function exportTalqaBackup(){
   }
 }
 function importTalqaBackup(input){
+  if(!requireDeletePermission()){ input.value=""; return; }
   const msg = document.getElementById("backupMsg");
   const file = input.files && input.files[0];
   if(!file) return;
